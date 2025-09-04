@@ -1,0 +1,35 @@
+@import "src/varible";
+
+:host.is-mobile .time-pick-control {
+  width: 100%;
+  max-width: 490px;
+  margin: auto;
+  .column > div {
+    line-height: 28px;
+  }
+}
+.time-pick-control {
+  display: flex;
+  width: 252px;
+  height: 224px;
+  background: #fff;
+  .column {
+    flex: 1;
+    overflow: auto;
+    text-align: center;
+    &:not(:last-child) {
+      border-right: 1px solid @normal-color;
+    }
+    & > div {
+      cursor: pointer;
+      line-height: 21px;
+      font-size: 12px;
+      &:hover {
+        background: @light-bg;
+      }
+    }
+    .active {
+      background: #ebf8ff;
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<div class="manage-page">
+  <h1 ttI18n="manage.funnel">漏斗管理</h1>
+  <app-common-table [data]="allList" [columnCfg]="tableCol"
+                    [tdRef]="{action: actionRef, name: nameRef}"
+                    [extraHeadRef]="headExtra"
+                    [loading]="loading"
+                    ownerKey="creator" size="large"></app-common-table>
+  <ng-template #headExtra>
+    <button nz-button nzType="primary" style="margin-bottom: 10px;" (click)="newFunnel()">
+      <i nz-icon nzType="appstore-add" nzTheme="outline"></i>
+      <span ttI18n="funnel.button.new">New Funnel</span>
+    </button>
+  </ng-template>
+  <ng-template #actionRef let-data>
+    <app-icon-buttons [buttons]="data.action" [showCountWhenEllipsis]="2"></app-icon-buttons>
+  </ng-template>
+  <ng-template #nameRef let-data>
+    <span>{{data.name}}</span>
+    <app-official-tag *ngIf="data.official"></app-official-tag>
+  </ng-template>
+</div>

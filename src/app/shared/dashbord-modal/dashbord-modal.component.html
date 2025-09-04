@@ -1,0 +1,142 @@
+<div [formGroup]="group">
+
+  <div nz-row>
+    <p><b ttI18n="dashboard.modal.chart.chartTitle">Chart Title</b></p>
+    <input formControlName="title" nz-input/>
+  </div>
+  <br />
+  <div nz-row>
+    <p><b ttI18n="dashboard.modal.chart.Sample Query">Sample Query</b></p>
+    <nz-switch formControlName="sample" nzCheckedChildren="开" nzUnCheckedChildren="关"></nz-switch>
+  </div>
+  <br />
+  <div>
+    <P><b ttI18n="dashboard.modal.chart.Pin To Dashboards">Pin To Dashboards</b></P>
+    <div>
+      <p ttI18n="dashboard.modal.chart.My Dashboards">My Dashboards</p>
+      <nz-card>
+        <nz-tag *ngFor="let tag of dashboardList[0];" nzMode="checkable"
+                [nzChecked]="group.get('dashboard_id').value===tag.dashboard_id"
+                (nzCheckedChange)="checkChange($event,tag.dashboard_id, tag.name)" style="border:1px solid #979696;">
+          {{ tag.name }} {{ tag.chart_count }}
+        </nz-tag>
+
+        <!-- 新增dashboard -->
+        <nz-tag *ngFor="let tag of newDashboardList.value;" nzMode="checkable" [nzChecked]="true"
+                (nzCheckedChange)="checkChange($event,tag.dashboard_id, tag.name)" style="border:1px solid #979696;">
+          {{ tag.name }} 0
+        </nz-tag>
+
+        <nz-tag *ngIf="!inputVisible" nzNoAnimation (click)="showInput()">
+          <i nz-icon nzType="plus"></i>
+          <span ttI18n="dashboard.modal.chart.New Dashboard">New Dashboard</span>
+        </nz-tag>
+        <input #inputElement formControlName="tmp_name" nz-input nzSize="small" *ngIf="inputVisible" type="text"
+               style="border:1px solid #979696; width: 78px" (blur)="handleInputConfirm()"
+               (keydown.enter)="handleInputConfirm()" />
+      </nz-card>
+    </div>
+
+    <br />
+    <div>
+      <p ttI18n="dashboard.modal.chart.Other Dashboards">Other Dashboards</p>
+      <nz-card>
+        <nz-tag *ngFor="let tag of dashboardList[1];" nzMode="checkable"
+                [nzChecked]="group.get('dashboard_id').value===tag.dashboard_id"
+                (nzCheckedChange)="checkChange($event,tag.dashboard_id, tag.name)" style="border:1px solid #979696;">
+          {{ tag.name }} {{ tag.chart_count }}
+        </nz-tag>
+        <nz-select nzMode="multiple">
+          <nz-option *ngFor="let i of dashboardList[1]" [nzValue]="i.dashboard_id" [nzLabel]="i.name + ' ' + i.chart_count"></nz-option>
+        </nz-select>
+      </nz-card>
+    </div>
+  </div>
+<!--  <div nz-row *ngIf="showAlarm()">-->
+<!--    <p>-->
+<!--      <b>Alarm</b>-->
+<!--      <span style="padding-left: 30px;">-->
+<!--        <span>满足：</span>-->
+<!--        <nz-radio-group formControlName="alarm_type">-->
+<!--          <label nz-radio nzValue="all">全部条件</label>-->
+<!--          <label nz-radio nzValue="any">任意条件</label>-->
+<!--        </nz-radio-group>-->
+<!--      </span>-->
+<!--    </p>-->
+<!--    <div>-->
+<!--      <div class="dims-item" [formGroup]="control" *ngFor="let control of group.get('alarm_list').controls; let i = index">-->
+<!--        <nz-select formControlName="alarm_key" class="alarm-input">-->
+<!--          <nz-option nzValue="current" nzLabel="当前指标"></nz-option>-->
+<!--          <ng-container *ngIf="isCompare()">-->
+<!--            <nz-option nzValue="compare" nzLabel="Compare"></nz-option>-->
+<!--            <nz-option nzValue="percent" nzLabel="Compare Percent"></nz-option>-->
+<!--          </ng-container>-->
+<!--        </nz-select>-->
+<!--        <nz-select formControlName="alarm_operator" class="alarm-input">-->
+<!--          <nz-option nzValue=">" nzLabel=">"></nz-option>-->
+<!--          <nz-option nzValue=">=" nzLabel=">="></nz-option>-->
+<!--          <nz-option nzValue="<" nzLabel="<"></nz-option>-->
+<!--          <nz-option nzValue="<=" nzLabel="<="></nz-option>-->
+<!--        </nz-select>-->
+<!--        <nz-input-number-->
+<!--          class="alarm-input"-->
+<!--          *ngIf="control.get('alarm_key').value !== 'percent'"-->
+<!--          formControlName="alarm_count"-->
+<!--          [nzStep]="1"-->
+<!--        ></nz-input-number>-->
+<!--        <nz-input-number-->
+<!--          class="alarm-input"-->
+<!--          *ngIf="control.get('alarm_key').value === 'percent'"-->
+<!--          formControlName="alarm_count"-->
+<!--          [nzStep]="1"-->
+<!--          [nzFormatter]="formatterPercent"-->
+<!--          [nzParser]="parserPercent"-->
+<!--        ></nz-input-number>-->
+<!--        <button nz-button nzType="link" (click)="deleteAlarmItem(group.get('alarm_list'), i)" *ngIf="group.get('alarm_list').length > 1">-->
+<!--          <i nz-icon nzType="minus-circle" nzTheme="outline"></i>-->
+<!--        </button>-->
+<!--        <button nz-button nzType="link" (click)="addAlarmItem(group.get('alarm_list'))"-->
+<!--                *ngIf="i === group.get('alarm_list').length - 1 && group.get('alarm_list').length < 10">-->
+<!--          <i nz-icon nzType="plus-circle" nzTheme="outline"></i>-->
+<!--        </button>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+  <div nz-row *ngIf="hasSplitDims()">
+    <p>
+      <b ttI18n="dashboard.modal.chart.splitDims">快捷维度拆分</b>
+      <i nz-tooltip nz-icon nzType="question-circle" nzTheme="outline"
+         style="margin-left: 10px;"
+         [nzTooltipTitle]="i18nText('dashboard.modal.chart.splitDims.tip') || '支持Dashboard指标的快捷维度拆分，在此配置之后通过卡片右上角的弹出按钮，跳转至该指标的维度拆分详情页，目前支持的维度上限为5个。'"></i>
+    </p>
+    <div>
+      <div class="dims-item" *ngFor="let control of group.get('chart_params').controls; let i = index">
+        <span ttI18n="dashboard.modal.chart.splitDims.dimension">维度</span>
+        <span>{{i + 1}}: </span>
+        <app-dimension-select class="dimension-select" [formCtl]="control" [tableId]="group.get('query_params').value?.table"></app-dimension-select>
+        <button nz-button nzType="link" (click)="removeField(i, $event)" *ngIf="group.get('chart_params').length > 1">
+          <i nz-icon nzType="minus-circle" nzTheme="outline"></i>
+        </button>
+        <button nz-button nzType="link" (click)="addField($event)"
+                *ngIf="i === group.get('chart_params').length - 1 && group.get('chart_params').length < 5">
+          <i nz-icon nzType="plus-circle" nzTheme="outline"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <br />
+  <div nz-row>
+    <p><b ttI18n="dashboard.modal.chart.Chart Size">Chart Size</b></p>
+    <nz-radio-group formControlName="chart_size" [nzButtonStyle]="'solid'">
+      <label *ngIf="group.get('view').value==='number'" nz-radio-button nzValue=6>
+        <span ttI18n="dashboard.modal.chart.Chart Size.Small">Small</span>
+      </label>
+      <label nz-radio-button nzValue=12>
+        <span ttI18n="dashboard.modal.chart.Chart Size.Normal">Normal</span>
+      </label>
+      <label *ngIf="group.get('view').value!=='number'" nz-radio-button nzValue=24>
+        <span ttI18n="dashboard.modal.chart.Chart Size.Large">Large</span>
+      </label>
+    </nz-radio-group>
+  </div>
+</div>

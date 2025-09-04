@@ -1,0 +1,189 @@
+
+
+<div *ngIf="pageType === 'eventType'">
+  <ng-container *ngIf="eventName && !isDiff">
+    <strong>统计趋势</strong>
+    <app-event-trend [event]="eventName"></app-event-trend>
+  </ng-container>
+  <p style="height: 34px;">
+    <strong >关联事件变量</strong>
+    <button nz-button nzType="default" style="margin-left:10px" (click)="createEventVariable()" *ngIf="addBtnShow && !isDiff">新建事件变量</button>
+  </p> 
+</div>
+
+<strong *ngIf="pageType === 'eventVaiable'">关联埋点事件</strong>
+
+
+<input style="margin-bottom: 20px"
+    *ngIf="!isDiff"
+    [(ngModel)]="keyWord"
+    (ngModelChange)="changeInput($event)"
+    nzPopoverTrigger="click"
+    nz-popover nzPopoverOverlayClassName="keyword-input"
+    [nzPopoverContent]="contentTemplate1"
+    (focus)="focuInput()"
+    nz-input #inputBox  />
+      <ng-template  #contentTemplate1>
+        <div class="item-div">
+          <ul class="label-ul all-ul" *ngIf="pageType === 'eventVaiable'">
+            <li (click)="clickLable()"  class="content-li"  [style.background]="currentSelected === -1 ? '#e6f7ff' : ''"  >全部</li>
+            <li (click)="clickLable(op.key)"  [style.background]="currentSelected == op.key ? '#e6f7ff' : ''"   class="content-li" *ngFor="let op of allLabelConfig | keyvalue">
+              {{op.value.label.labelName}}
+            </li>
+          </ul>
+          <ul  class="content-ul all-ul" style="overflow: scroll;">
+            <li  class="content-li" [style.background]="op.selected ? '#e6f7ff' : ''"  *ngFor="let op of allSelect" (click)="selectOption(op.id)" >
+              <div class="content" >
+               <p  class="info" nzPopoverPlacement="left" nz-popover [nzPopoverContent]="contentTemplate">
+                 {{op.identification}} 【{{op.name}}】
+                </p>
+                <i class="icon"  *ngIf="op.selected" nz-icon nzType="check" nzTheme="outline"></i>
+              </div>
+              <ng-template #contentTemplate>
+               <div *ngFor="let data of showList" class="form-item">
+                 <label>{{data.name}}:</label>
+                 <p>{{op[data.key]}}</p>
+               </div>
+             </ng-template>
+           </li>
+          </ul>
+        </div>
+
+
+      </ng-template>
+
+
+
+
+<nz-table style="width: 100%;margin-bottom: 60px" nzSize="small"
+*ngIf="pageType === 'eventVaiable'"
+[nzShowPagination]="false"
+[nzShowSizeChanger]="false"
+[nzPageSize]="9999"
+ #editRowTable nzBordered [nzData]="listOfData">
+  <thead>
+    <tr>
+      <th [nzWidth]="'100px'">标识符</th>
+      <th [nzWidth]="'100px'">名称</th>
+      <th [nzWidth]="'200px'">描述</th>
+      <th [nzWidth]="'120px'">最后关联时间</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let data of editRowTable.data;let i=index" class="editable-row">
+      <td class="wrap">{{ data.identification }}</td>
+      <td class="wrap">{{ data.name }}</td>
+      <td class="wrap">{{ data.remark }}</td>
+      <td>{{ data.updateTime }}</td>
+      <td>
+        <button (click)="delete(data.id)" nz-button [nzSize]="size" nzDanger nzType="link">
+          <i nz-icon nzType="delete" nzTheme="outline"></i>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</nz-table>
+<nz-table style="width: 100%;margin-bottom: 60px" nzSize="small"
+[nzWidth]="'500px'"
+[nzScroll]="{ x: '400px' }"
+*ngIf="pageType === 'eventType'"
+[nzShowPagination]="false"
+[nzShowSizeChanger]="false"
+[nzPageSize]="9999"
+ #editRowTable nzBordered [nzData]="tableData">
+  <thead>
+    <tr>
+      <th [nzWidth]="'100px'" nzLeft>标识符</th>
+      <th [nzWidth]="'100px'" nzLeft>名称</th>
+      <th [nzWidth]="'80px'">枚举值描述</th>
+      <th [nzWidth]="'80px'">枚举值</th>
+      <th [nzWidth]="'50px'" *ngIf=" !isDiff">操作</th>
+      <th [nzWidth]="'200px'">描述</th>
+      <th [nzWidth]="'120px'">最后关联时间</th>
+      <th [nzWidth]="'80px'">绑定关系描述</th>
+      <th [nzWidth]="'50px'" *ngIf=" !isDiff"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let data of editRowTable.data;let i=index" class="editable-row">
+      <ng-container *ngIf="data.isShow">
+        <td class="wrap" [rowSpan]="data.rowSpan" nzLeft [class.isDifferent]="data.diff">{{ data.identification }}</td>
+        <td class="wrap" [rowSpan]="data.rowSpan" nzLeft [class.isDifferent]="data.diff">{{ data.name }}</td>
+      </ng-container>
+      <ng-container >
+        <td [class.isDifferent]="data.enumDesc.diff"  *ngIf="isDiff">{{data.enumDesc.value}}</td>
+        <td *ngIf="!isDiff">{{data.enumDesc}}</td>
+        <td [class.isDifferent]="data.enumValue.diff" *ngIf="isDiff">{{data.enumValue.value}}</td>
+        <td *ngIf="!isDiff">{{data.enumValue}}</td>
+        <td *ngIf="!isDiff">
+          <button nz-button nzType="link" nz-popover nzPopoverTitle="操作"
+            [nzPopoverContent]="contentTemplate" nzPopoverTrigger="hover">
+            <i nz-icon nzType="unordered-list" nzTheme="outline"></i>
+          </button>
+          <ng-template #contentTemplate>
+            <button nz-button nzType="link"  (click)="enumModalShow(data,'create')">
+              <i nz-icon nzType="plus-square" nzTheme="outline"></i>创建枚举值
+            </button>
+            <nz-divider nzType="vertical"></nz-divider>
+            <button nz-button nzType="link"  (click)="enumModalShow(data,'edit',i)" [disabled]="!data.enums.length">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>更新枚举值
+            </button>
+            <nz-divider nzType="vertical"></nz-divider>
+            <button nz-button nzType="link" (click)="deleteEnum(data)" [disabled]="!data.enums.length">
+              <i nz-icon nzType="delete" nzTheme="outline"></i>删除枚举值
+            </button>
+          </ng-template>
+        </td>
+      </ng-container>
+      <ng-container *ngIf="data.isShow">
+        <td class="wrap" [rowSpan]="data.rowSpan" [class.isDifferent]="data.diff">{{ data.remark }}</td>
+        <td class="wrap" [rowSpan]="data.rowSpan" [class.isDifferent]="data.diff">{{ data.updateTime }}</td>
+        <td class="wrap" [rowSpan]="data.rowSpan" [class.isDifferent]="data.diff"> 
+          <ng-container >
+            <span style="padding-right:5px ;cursor: pointer;" *ngIf="isDiff" [class.isDifferent]="data.relationDesc.diff">{{data.relationDesc?.value || ''}}</span>
+            <span style="padding-right:5px ;cursor: pointer;" *ngIf="!isDiff">{{data.relationDesc}}</span>
+            <span nz-icon nzType="edit" nzTheme="outline" (click)="editRelation(data.relationDesc,i)" *ngIf=" !isDiff"></span>
+          </ng-container>
+        </td>
+      </ng-container>
+      <td *ngIf="data.isShow && !isDiff" [rowSpan]="data.rowSpan">
+        <button (click)="delete(data.id)" nz-button nzDanger  nzType="primary" nzTooltipPlacement="bottom" nzTooltipTitle="删除事件变量" nz-tooltip>
+          <i nz-icon nzType="delete" nzTheme="outline"></i>
+        </button>
+        
+      </td>
+    </tr>
+  </tbody>
+</nz-table>
+
+<nz-modal [(nzVisible)]="enumModal" [nzWidth]="600" [nzTitle]="eIndex >=0 ? '编辑枚举值' : '新建枚举值'" (nzOnCancel)="enumModalCancel()" (nzOnOk)="createOrUpdateEnum()">
+  <form nz-form [formGroup]="formGroup">
+    <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>枚举值</nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24" >
+            <input nz-input formControlName="enumValue"  />
+        </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>枚举值描述</nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+          <input nz-input formControlName="enumDesc"  />
+      </nz-form-control>
+    </nz-form-item>
+  </form> 
+
+  <app-common-table
+    [defaultVisibleKeys]="defaultShowKey"
+    tableKey="enumTable"
+    [data]="enumList"
+    [columnCfg]="columns"
+    [tdRef]="{}"
+    [(checkedItems)]="checkedItems"
+    [ownerKey]="false"
+    [xScroll]="'200px'"
+    [isDiff]="true"
+    bordered [allowCheck]="eIndex < 0"
+  ></app-common-table>
+</nz-modal>

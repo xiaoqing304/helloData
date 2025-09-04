@@ -1,0 +1,144 @@
+<form nz-form [formGroup]="form">
+  <app-common-container pageName="新建事件分析"
+                        [dashboardChart]="dashboardChart"
+                        (onClickQuery)="query()"
+                        (onClickSave)="pin($event.saveAs)"
+                        [showSave]="curTab.chartOriginData"
+                        [leftTemplate]="lF"
+                        [topTemplate]="isMobile && isHorizontal && TopControlsRef"
+                        [chartResult]="chartResult">
+    <ng-container *ngIf="!isHorizontal" [ngTemplateOutlet]="TopControlsRef" [ngTemplateOutletContext]="{inDraw: false}"></ng-container>
+    <div class="chart-container" [class.is-horizontal]="isHorizontal">
+      <div *ngIf="(state === LoadState.Initial || state === LoadState.Canceled) && (!isMobile || isHorizontal)" class="help-tip">
+        <ol>
+          <li>选择要分析的事件或者指标</li>
+          <li>通过「维度拆分」来比较</li>
+          <li>通过「过滤」来缩小分析范围</li>
+          <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+        </ol>
+      </div>
+
+      <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+        <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                           (stateChange)="chartStateChange($event)"
+                           disableViewSwitch disableAutoSize showDownload>
+<!--          <ng-container *ngIf="isMobile && isHorizontal" [ngTemplateOutlet]="TopControlsRef" [ngTemplateOutletContext]="{inDraw: false}"></ng-container>-->
+          <app-analytics-config *ngIf="!isMobile || !isHorizontal"></app-analytics-config>
+        </app-explore-chart>
+      </nz-spin>
+
+      <ng-container *ngIf="state === LoadState.Running">
+        <!-- 排队提示信息 -->
+        <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+        <!-- 进度条 -->
+        <app-custom-progress
+          *ngIf="!curTab.wait_message"
+          [percent]="curTab.task_percent"
+          (change)="curTab.task_percent = $event"
+          style="height: 30px;"
+          strokeWidth="12"></app-custom-progress>
+
+        <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+      </ng-container>
+
+      <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+      <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+              (click)="cancelQuery()">
+        <span>取消</span>
+      </button>
+      <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+    </div>
+  </app-common-container>
+  <ng-template #lF>
+    <ng-container *ngIf="isHorizontal" [ngTemplateOutlet]="TopControlsRef"
+                  [ngTemplateOutletContext]="{inDraw: true}"></ng-container>
+    <app-event-analytic-form></app-event-analytic-form>
+  </ng-template>
+
+<!--  <ng-template #tT>-->
+<!--&lt;!&ndash;    <button nz-button nzType="primary" (click)="query()" *ngIf="!isMobile && !isHorizontal">开始查询</button>&ndash;&gt;-->
+<!--&lt;!&ndash;    <div *ngIf="isMobile" style="display: flex;">&ndash;&gt;-->
+<!--&lt;!&ndash;      <h3>{{dashboardChart ? dashboardChart.title :isMobile ? '新建事件查询': '' }}</h3>&ndash;&gt;-->
+<!--      <app-change-tab type="explore-analytics"></app-change-tab>-->
+<!--&lt;!&ndash;    </div>&ndash;&gt;-->
+<!--&lt;!&ndash;    <div *ngIf="curTab.chartOriginData" style="margin-left: auto">&ndash;&gt;-->
+<!--&lt;!&ndash;      <button *ngIf="dashboardChart" nz-button nzType="default" style="margin-right: 10px" (click)="pin(true)">另存为&ndash;&gt;-->
+<!--&lt;!&ndash;      </button>&ndash;&gt;-->
+<!--&lt;!&ndash;      <button nz-button nzType="primary" (click)="pin()">保存</button>&ndash;&gt;-->
+<!--&lt;!&ndash;    </div>&ndash;&gt;-->
+<!--  </ng-template>-->
+</form>
+
+<!--<button nz-button nzType="primary" class="quey-btn" (click)="query()" *ngIf="isMobile && !isHorizontal">查询</button>-->
+<ng-template #TopControlsRef let-inDraw="inDraw">
+  <div class="top-control" [class.in-draw]="inDraw" [formGroup]="form" [class.is-horizontal]="isHorizontal && isMobile">
+    <ng-container *ngIf="!isHorizontal || inDraw">
+      <nz-badge nz-tooltip nzTooltipTitle="全局过滤" [nzDot]="!!filters?.length" *ngIf="!isMobile">
+        <button nz-button [nzType]="filters?.length ? 'primary' : 'default'"
+                nz-popover nzPopoverTitle="添加筛选" nzPopoverPlacement="bottomLeft"
+                nzPopoverTrigger="click" [nzPopoverContent]="filterRef">
+          <i nz-icon nzIconfont="icon-filter"></i>
+        </button>
+      </nz-badge>
+
+      <ng-template #filterRef>
+        <div style="min-width: 552px">
+          <app-ultimate-filter [filterForm]="filterGroup" [filterMode]="FilterMode.General"
+                               [tableId]="tableId"></app-ultimate-filter>
+        </div>
+      </ng-template>
+      <nz-form-item>
+        <nz-form-label>时间</nz-form-label>
+        <nz-form-control>
+          <app-time-override-picker formControlName="time"></app-time-override-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="control-group" *ngIf="showResolution" style="min-width: 300px;max-width: 100%">
+        <nz-form-item>
+          <nz-form-label>粒度</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="resolution" [nzDropdownMatchSelectWidth]="false">
+              <nz-option nzLabel="分钟" [nzValue]="60 * 1000"></nz-option>
+              <nz-option nzLabel="5分钟" [nzValue]="5 * 60 * 1000"></nz-option>
+              <nz-option nzLabel="30分钟" [nzValue]="30 * 60 * 1000"></nz-option>
+              <nz-option nzLabel="小时" [nzValue]="3600 * 1000"></nz-option>
+              <nz-option nzLabel="天" [nzValue]="3600 * 1000 * 24"></nz-option>
+              <nz-option nzLabel="周" [nzValue]="3600 * 1000 * 24 * 7"></nz-option>
+              <nz-option nzLabel="月" [nzValue]="3600 * 1000 * 24 * 30"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item formGroupName="custom">
+          <nz-form-control>
+            <label nz-checkbox formControlName="cumulative">
+              累计
+            </label>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </ng-container>
+
+    <app-analytics-config *ngIf="isMobile && isHorizontal && inDraw"></app-analytics-config>
+
+    <div class="control-group" style="margin-left: auto" *ngIf="!inDraw">
+      <nz-badge *ngIf="state === LoadState.Success" class="refresh-btn" nzDot [nzShowDot]="hitCache" nz-tooltip
+                [nzTooltipTitle]="timeStamp" [style.margin-left]="isHorizontal && !inDraw ? 'auto' : null">
+        <button type="button"
+                nz-button nzType="link" (click)="refresh()">
+          <i nz-icon nzType="sync"></i>
+        </button>
+      </nz-badge>
+      <nz-radio-group class="chart-views" formControlName="view" nzButtonStyle="solid">
+        <label *ngFor="let item of chartViews" nz-button
+               nz-tooltip [nzTooltipTitle]="item.tooltipTitle"
+               (click)="viewChange()"
+               nz-radio-button [nzValue]="item.type">
+          <i nz-icon [nzType]="item.icon"></i>
+        </label>
+      </nz-radio-group>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,66 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form [formGroup]="formGroup" class="database-form">
+    <div>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>行为表</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-select formControlName="left" nzPlaceHolder="请选择"
+                     [nzDropdownMatchSelectWidth]="false">
+            <nz-option *ngFor="let x of (dataset | async)" [nzLabel]="x.alias" [nzValue]="x.id">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>关联列</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <app-dims-cascader
+            formControlName="left_join_on"
+            [dimsFilterFunctions]="funcs"
+            [tableId]="formGroup.get('left').value"></app-dims-cascader>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div class="mid-link">
+      <i nz-icon nzType="link" nzTheme="outline"></i>
+    </div>
+    <div>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>维度表</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-select formControlName="right" nzPlaceHolder="请选择"
+                     [nzDropdownMatchSelectWidth]="false">
+            <nz-option *ngFor="let x of (dimsDataset | async)" [nzLabel]="x.alias" [nzValue]="x.id">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>关联列</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <app-dims-cascader
+            formControlName="right_join_on"
+            [dimsFilterFunctions]="funcs"
+            [tableId]="formGroup.get('right').value"></app-dims-cascader>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>名称前缀</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <input type="text" nz-input formControlName="prefix" placeholder="请输入关联后字段前缀">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+  </form>
+</nz-spin>

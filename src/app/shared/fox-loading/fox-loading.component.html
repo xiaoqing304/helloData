@@ -1,0 +1,12 @@
+<nz-spin [nzSpinning]="nzSpinning" [nzDelay]="nzDelay" [nzIndicator]="loadingRef">
+  <ng-content></ng-content>
+</nz-spin>
+<ng-template #loadingRef>
+  <div class="fox-wrap">
+    <svg width="48" height="48" viewBox="0 0 36 36">
+      <path fill="transparent" stroke="currentColor" stroke-linecap="round" stroke-width="null" stroke-opacity="null" fill-opacity="null" d="M1,20 L6,0.6956507975463856 L11.304329729993821,13.739109797546387  L24.695613729993823,13.739109797546387  L30,0.6956507975463856  L35,20  L18,35  L1,20 z" stroke-dasharray="136 5">
+        <animate attributeName="stroke-dashoffset" repeatCount="indefinite" [attr.dur]="animationInterval + 's'" keyTimes="0;1" values="136;0"></animate>
+      </path>
+    </svg>
+  </div>
+</ng-template>

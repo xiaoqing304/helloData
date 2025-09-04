@@ -1,0 +1,4 @@
+<nz-switch [(ngModel)]="switchValue" [nzControl]="true"
+           [nzDisabled]="alarm.administrator !== username && !isSuper"
+           nzCheckedChildren="ON" nzUnCheckedChildren="OFF"
+           (click)="clickSwitch()" [nzLoading]="loading"></nz-switch>

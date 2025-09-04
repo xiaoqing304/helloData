@@ -1,0 +1,27 @@
+<nz-table
+  #rowSelectionTable
+  [nzLoading]="loading"
+  [nzShowPagination]="false"
+  [nzData]="tableData"
+>
+  <thead>
+  <tr>
+    <th *ngIf="dataSource?.columnValues?.group"></th>
+    <th *ngFor="let col of columns">{{col.title}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of rowSelectionTable.data">
+    <td *ngIf="dataSource?.columnValues?.group">
+      <label nz-checkbox [nzDisabled]="disChecked(data)" [ngModel]="hasChecked(data)" (ngModelChange)="onItemChecked(data, $event)"></label>
+    </td>
+    <td *ngFor="let col of columns">
+      <!-- {{data[col.key] | json}} -->
+      <span [class.rate]="col.key.startsWith('r') && col.key !== 'r0'">
+        {{ col.key === 'group' ? data[col.key]+ '人' :
+        col.key.startsWith('r') ? percent(data[col.key]) : formatNumber(data[col.key])+'人' }}
+      </span>
+    </td>
+  </tr>
+  </tbody>
+</nz-table>

@@ -1,0 +1,12 @@
+
+<ng-content></ng-content>
+
+<div class="footer-div" *ngIf="showSave && !isDiff">
+ <button nz-button nzType="link" (click)="cancelFn()">
+  取消
+ </button>
+ <button nz-button nzType="primary" [nzLoading]="savaLoading" (click)="saveFn()">
+  保存
+</button>
+</div>
+

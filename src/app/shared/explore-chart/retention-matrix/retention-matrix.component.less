@@ -1,0 +1,151 @@
+:host {
+  display: block;
+  overflow: auto;
+  width: 100%;
+}
+.tooltip-pointer {
+  position: fixed;
+  pointer-events: none;
+}
+
+.heat-table {
+  position: relative;
+  background-color: #fff;
+  ::ng-deep .ant-table-header{
+    margin-bottom: 0!important;
+    &::-webkit-scrollbar {
+      display:none
+    }
+  }
+  table {
+    border-color: transparent;
+  }
+  .table-header {
+    position: sticky;
+    top: 0px;
+  }
+  .table-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    z-index: 4;
+    &.firstGroupRow {
+      border-top: 1px solid #ddd;
+    }
+    &.isCollapsed {
+      overflow: hidden;
+      .table-td {
+        height: 0;
+      }
+    }
+    > div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 60px;
+      &.table-th {
+        flex-direction: row;
+        align-items: flex-end;
+        line-height: 32px;
+      }
+    }
+    &:last-child {
+      border-top: 1px solid #ddd;
+      > div {
+        justify-content: flex-start;
+        line-height: 32px;
+        height: 32px;
+      }
+    }
+  }
+  .table-th {
+    position: relative;
+    text-align: center;
+    color: #aaa;
+    font-size: 12px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+    &:not(.fixed):after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      height: 5px;
+      width: 1px;
+      background: #ddd;
+    }
+    &.fixed {
+      position: sticky;
+      left: -20px;
+      z-index: 3;
+      background: #fff!important;
+      border-bottom-color: #fff;
+    }
+  }
+  .table-td {
+    position: relative;
+    box-sizing: border-box;
+    font-size: 12px;
+    border-bottom: none;
+    text-align: center;
+    cursor: pointer;
+    transition: height .2s ease-in;
+    &.fixed{
+      position: sticky;
+      left: -20px;
+      background: #fff!important;
+      z-index: 3;
+      &:hover {
+        opacity: .85;
+      }
+    }
+    &:not(.last-row):first-child {
+      border-right: 1px solid #ddd;
+      width: 100px;
+      box-shadow: none;
+      &:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 5px;
+        height: 1px;
+        background: #ddd;
+      }
+    }
+    &:not(.fixed) {
+      color: #363636;
+      box-shadow: 0 0 1px 0 #fff;
+    }
+    &.value-cell:hover {
+      box-shadow: 0 0 4px 1px inset rgba(255, 255, 255, .5);
+      opacity: .85;
+    }
+    &.last-row {
+      color: #aaa;
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 5px;
+        width: 1px;
+        background: #ddd;
+      }
+    }
+  }
+
+  ::ng-deep .ant-table-td-left-sticky {
+    background: #fff!important;
+  }
+
+  ::ng-deep .ant-table-header, ::ng-deep .ant-table-fixed-header > .ant-table-content > .ant-table-scroll > .ant-table-body {
+    background: transparent;
+  }
+}
+
+
+::ng-deep .retention-matrix-tooltip {
+  pointer-events: none;
+}

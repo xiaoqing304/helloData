@@ -1,0 +1,29 @@
+<div class="list-wrap" [ngClass]="wrapClass" [id]="boundaryId" [ngStyle]="wrapStyle" #wrap>
+  <div *ngFor="let item of renderList;let i = index;"
+       [style.left]="item.x + '%'"
+       [style.top]="item.y + 'px'"
+       [ngStyle]="styleFn(item.data, i)"
+       [ngClass]="contentClass"
+       [class.active]="item.active"
+       (cdkDragStarted)="dragStartHandler(item, i)"
+       (cdkDragEnded)="dragEndHandler()"
+       (cdkDragMoved)="dragMoveHandler($event, item, i)"
+       [cdkDragDisabled]="disabled"
+       [cdkDragBoundary]="'#' + boundaryId"
+       [cdkDragStartDelay]="200" cdkDrag class="drag-item">
+    <div class="drag-placeholder" style="background: red;width: 50px;height:50px" *cdkDragPlaceholder></div>
+    <div class="chart-item">
+      <div class="handler ellipsis" cdkDragHandle>
+        <a class="title"
+           target="_blank"
+           (click)="clickTitle($event)"
+           [attr.title]="item.data.title"
+           [attr.href]="jumpUrl(item.data)">
+          {{item.data.title}}
+        </a>
+      </div>
+      <ng-template [ngTemplateOutlet]="dragRef" [ngTemplateOutletContext]="{$implicit:item.data, index:i}"></ng-template>
+    </div>
+  </div>
+  <div *ngIf="showPointer" class="drag-item drag-pointer" [ngStyle]="pointerStyle"></div>
+</div>

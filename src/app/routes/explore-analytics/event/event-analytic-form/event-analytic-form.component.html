@@ -1,0 +1,139 @@
+<div [formGroup]="form">
+  <nz-form-item>
+    <nz-form-label nzSpan="24">选择业务</nz-form-label>
+    <nz-form-control nzSpan="24">
+      <nz-select formControlName="labels" nzMode="multiple" nzPlaceHolder="请选择业务">
+        <nz-option *ngFor="let item of labels$ | async" [nzLabel]="item.labelName" [nzValue]="item.labelName"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider></nz-divider>
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24" nzRequired>选择事件</nz-form-label>
+    <nz-form-control nzSpan="24" cdkDropList (cdkDropListDropped)="drop($event, events)" [nzErrorTip]="errRef">
+      <ng-template #evExRef let-opt>
+          <app-event-info [detailType]="opt.value.category_type" [hoverInfo]="opt.value.source_name || opt.value.alias" [hoverAll]="opt.value">
+          </app-event-info>
+      </ng-template>
+      <app-event-picker *ngFor="let item of events.controls;let i = index" cdkDrag [cdkDragStartDelay]="{touch: 500, mouse: 200}"
+                        [labels]="form.get('labels').value" [controlGroup]="item" needFilter [hoverExtendRef]="evExRef">
+        <div class="add-btn field-item" [formGroup]="item">
+          <span class="NO">{{i + 1}}</span>
+          <span *ngIf="!isMobile" class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+          <span class="ellipsis">{{item.value?.field?.alias}}</span>
+          <nz-radio-group *ngIf="item.value?.field?.field_type === 'predefine_filter'" class="event-func" formControlName="func" nzSize="small" nzButtonStyle="solid">
+            <label *ngFor="let item of funcs" class="func-label" nz-radio-button [nzValue]="EventAnalysisFieldFunc[item]">{{item}}</label>
+          </nz-radio-group>
+
+          <div class="field-item-btn">
+            <button type="text" nz-button nzSize="small" nzType="link"
+                    *ngIf="item.get('field').value?.field_type === 'predefine_filter'"
+                    (click)="$event.stopPropagation()"
+                    [appPopFilterForm]="getItemFilterForm(item)"
+                    [filterMode]="FilterMode.General"
+                    [filterEvents]="item.get('field').value?.source_name?.split(',') || []">
+              <span nz-icon nzType="filter"></span>
+            </button>
+            <button type="text" nz-button nzSize="small" nzType="link" (click)="events.removeAt(i)">
+              <i nz-icon nzIconfont="icon-close"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <app-filter-tag *ngIf="isNonEmptyFilterForm(getItemFilterForm(item))"
+                          (click)="$event.stopPropagation()"
+                          [filterMode]="FilterMode.General"
+                          [filterEvents]="item.get('field').value?.source_name?.split(',') || []"
+                          [filter]="getItemFilterForm(item)"></app-filter-tag>
+        </div>
+
+      </app-event-picker>
+      <app-event-picker [formArray]="events" multiple allowRepeat [labels]="form.get('labels').value" needFilter [hoverExtendRef]="evExRef">
+        <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>添加事件</div>
+      </app-event-picker>
+    </nz-form-control>
+    <ng-template #errRef>
+      <p style="color: red">请选择事件</p>
+    </ng-template>
+  </nz-form-item>
+  <nz-divider></nz-divider>
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24">按以下维度拆分</nz-form-label>
+    <nz-form-control nzSpan="24" cdkDropList (cdkDropListDropped)="drop($event, dimension)">
+
+      <ng-template #dimRef let-opt>
+
+        <app-event-info [detailType]="opt.value.category_type" [hoverInfo]="opt.value.alias" [hoverAll]="opt.value">
+        </app-event-info>
+     </ng-template>
+      <app-event-picker *ngFor="let item of dimension.controls;let i = index"
+                        cdkDrag type="dimension" [cdkDragStartDelay]="{touch: 500, mouse: 200}"
+                        placeholder="搜索维度名称或描述"
+                        [labels]="form.get('labels').value"
+                        [events]="eventFieldsNames"
+                        [hoverExtendRef]="dimRef"  [controlGroup]="item">
+        <div class="add-btn field-item" [formGroup]="item">
+          <span class="NO">{{i + 1}}</span>
+          <span *ngIf="!isMobile" class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+          <span class="ellipsis">{{item.value?.field?.alias}}</span>
+          <div class="field-item-btn">
+            <button type="text" nz-button nzSize="small" nzType="link" (click)="dimension.removeAt(i)">
+              <i nz-icon nzIconfont="icon-close"></i>
+            </button>
+          </div>
+        </div>
+      </app-event-picker>
+      <app-event-picker [formArray]="dimension"
+                        placeholder="搜索维度或描述"
+                        [labels]="form.get('labels').value"
+                        [events]="eventFieldsNames"
+                        type="dimension" multiple [hoverExtendRef]="dimRef" >
+        <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择维度</div>
+      </app-event-picker>
+
+      <label *ngIf="dimension.length > 0 && form.get('view')?.value !== 'table'" style="font-size: 12px;color: #888" formGroupName="custom">
+        展示当前维度下前
+        <nz-input-number formControlName="topN" nzSize="small"></nz-input-number>
+        的数据; 隐藏其他系列: <nz-switch formControlName="hideOthers" nzSize="small"></nz-switch>
+      </label>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider></nz-divider>
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24">目标用户</nz-form-label>
+    <nz-form-control nzSpan="24" cdkDropList (cdkDropListDropped)="drop($event, crowds)">
+      <app-event-picker *ngFor="let item of crowds.controls;let i = index" cdkDrag type="crowd" [cdkDragStartDelay]="{touch: 500, mouse: 200}"
+                        placeholder="搜索人群名称"
+                        [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]"
+                        [controlGroup]="item">
+        <div class="add-btn field-item" [formGroup]="item">
+          <span class="NO">{{i + 1}}</span>
+          <span *ngIf="!isMobile" class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+          <span class="ellipsis">{{item.value?.field?.alias}}</span>
+          <div class="field-item-btn">
+            <button type="text" nz-button nzSize="small" nzType="link" (click)="crowds.removeAt(i)">
+              <i nz-icon nzIconfont="icon-close"></i>
+            </button>
+          </div>
+        </div>
+      </app-event-picker>
+      <app-event-picker [formArray]="crowds" type="crowd"
+                        placeholder="搜索人群名称"
+                        [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]" multiple>
+        <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择人群</div>
+      </app-event-picker>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item *ngIf="isMobile">
+    <nz-form-label nzSpan="24">全局过滤条件</nz-form-label>
+    <nz-form-control nzSpan="24">
+      <div [appPopFilterForm]="globalFilter" [filterEvents]="eventFieldsNames" [filterMode]="FilterMode.General" class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择过滤条件</div>
+      <app-filter-tag *ngIf="hasFilterChild(globalFilter)" [filterEvents]="eventFieldsNames" [filter]="globalFilter"></app-filter-tag>
+
+    </nz-form-control>
+  </nz-form-item>
+</div>

@@ -1,0 +1,50 @@
+.header {
+  font-weight: bold;
+  margin: 20px;
+  span {
+    margin: 0 10px;
+  }
+}
+
+nz-card {
+  margin: 20px;
+  ::ng-deep .ant-timeline-item {
+    padding-bottom: 12px;
+  }
+}
+
+p {
+  margin-bottom: .5em;
+  span {
+    &:first-child {
+      font-weight: bold;
+      margin-right: 20px;
+      &:after {
+        content: ':';
+      }
+    }
+  }
+}
+.suggest-item {
+  padding-left: 20px;
+  display: flex;
+  div {
+    &:first-child {
+      font-weight: bold;
+      margin-right: 20px;
+      color: #888;
+      &:after {
+        content: ':';
+      }
+    }
+    &:last-child {
+      flex: 1;
+    }
+  }
+}
+
+.current-step {
+  background-color: #e6f7ff;
+  padding: 10px;
+  border-radius: 4px;
+}

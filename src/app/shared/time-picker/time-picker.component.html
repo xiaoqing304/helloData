@@ -1,0 +1,87 @@
+<div class="date-pick-content" [class.disabled]="disabled" #elRef>
+  <input nz-input [(ngModel)]="valueText" (keyup)="onKeyup($event)" [placeholder]="placeholder"/>
+  <i class="calendar-btn" nz-icon nzType="calendar" nzTheme="outline" (click)="showPicker()"></i>
+  <i *ngIf="value" class="clear-btn" nz-icon nzTheme="fill" nzType="close-circle" (click)="clearValue($event)"></i>
+</div>
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <div class="overlay-content" [class.is-mobile]="isMobile">
+    <div class="pick-wrap">
+      <div class="pick-main">
+        <app-date-pick-control *ngIf="!isMobile || !showSelectTime" [(ngModel)]="value" (ngModelChange)="datePickChange($event)" [isRange]="false"></app-date-pick-control>
+        <div class="time-pick-wrap" *ngIf="!isMobile || showSelectTime">
+          <div class="time-pick-head" *ngIf="!isMobile">选择时间</div>
+          <div class="time-pick-head" *ngIf="isMobile">
+            <span>时</span>
+            <span>分</span>
+            <span>秒</span>
+          </div>
+          <app-time-pick-control [(ngModel)]="value" (ngModelChange)="datePickChange($event)"></app-time-pick-control>
+        </div>
+      </div>
+      <div class="pick-footer">
+        <div class="quick-select">
+          <ng-container *ngIf="isMobile">
+            <button *ngIf="!showSelectTime" nz-button nzType="link" nzSize="small" (click)="showSelectTime = true">选择时间</button>
+            <button *ngIf="showSelectTime" nz-button nzType="link" nzSize="small" (click)="showSelectTime = false">选择日期</button>
+          </ng-container>
+        </div>
+        <div *ngIf="isMobile" class="m-text">{{valueText}}</div>
+        <button nz-button nzSize="small" [disabled]="!value" nzType="primary" (click)="onOk()">确认</button>
+      </div>
+    </div>
+
+    <nz-tabset class="time-drop" [nzTabBarExtraContent]="isMobile && customRef" [(nzSelectedIndex)]="currentTab">
+      <nz-tab [nzTitle]="titleRef" *ngFor="let item of timeTabs; let idx = index">
+        <div class="tab-item">
+          <div class="time-select-item" [class.active]="time.desc === i" (click)="onSelectTime(i)" *ngFor="let i of item.list">{{i}}</div>
+        </div>
+        <div class="custom-select-footer" *ngIf="!isMobile">
+          <button nz-button nzType="link" (click)="openCustomModal(modalTpl, idx)"><i nz-icon nzType="plus-square" nzTheme="outline"></i></button>
+        </div>
+        <ng-template #titleRef>
+          <span [ttI18n]="'time.' + item.title">{{item.title}}</span>
+        </ng-template>
+      </nz-tab>
+    </nz-tabset>
+  </div>
+
+</ng-template>
+
+<ng-template #customRef>
+  <button nz-button nzType="link" (click)="openCustomModal(modalTpl, currentTab)"><i nz-icon nzType="plus-square" nzTheme="outline"></i></button>
+</ng-template>
+<ng-template #modalTpl>
+  <input nz-input [formControl]="customTimeInput" name="description" placeholder="请输入" />
+</ng-template>
+<!--<div>-->
+<!--    <nz-input-group [nzSuffix]="suffixTemplate" [style.padding]="!showDatePicker ? '4px' : 0">-->
+<!--        <input *ngIf="!showDatePicker" nz-input [(ngModel)]="time.desc" name="description" placeholder="请输入"-->
+<!--            style="width: 95%;" (keyup)=onKeyup($event) (blur)="valueChangeEnd.emit()"/>-->
+<!--        <nz-date-picker [style.display]="showDatePicker ? 'block' : 'none'" nzSize="small" nzShowTime nzFormat="yyyy-MM-dd HH:mm:ss"-->
+<!--            [nzOpen]="showDatePicker" (nzOnOk)="onDatePickerOk($event)" [nzAutoFocus]="true" style="border: none;padding:4px;margin-right: -4px">-->
+<!--        </nz-date-picker>-->
+<!--    </nz-input-group>-->
+<!--    <ng-template #suffixTemplate>-->
+<!--        <i *ngIf="!showDatePicker" nz-icon nzType="calendar" nzTheme="outline" (click)="showDatePicker=!showDatePicker"-->
+<!--            style="margin-right: 0;"></i>-->
+<!--       <span class="drop-span" nz-dropdown [nzTrigger]="null" [(nzVisible)]="showDatePicker" [nzDropdownMenu]="menu"></span>-->
+<!--    </ng-template>-->
+<!--  <nz-dropdown-menu #menu="nzDropdownMenu">-->
+<!--    <nz-tabset class="time-drop" [(nzSelectedIndex)]="currentTab">-->
+<!--      <nz-tab [nzTitle]="titleRef" *ngFor="let item of timeTabs; let idx = index">-->
+<!--        <div class="tab-item">-->
+<!--          <div class="time-select-item" [class.active]="time.desc === i" (click)="onSelectTime(i)" *ngFor="let i of item.list">{{i}}</div>-->
+<!--        </div>-->
+<!--        <div class="custom-select-footer">-->
+<!--          <button nz-button nzType="link" (click)="openCustomModal(modalTpl, idx)"><i nz-icon nzType="plus-square" nzTheme="outline"></i></button>-->
+<!--        </div>-->
+<!--        <ng-template #titleRef>-->
+<!--          <span [ttI18n]="'time.' + item.title">{{item.title}}</span>-->
+<!--        </ng-template>-->
+<!--      </nz-tab>-->
+<!--    </nz-tabset>-->
+<!--  </nz-dropdown-menu>-->
+<!--  <ng-template #modalTpl>-->
+<!--    <input nz-input [formControl]="customTimeInput" name="description" placeholder="请输入" />-->
+<!--  </ng-template>-->
+<!--</div>-->

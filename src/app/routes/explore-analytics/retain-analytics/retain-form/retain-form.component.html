@@ -1,0 +1,222 @@
+<div [formGroup]="form">
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24">初始行为</nz-form-label>
+    <nz-form-control nzSpan="24">
+      <div class="add-btn field-item any" *ngIf="form.get('compareType').value === 'behavior';else startEvRef">任意行为</div>
+      <ng-template #startEvRef>
+        <app-preview-filter-select *ngIf="startEvent.controls.length === 0" [filedFilterFunc]="filterFn" [filterForm]="startEvent" allowRepeat hideActiveStyle>
+          <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>添加初始行为</div>
+        </app-preview-filter-select>
+
+        <div cdkDropList (cdkDropListDropped)="drop($event, startEvent)">
+          <div class="step-item" *ngFor="let item of startEvent?.controls;let i = index" cdkDrag [cdkDragStartDelay]="{touch: 500, mouse: 200}">
+            <app-preview-filter-select [filterForm]="item.get('child_filters.0')"  [filedFilterFunc]="filterFn">
+              <div class="field-item">
+                <span class="ellipsis">{{item.get('child_filters.0.dim').value?.alias}}</span>
+
+                <div class="field-item-btn" (click)="$event.stopPropagation();">
+                  <button type="text" nz-button nzSize="small" nzType="link"
+                          [appPopFilterForm]="getFilterGroup(item)"
+                          [filterMode]="FilterMode.Retain"
+                          [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []">
+                    <span nz-icon nzType="filter"></span>
+                  </button>
+                </div>
+              </div>
+            </app-preview-filter-select>
+            <app-filter-tag *ngIf="hasFilterChild(getFilterGroup(item))"
+                            [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []"
+                            [filter]="getFilterGroup(item)"></app-filter-tag>
+          </div>
+        </div>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24">留存行为</nz-form-label>
+    <nz-form-control nzSpan="24">
+      <div class="add-btn field-item any" *ngIf="form.get('compareType').value === 'behavior';else endEvRef">任意行为</div>
+      <ng-template #endEvRef>
+        <app-preview-filter-select *ngIf="endEvent.controls.length === 0" [filedFilterFunc]="filterFn" [filterForm]="endEvent" allowRepeat hideActiveStyle>
+          <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>添加留存行为</div>
+        </app-preview-filter-select>
+
+        <div cdkDropList (cdkDropListDropped)="drop($event, endEvent)">
+          <div class="step-item" *ngFor="let item of endEvent?.controls;let i = index" cdkDrag [cdkDragStartDelay]="{touch: 500, mouse: 200}">
+            <app-preview-filter-select [filterForm]="item.get('child_filters.0')"  [filedFilterFunc]="filterFn">
+              <div class="field-item">
+                <span class="ellipsis">{{item.get('child_filters.0.dim').value?.alias}}</span>
+                <div class="field-item-btn" (click)="$event.stopPropagation();">
+                  <button type="text" nz-button nzSize="small" nzType="link"
+                          [appPopFilterForm]="getFilterGroup(item)"
+                          [filterMode]="FilterMode.Retain"
+                          [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []">
+                    <span nz-icon nzType="filter"></span>
+                  </button>
+                </div>
+              </div>
+            </app-preview-filter-select>
+            <app-filter-tag *ngIf="hasFilterChild(getFilterGroup(item))"
+                            [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []"
+                            [filter]="getFilterGroup(item)"></app-filter-tag>
+          </div>
+        </div>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label nzSpan="24">目标用户</nz-form-label>
+    <nz-form-control nzSpan="24" cdkDropList (cdkDropListDropped)="drop($event, crowds)">
+      <app-event-picker [formArray]="crowds" type="crowd" [maxCount]="1"
+                        placeholder="搜索人群名称"
+                        [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]" multiple>
+        <div class="field-item" *ngIf="crowds.controls[0];let item else add">
+          <span class="NO">{{1}}</span>
+          <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+          <span class="ellipsis">{{item.value?.field?.alias}}</span>
+          <div class="field-item-btn">
+            <button type="text" nz-button nzSize="small" nzType="link" (click)="crowds.removeAt(0)">
+              <i nz-icon nzIconfont="icon-close"></i>
+            </button>
+          </div>
+        </div>
+        <ng-template #add>
+          <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择人群</div>
+        </ng-template>
+      </app-event-picker>
+    </nz-form-control>
+  </nz-form-item>
+
+
+
+  <nz-divider [nzText]="compareF">
+    <ng-template #compareF>
+      <nz-radio-group class="compare-form" nzSize="small" formControlName="compareType" nzButtonStyle="solid">
+        <label nz-radio-button nzValue="dim" (click)="updateState()">维度对比</label>
+        <label nz-radio-button nzValue="crowd" (click)="updateState()">人群对比</label>
+        <label nz-radio-button nzValue="behavior" (click)="updateState()">行为对比</label>
+      </nz-radio-group>
+    </ng-template>
+  </nz-divider>
+  <ng-container [ngSwitch]="form.get('compareType').value">
+
+    <nz-form-item *ngSwitchCase="'dim'">
+      <nz-form-control  nzSpan="24">
+        <app-event-picker [formArray]="dimension"
+                          [maxCount]="1"
+                          placeholder="搜索维度名称或描述"
+                          [labels]="form.get('labels').value"
+                          [events]="eventFieldsNames"
+                          type="dimension" multiple [hoverExtendRef]="dimRef" >
+          <div class="field-item" *ngIf="dimension.controls[0];let item else dimAdd">
+            <span class="NO" nz-icon nzType="ordered-list" style="display: inline-block;line-height: 20px"></span>
+            <span class="ellipsis">{{item.value?.field?.alias}}</span>
+            <div class="field-item-btn">
+              <button type="text" nz-button nzSize="small" nzType="link" (click)="dimension.removeAt(0)">
+                <i nz-icon nzIconfont="icon-close"></i>
+              </button>
+            </div>
+          </div>
+          <ng-template #dimAdd>
+            <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择维度</div>
+          </ng-template>
+        </app-event-picker>
+        <div class="dim-values" *ngIf="dimension.controls[0];let item">
+          <div class="field-item">
+            <span class="NO">{{1}}</span>
+            <span class="ellipsis">全部</span>
+          </div>
+          <div cdkDropList (cdkDropListDropped)="dropControlsValue($event, dimensionValueControl)">
+            <div class="field-item" *ngFor="let v of dimensionValueControl.value || [];let i = index" cdkDrag [cdkDragStartDelay]="{touch: 500, mouse: 200}">
+              <span class="NO">{{2 + i}}</span>
+              <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+              <span class="ellipsis">{{getDimensionValueName(v) || v}}</span>
+              <div class="field-item-btn">
+                <button type="text" nz-button nzSize="small" nzType="link" (click)="removeDimValue(i)">
+                  <i nz-icon nzIconfont="icon-close"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="add-btn field-item" appPopSelect multiple (change)="updateState()" [formControl]="dimensionValueControl" [options]="dimOptions">
+            <i nz-icon nzType="plus-circle"></i>选择{{item.value?.field?.alias}}
+          </div>
+        </div>
+        <ng-template #dimRef let-opt>
+
+          <app-event-info [detailType]="opt.value.category_type" [hoverInfo]="opt.value.alias" [hoverAll]="opt.value">
+          </app-event-info>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngSwitchCase="'behavior'">
+      <nz-form-label nzSpan="24">对比不同行为的回访</nz-form-label>
+      <nz-form-control nzSpan="24">
+        <app-preview-filter-select [filedFilterFunc]="filterFn" (change)="updateState()" [filterForm]="compareEvent" allowRepeat hideActiveStyle>
+          <!-- <button class="funnel-add" nz-button nzType="primary"><i nz-icon nzType="plus"></i>选择漏斗步骤</button> -->
+          <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>添加行为</div>
+        </app-preview-filter-select>
+
+        <div cdkDropList (cdkDropListDropped)="drop($event, compareEvent)">
+          <div class="step-item" *ngFor="let item of compareEvent?.controls;let i = index" cdkDrag [cdkDragStartDelay]="{touch: 500, mouse: 200}">
+            <app-preview-filter-select [filterForm]="item.get('child_filters.0')" (change)="updateState()" [filedFilterFunc]="filterFn">
+              <div class="field-item">
+                <span class="NO">{{i + 1}}</span>
+                <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+                <span class="ellipsis">{{item.get('child_filters.0.dim').value?.alias}}</span>
+
+                <div class="field-item-btn" (click)="$event.stopPropagation();">
+                  <button type="text" nz-button nzSize="small" nzType="link"
+                          [appPopFilterForm]="getFilterGroup(item)"
+                          [filterMode]="FilterMode.Retain"
+                          [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []">
+                    <span nz-icon nzType="filter"></span>
+                  </button>
+                  <button type="text" nz-button nzSize="small" nzType="link" (click)="compareEvent.removeAt(i)">
+                    <i nz-icon nzIconfont="icon-close"></i>
+                  </button>
+                </div>
+              </div>
+            </app-preview-filter-select>
+            <app-filter-tag *ngIf="hasFilterChild(getFilterGroup(item))"
+                            [filterEvents]="item.get('child_filters.0.dim').value?.source_name?.split(',') || []"
+                            [filter]="getFilterGroup(item)"></app-filter-tag>
+          </div>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngSwitchCase="'crowd'">
+      <nz-form-control nzSpan="24">
+        <app-event-picker *ngFor="let item of crowds.controls;let i = index" cdkDrag type="crowd" [cdkDragStartDelay]="{touch: 500, mouse: 200}"
+                          [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]"
+                          placeholder="搜索人群名称"
+                          (onSelect)="updateState()"
+                          [controlGroup]="item">
+          <div class="field-item" [formGroup]="item">
+            <span class="NO">{{i + 1}}</span>
+            <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+            <span class="ellipsis">{{item.value?.field?.alias}}</span>
+            <div class="field-item-btn">
+              <button type="text" nz-button nzSize="small" nzType="link" (click)="crowds.removeAt(i)">
+                <i nz-icon nzIconfont="icon-close"></i>
+              </button>
+            </div>
+          </div>
+        </app-event-picker>
+        <app-event-picker [formArray]="crowds" type="crowd"
+                          placeholder="搜索人群名称"
+                          (onSelect)="updateState()"
+                          [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]" multiple>
+          <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择人群</div>
+        </app-event-picker>
+      </nz-form-control>
+    </nz-form-item>
+  </ng-container>
+
+</div>

@@ -1,0 +1,132 @@
+@import "src/varible";
+
+.time-picker-wrap {
+  display: flex;
+}
+:host.is-mobile {
+  .date-list {
+    width: 100%;
+    max-width: 490px;
+    margin: auto;
+    .day-content .day-item, .weekday-header .day-item {
+      width:  14.2857%;
+    }
+  }
+}
+
+.date-list {
+  width: 252px;
+  height: 224px;
+  .day-content, .weekday-header {
+    display: flex;
+    flex-wrap: wrap;
+    .day-item {
+      box-sizing: border-box;
+      width: 36px;
+      height: 24px;
+      line-height: 22px;
+      padding: 0 6px;
+      margin: 4px 0;
+      text-align: center;
+      font-size: 12px;
+    }
+  }
+  .day-content  {
+    .day-item {
+      cursor: pointer;
+      .day-item-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 2px;
+      }
+      &.hover .day-item-inner{
+        background: #ebf8ff;
+      }
+      &.not-cur-month .day-item-inner{
+        color: #aaa;
+      }
+      &.active .day-item-inner{
+        background: @primary-color;
+        color: #fff;
+      }
+      &.is-today .day-item-inner:after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 2px;
+        background: @primary-color;
+        border-radius: 1px;
+      }
+      &.in-hover-range:not(.active) {
+        border-top: 1px dashed @primary-color;
+        border-bottom: 1px dashed @primary-color;
+        border-left: 1px dashed transparent;
+        border-right: 1px dashed transparent;
+
+        &:nth-child(7n) {
+          border-right: 1px dashed @primary-color;
+          border-radius: 0 2px 2px 0;
+        }
+        &:nth-child(7n + 1) {
+          border-left: 1px dashed @primary-color;
+          border-radius: 2px 0 0 2px;
+        }
+        &.hover {
+          border: none;
+          .day-item-inner {
+            border: 1px dashed @primary-color;
+          }
+        }
+      }
+      &.in-range:not(.active) {
+        background: #d8e5f5;
+      }
+    }
+  }
+
+  .month-content {
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: repeat(3, 33.33%);
+    grid-template-rows: repeat(4, 25%);
+    flex-wrap: wrap;
+    .month-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 24px;
+      .month-item-inner {
+        width: 60px;
+        height: 24px;
+        line-height: 24px;
+        border-radius: 2px;
+        text-align: center;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      &:hover .month-item-inner {
+        background: #ebf8ff;
+      }
+      &.in-range:not(.active) .month-item-inner {
+        background: #d8e5f5;
+      }
+      &.active .month-item-inner {
+        background: @primary-color;
+        color: #fff;
+      }
+    }
+  }
+}
+
+

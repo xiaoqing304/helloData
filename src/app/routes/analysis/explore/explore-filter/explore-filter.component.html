@@ -1,0 +1,240 @@
+<form nz-form [formGroup]="form" class="filter-form-wrap">
+  <h2><span>{{pageTitle}}</span></h2>
+  <div class="form-block">
+    <nz-form-item>
+      <nz-form-control>
+        <nz-row>
+          <nz-col [nzSpan]="6">
+            <span ttI18n="explore.form.name.dataset">Dataset</span>
+          </nz-col>
+          <nz-col [nzSpan]="18">
+            <nz-select formControlName="table" nzPlaceHolder="请选择" [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true">
+              <nz-option nzCustomContent *ngFor="let x of (dataset | async)" [nzLabel]="x.alias" [nzValue]="x.id">
+                <span [ttI18n]="'explore.form.dataset.option.' + x.alias">{{x.alias}}</span>
+                <span *ngIf="x.ext_info" style="margin-left: 5px;background: rgba(0,0,0,.045);color: rgba(0,0,0,.5);">{{getJsonField(x.ext_info,'comment')}}</span>
+                <i *ngIf="x.ext_info" nz-icon nzType="question-circle" nzTheme="twotone"
+                   [nzTooltipTitle]="dateSetDateRange(x.ext_info)"
+                   nz-tooltip nzTooltipPlacement="right" style="margin-left: 5px;"></i>
+<!--                <a *ngIf="x.ext_info" target="_blank" href="{{(getJsonField(x.ext_info,'url'))}}" ttI18n="explore.form.dataset.option.detail">点击详情</a>-->
+              </nz-option>
+            </nz-select>
+          </nz-col>
+        </nz-row>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngIf="['event', 'retention', 'funnel', 'ab', 'distribution'].includes(currentExploreType)">
+      <nz-form-control>
+        <nz-row>
+          <nz-col [nzSpan]="6">
+            <span ttI18n="explore.form.name.view">View </span>
+          </nz-col>
+          <nz-col [nzSpan]="18">
+            <nz-select formControlName="view" (nzOpenChange)="onSelectOpenChange($event)">
+              <ng-container [ngSwitch]="currentExploreType">
+                <ng-container *ngSwitchCase="'retention'">
+                  <nz-option nzValue="retention_matrix" [nzLabel]="i18nText('explore.form.view.retention_matrix')"></nz-option>
+                  <nz-option nzValue="retention_tendency" [nzLabel]="i18nText('explore.form.view.retention_tendency')"></nz-option>
+                </ng-container>
+                <ng-container *ngSwitchCase="'funnel'">
+                  <nz-option nzValue="funnel" [nzLabel]="i18nText('explore.form.view.Funnel')"></nz-option>
+                  <nz-option nzValue="funnel_trend" [nzLabel]="i18nText('explore.form.view.FunnelTrend')"></nz-option>
+                </ng-container>
+                <ng-container *ngSwitchCase="'distribution'">
+                  <nz-option nzValue="distribution" [nzLabel]="i18nText('explore.form.view.Distribution')"></nz-option>
+                  <nz-option nzValue="box" [nzLabel]="i18nText('explore.form.view.Box')"></nz-option>
+                </ng-container>
+                <ng-container *ngSwitchCase="'samples'">
+                  <nz-option nzValue="samples" [nzLabel]="i18nText('explore.form.view.Samples')"></nz-option>
+                </ng-container>
+                <ng-container *ngSwitchCase="'path'">
+                  <nz-option nzValue="path" [nzLabel]="i18nText('explore.form.view.Path')"></nz-option>
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  <nz-option nzValue="time_line" [nzLabel]="i18nText('explore.form.view.Time')"></nz-option>
+                  <nz-option nzValue="table" [nzLabel]="i18nText('explore.form.view.Table')"></nz-option>
+                  <nz-option nzValue="number" [nzLabel]="i18nText('explore.form.view.Number')"></nz-option>
+                  <nz-option nzValue="pie" [nzLabel]="i18nText('explore.form.view.Pie')"></nz-option>
+                  <nz-option nzValue="bar" [nzLabel]="i18nText('explore.form.view.Bar')"></nz-option>
+                </ng-container>
+              </ng-container>
+            </nz-select>
+          </nz-col>
+        </nz-row>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div class="form-block"
+       formGroupName="drill_state"
+       [class.time-range-error]="form.get('drill_state').hasError('timeRangeError')">
+    <nz-form-item>
+      <nz-form-control>
+        <!-- 以下的style主要是为了覆盖nz-form-control样式 -->
+        <nz-row>
+          <nz-col [nzSpan]="6">
+            <span *ngIf="form.get('view').value !== ViewStyle.retention_tendency; else rST" ttI18n="explore.form.name.start">Start</span>
+            <ng-template #rST>
+              <span class="retention-time-form-desc" ttI18n="explore.form.name.start.retention_tendency">Start</span>
+            </ng-template>
+          </nz-col>
+          <nz-col [nzSpan]="18">
+            <app-time-picker formControlName="start" (valueChangeEnd)="timeChange()"></app-time-picker>
+          </nz-col>
+        </nz-row>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control>
+        <nz-row>
+          <nz-col [nzSpan]="6">
+            <span *ngIf="form.get('view').value !== ViewStyle.retention_tendency; else rET" ttI18n="explore.form.name.end">End</span>
+            <ng-template #rET>
+              <span class="retention-time-form-desc" ttI18n="explore.form.name.end.retention_tendency">End</span>
+            </ng-template>
+          </nz-col>
+          <nz-col [nzSpan]="18">
+            <app-time-picker formControlName="end" (valueChangeEnd)="timeChange()"></app-time-picker>
+          </nz-col>
+        </nz-row>
+      </nz-form-control>
+    </nz-form-item>
+    <ul class="error-tip time-range" style="padding-left: 30px;">
+      <li *ngIf="form.get('drill_state').hasError('invalidTimeRange')" ttI18n="explore.form.timeError.invalidTimeRange">结束时间需要大于开始时间</li>
+      <li *ngIf="form.get('drill_state').hasError('outOfTimeRange')" ttI18n="explore.form.timeError.outOfTimeRange">选择时间范围需要小于90天</li>
+      <li *ngIf="form.get('drill_state').hasError('outOfDataSourceTimeRange')"><span ttI18n="explore.form.timeError.outOfDataSourceTimeRange">超出数据源的有效时间范围</span>({{dateSetDateRange(form.get('drill_state.table_info').value.ext_info)}})</li>
+      <li *ngIf="form.get('drill_state').hasError('outOfOMITimeRange')" ttI18n="explore.form.timeError.outOfOMITimeRange">OMI数据源不能查询当天数据</li>
+      <li *ngIf="form.get('drill_state').hasError('needUseFusion')" ttI18n="explore.form.timeError.needUseFusion">查询最新数据请使用融合数据源(FusionEventLog)</li>
+      <li *ngIf="form.get('drill_state').hasError('retentionTimeError')" ttI18n="explore.form.timeError.retentionTimeError">时间范围不能小于留存时间粒度</li>
+    </ul>
+    <nz-form-item
+      *ngIf="showTimeCompare.value"
+      [class.ant-form-item-has-error]="form.get('drill_state').hasError('timeCompareRequired')">
+      <nz-row nzType="flex" nzAlign="middle">
+        <nz-col [nzSpan]="6">
+          <span ttI18n="explore.form.name.compare">Compare</span>
+        </nz-col>
+        <nz-col [nzSpan]="18">
+          <div style="display:flex;align-items: center">
+            <app-time-compare-select formControlName="time_compare" style="flex: 1"></app-time-compare-select>
+            <button nz-button nzType="link" nzSize="small"
+                    (click)="showTimeCompare.setValue(false); form.get('drill_state.time_compare').setValue(null)">
+              <i nz-icon nzType="minus-circle-o" class="dynamic-delete-button"></i>
+            </button>
+          </div>
+        </nz-col>
+      </nz-row>
+    </nz-form-item>
+    <button
+      *ngIf="!showTimeCompare.value && !disableTimeCompare"
+      nz-button nzType="link" (click)="onTimeCompareClick()" class="gray-link-btn" style="margin-bottom: -10px;">
+      <i nz-icon nzType="clock-circle"></i>
+      <span ttI18n="explore.form.button.addCompareTime">Compare Times</span>
+    </button>
+    <nz-form-item *ngIf="['time_line', 'table', 'funnel_trend', 'retention_tendency', 'box'].includes(form.get('view').value)" style="margin-bottom: -4px">
+      <nz-row>
+        <nz-col nzSpan="12">
+          <nz-row>
+            <nz-col [nzSpan]="14">
+              <span ttI18n="explore.form.name.timeWindow">TimeWindow </span>
+            </nz-col>
+            <nz-col [nzSpan]="10">
+              <nz-cascader class="no-border-cascader" formControlName="time_window"
+                           [nzAllowClear]="false" [nzOptions]="timeWindow"
+                           [nzDisabled]="form.get('view').value === 'funnel_trend'"
+                           [nzLabelRender]="cascaderTpl" [nzPlaceHolder]="i18nText('common.placeholder.select')">
+              </nz-cascader>
+              <ng-template #cascaderTpl let-labels="labels">
+                <ng-container>
+                  <span *ngIf="labels.length === 2">{{labels[1]}}&nbsp;</span>
+                  <span class="time-unit-label">{{labels[0]}}</span>
+                </ng-container>
+              </ng-template>
+            </nz-col>
+          </nz-row>
+        </nz-col>
+        <nz-col nzSpan="12">
+          <nz-row>
+            <nz-col [nzSpan]="14">
+              <span ttI18n="explore.form.name.resolution">Resolution</span>
+            </nz-col>
+            <nz-col [nzSpan]="10">
+              <nz-cascader class="no-border-cascader" formControlName="granularity"
+                           [nzDisabled]="form.get('view').value === 'funnel_trend'"
+                           [nzAllowClear]="false" [nzOptions]="resolution"
+                           [nzLabelRender]="cascaderTpl" [nzPlaceHolder]="i18nText('common.placeholder.select')">
+              </nz-cascader>
+              <ng-template #cascaderTpl let-labels="labels">
+                <ng-container>
+                  <span *ngIf="labels.length === 2">{{labels[1]}}&nbsp;</span>
+                  <span class="time-unit-label">{{labels[0]}}</span>
+                </ng-container>
+              </ng-template>
+            </nz-col>
+          </nz-row>
+        </nz-col>
+      </nz-row>
+    </nz-form-item>
+  </div>
+  <div class="form-block form-block-border-bottom" formGroupName="drill_state">
+    <nz-form-item style="margin-top: -4px">
+      <nz-form-control>
+        <nz-row>
+          <nz-col nzSpan="12">
+            <nz-row>
+              <nz-col nzSpan="14">
+                <span class="form-label" ttI18n="explore.form.name.cache">Cache</span>
+              </nz-col>
+              <nz-col nzSpan="10" style="line-height: 32px;">
+                <nz-switch nzSize="small" formControlName="cache" nzCheckedChildren="" nzUnCheckedChildren="">
+                </nz-switch>
+              </nz-col>
+            </nz-row>
+          </nz-col>
+          <nz-col nzSpan="12">
+            <nz-row *ngIf="form.get('view')?.value !== 'samples'">
+              <nz-col nzSpan="14">
+                <span class="form-label" ttI18n="explore.form.name.sample">Sample</span>
+              </nz-col>
+              <nz-col nzSpan="10" style="line-height: 32px;">
+                <nz-switch [nzDisabled]="form.get('drill_state.table_info').value?.in_clickhouse" nzSize="small" formControlName="sample" nzCheckedChildren="" nzUnCheckedChildren="">
+                </nz-switch>
+              </nz-col>
+            </nz-row>
+          </nz-col>
+        </nz-row>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-row *ngIf="['time_line', 'table', 'retention_tendency'].includes(form.get('view').value)">
+      <nz-col nzSpan="12">
+        <nz-row>
+          <nz-col [nzSpan]="14">
+            <span>按粒度累计</span>
+          </nz-col>
+          <nz-col [nzSpan]="10">
+            <nz-switch nzSize="small" formControlName="accumulate_by_granularity" nzCheckedChildren="" nzUnCheckedChildren="">
+            </nz-switch>
+          </nz-col>
+        </nz-row>
+      </nz-col>
+    </nz-row>
+  </div>
+
+  <app-explore-ab *ngIf="currentExploreType === 'ab'" [formGroup]="form"></app-explore-ab>
+
+  <ng-container [ngSwitch]="form.get('view').value">
+    <app-explore-time *ngSwitchCase="ViewStyle.time" [group]="form"></app-explore-time>
+    <app-explore-table *ngSwitchCase="ViewStyle.table" [group]="form"></app-explore-table>
+    <app-explore-number *ngSwitchCase="ViewStyle.number" [group]="form"></app-explore-number>
+    <app-explore-distribution *ngSwitchCase="ViewStyle.distribution" [group]="form"></app-explore-distribution>
+    <app-explore-box *ngSwitchCase="ViewStyle.box" [group]="form"></app-explore-box>
+    <app-explore-pie *ngSwitchCase="ViewStyle.pie" [group]="form"></app-explore-pie>
+    <app-explore-bar *ngSwitchCase="ViewStyle.bar" [group]="form"></app-explore-bar>
+    <app-explore-samples *ngSwitchCase="ViewStyle.samples" [group]="form"></app-explore-samples>
+    <app-explore-path *ngSwitchCase="ViewStyle.path" [group]="form"></app-explore-path>
+    <app-explore-retention *ngSwitchCase="ViewStyle.retention_tendency" [group]="form"></app-explore-retention>
+    <app-explore-retention *ngSwitchCase="ViewStyle.retention_matrix" [group]="form"></app-explore-retention>
+    <app-explore-funnel *ngSwitchCase="ViewStyle.funnel" [group]="form"></app-explore-funnel>
+    <app-explore-funnel *ngSwitchCase="ViewStyle.funnel_trend" [group]="form"></app-explore-funnel>
+  </ng-container>
+
+</form>

@@ -1,0 +1,184 @@
+<nz-layout>
+  <nz-sider class="slider" [class.expand-form]="expandForm" [nzWidth]="expandForm ? 800 : 300">
+    <app-explore-filter *ngIf="showForm"></app-explore-filter>
+    <div class="slider-toggle" (click)="toggleExpandForm()">
+      <div class="slider-toggle-icon">
+        <i nz-icon [nzType]="expandForm ? 'caret-left' : 'caret-right'" nzTheme="outline"></i>
+      </div>
+    </div>
+  </nz-sider>
+
+  <nz-layout class="layout-container"  id="explore-page-main-scroll-view">
+    <nz-tabset class="explore-tabs" [nzTabBarExtraContent]="extraTpl" [nzType]="'card'"
+               [(nzSelectedIndex)]="currentSelectedTabIndex">
+      <nz-tab *ngFor="let tab of tabList;let i=index;" [nzTitle]="titleTpl">
+        <ng-template #titleTpl>
+          <app-tab-title-edit
+            [tab]="tab"
+            [totalLength]="tabList.length"
+            [idx]="i"
+            (titleChange)="titleChange($event, i)"
+            (closeOthers)="closeOthers(i)"
+            (closeAllToLeft)="closeAllToLeft(i)"
+            (closeAllToRight)="closeAllToRight(i)"
+            (closeTab)="closeTab(i)"
+            (copyTab)="copyTab(i)"></app-tab-title-edit>
+        </ng-template>
+      </nz-tab>
+      <ng-template #extraTpl>
+        <button nz-button nzType="link" (click)="newTab()">
+          <i nz-icon nzType="plus" style="font-size: 24px;"></i>
+        </button>
+      </ng-template>
+    </nz-tabset>
+    <nz-content>
+      <div class="tab-content-wrap" *ngIf="curTab">
+        <div class="tab-btn-container">
+          <div>
+            <button nz-button nzType="primary"
+                    (click)="preSubmit(currentSelectedTabIndex)"
+                    [nzLoading]="curTab.loading"
+                    [nzBlock]="true" style="width: 120px">
+              <i nz-icon nzType="play-circle" nzTheme="outline"></i>
+              <span ttI18n="explore.exploreButton">Explore</span>
+            </button>
+
+            <span *ngIf="curTab.queryDuration" style="color: #898989;font-size: 12px;margin-left: 10px;">
+              查询{{durationString(curTab.queryDuration)}}
+            </span>
+          </div>
+          <div style="display: flex">
+            <div *ngIf="allowSave" style="display: flex;align-items: flex-end; margin-right: 21px">
+              <button nz-button class="explore-btn"
+                      nz-tooltip [nzTooltipTitle]="i18nText('explore.chart.button.pinTip.save') || 'Save'"
+                      (click)="saveToDashboard()">
+                <i nz-icon nzType="save" nzTheme="outline"></i>
+              </button>
+            </div>
+            <div *ngIf="showDetailSwitch()" style="display: flex;align-items: flex-end; margin-right: 21px">
+              <nz-radio-group class="percent-picker"
+                              (ngModelChange)="comparePercentChange()"
+                              [(ngModel)]="curTab.showPercent"
+                              nzButtonStyle="solid">
+                <label nz-radio-button [nzValue]="false" style="padding: 0 13px;">
+                  <span ttI18n="explore.chart.button.value">绝对值</span>
+                </label>
+                <label nz-radio-button [nzValue]="true" style="padding: 0 13px;">
+                  <span ttI18n="explore.chart.button.percent">百分比</span>
+                </label>
+              </nz-radio-group>
+            </div>
+            <ng-container *ngIf="curTab.is_success === 'SUCCESS'">
+              <button class="explore-btn" nz-button
+                      nz-tooltip [nzTooltipTitle]="i18nText('explore.chart.button.pinTip') || 'Pin'"
+                      (click)="pin()">
+                <i nz-icon nzType="pushpin"></i>
+              </button>
+              <button class="explore-btn" nz-button
+                      nz-tooltip [nzTooltipTitle]="i18nText('explore.chart.button.shareTip') || 'Share'"
+                      (click)="share()">
+                <i nz-icon nzType="share-alt" nzTheme="outline"></i>
+              </button>
+              <button class="explore-btn" nz-button nz-dropdown [nzDropdownMenu]="downloadMenu">
+                <i nz-icon nzType="download" nzTheme="outline"></i>
+                <nz-dropdown-menu #downloadMenu="nzDropdownMenu">
+                  <ul nz-menu class="download-drop-menu">
+                    <li style="font-weight: bold;text-align: center">
+                      <span ttI18n="explore.chart.button.exportFile">导出文件</span>
+                    </li>
+                    <li nz-menu-item *ngIf="chartComponent?.chartComp" (click)="download('image')">
+                      <span ttI18n="explore.chart.button.exportFile.jpg">导出图片</span>
+                    </li>
+                    <li nz-menu-item (click)="download('xlsx')">
+                      <span ttI18n="explore.chart.button.exportFile.xlsx">导出Xlsx文档</span>
+                    </li>
+                    <li nz-menu-item (click)="download('csv')">
+                      <span ttI18n="explore.chart.button.exportFile.csv">导出Csv文档</span>
+                    </li>
+                    <li nz-menu-item (click)="download('xls')">
+                      <span ttI18n="explore.chart.button.exportFile.xls">导出Xls文档</span>
+                    </li>
+                    <li nz-menu-item (click)="download('origin')">
+                      <span>导出原始值</span>
+                    </li>
+                  </ul>
+                </nz-dropdown-menu>
+              </button>
+            </ng-container>
+          </div>
+
+        </div>
+        <div class="tab-charts-container">
+          <ng-container *ngIf="curTab.is_success === 'SUCCESS' && curTab.chartOriginData" [ngSwitch]="curTab.formData?.view">
+            <app-explore-chart *ngSwitchDefault [view]="curTab.formData?.view" [tab]="curTab"></app-explore-chart>
+          </ng-container>
+
+          <!-- 排队提示信息 -->
+          <p style="color: #1b74da; text-align:center;min-height: 22px;" *ngIf="curTab.loading">
+            {{curTab.wait_message || ''}}</p>
+          <!-- 进度条 -->
+          <app-custom-progress
+            *ngIf="curTab.loading && !curTab.wait_message"
+            [percent]="curTab.task_percent"
+            (change)="progressChange($event)"
+            style="height: 30px;"
+            strokeWidth="12"></app-custom-progress>
+
+          <nz-skeleton [nzLoading]="curTab.loading" [nzActive]="true">
+            <ng-template #starAction><i nz-icon nzType="star-o" style="margin-right: 8px;"></i> 156
+            </ng-template>
+            <ng-template #likeAction><i nz-icon nzType="like-o" style="margin-right: 8px;"></i> 156
+            </ng-template>
+            <ng-template #msgAction><i nz-icon nzType="message" style="margin-right: 8px;"></i> 2
+            </ng-template>
+          </nz-skeleton>
+          <app-prevent-offscreen [open]="hasLoadingTab"></app-prevent-offscreen>
+          <button [class.delay-show]="curTab.loading" class="cancel-request" nz-button nzType="danger"
+                  (click)="cancelQuery(currentSelectedTabIndex)">
+            <span ttI18n="explore.chart.button.Cancel">Cancel</span>
+          </button>
+          <!-- no data占位符 -->
+          <nz-empty *ngIf="curTab.is_success === 'FAILED' && !curTab.loading" style="margin-top: 20%;"></nz-empty>
+          <ng-container *ngIf="['READY', 'CANCEL'].includes(curTab.is_success) && !curTab.loading">
+            <div class="help-tip">
+              <ol>
+                <li [ttI18n]="'explore.chart.' + exploreLocation + '.tipMessage.1'">确定要分析的时间范围 、统计量</li>
+                <li [ttI18n]="'explore.chart.' + exploreLocation + '.tipMessage.2'">在筛选条件选择要分析的事件、指标、属性</li>
+                <li [ttI18n]="'explore.chart.' + exploreLocation + '.tipMessage.3'">通过维度拆分来分组比较</li>
+                <li>
+                  <a [routerLink]="['/analysis/help']"
+                     [ttI18n]="'explore.chart.tipMessage.help'">查看更多帮助</a>
+                </li>
+              </ol>
+
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </nz-content>
+  </nz-layout>
+</nz-layout>
+
+
+<!-- share 弹窗 -->
+<nz-modal [nzTitle]="i18nText('explore.modal.share.title') || 'Share chart'"
+          [nzContent]="shareTpl" [nzFooter]="null" [nzVisible]="isShareModalVisible"
+          nzWidth="50%" (nzOnCancel)="handleCancel()">
+  <ng-template #shareTpl>
+    <span ttI18n="explore.modal.share.tipText">Use Cmd/Crtl + C to copy the shortened URL</span>
+    <nz-input-group [nzSuffix]="suffixIconSearch">
+      <input type="text" nz-input [(ngModel)]="shareUrl" />
+      <ng-template #suffixIconSearch>
+        <button nz-button
+                nzType="default"
+                (click)="copyToClipboard()"
+                [nzTooltipTitle]="i18nText('explore.modal.share.button.tip') || 'Click to copy URL'"
+                style="background: transparent; border-style: none; outline: none;"
+                nz-tooltip>
+          <i nz-icon nzType="download"></i>
+          <span ttI18n="explore.modal.share.button">Copy</span>
+        </button>
+      </ng-template>
+    </nz-input-group>
+  </ng-template>
+</nz-modal>

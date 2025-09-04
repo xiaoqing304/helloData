@@ -1,0 +1,122 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form [formGroup]="formGroup">
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired nzFor="email">
+        <span ttI18n="alarm.rules.table.column.name">报警名称</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <input nz-input formControlName="name" id="email"
+               placeholder="不超过20个字" [maxLength]="20"
+               ttI18n ttI18nPlaceholder="alarm.form.name.placeholder"/>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24">
+        <span ttI18n="alarm.rules.table.column.chart">监控图表</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        {{formGroup.get('metrics_name').value}}
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24">
+        <span ttI18n="alarm.rules.table.column.dashboard">Dashboard名称</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        {{getLocationName(formGroup.get('metrics_dashboard_uri').value)}}
+      </nz-form-control>
+    </nz-form-item>
+
+    <p class="title" ttI18n="alarm.rules.table.column.rule">报警规则</p>
+    <nz-divider></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.form.current">当前指标</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <!--@ts-ignore-->
+        <div class="rule-inputs" *ngFor="let item of rules" [formGroup]="item">
+          <nz-form-control>
+            <nz-select formControlName="dims" [nzDropdownMatchSelectWidth]="false">
+              <nz-option *ngFor="let op of compareOptions" [nzLabel]="op.label" [nzValue]="op.value"></nz-option>
+            </nz-select>
+          </nz-form-control>
+<!--          <nz-form-control>-->
+<!--            <nz-select formControlName="compare">-->
+<!--              <nz-option nzLabel="比前一日" nzValue="1d"></nz-option>-->
+<!--            </nz-select>-->
+<!--          </nz-form-control>-->
+          <nz-form-control>
+            <nz-select formControlName="operator">
+              <nz-option *ngIf="item.get('dims').value !== 'compare_original'"
+                         [nzLabel]="i18nText('alarm.form.info.rangeOver') || '上下波动范围超过(>=)'"
+                         nzValue="abs"></nz-option>
+              <nz-option [nzLabel]="i18nText('alarm.form.info.over') || '超过(>=)'" nzValue=">"></nz-option>
+              <nz-option [nzLabel]="i18nText('alarm.form.info.under') || '低于(<=)'" nzValue="<"></nz-option>
+            </nz-select>
+          </nz-form-control>
+          <nz-form-control>
+            <nz-input-number style="width: 100%" formControlName="number"
+                             [nzFormatter]="item.get('unit').value === 'percent' ? formatterPercent : defaultFormatter"
+                             [nzParser]="item.get('unit').value === 'percent' ? parserPercent : defaultParser"></nz-input-number>
+          </nz-form-control>
+          <nz-form-control>
+            <nz-select formControlName="unit">
+              <nz-option [nzLabel]="i18nText('alarm.form.type.number') || '数值'" nzValue="number"></nz-option>
+              <nz-option [nzLabel]="i18nText('alarm.form.type.percent') || '百分比'" nzValue="percent"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.recipient">报警接收人</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <app-user-select formControlName="recipient" mode="multiple"></app-user-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.administrator">管理员</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <app-user-select formControlName="administrator"></app-user-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.form.method">报警方式</span>
+      </nz-form-label>
+      <nz-form-control formGroupName="methods" [nzSm]="14" [nzXs]="24">
+        <label nz-checkbox formControlName="view">
+          <span ttI18n="alarm.form.method.highlight">卡片指标名称颜色区分</span>
+        </label>
+<!--        <label nz-checkbox formControlName="email">邮件</label>-->
+        <label nz-checkbox formControlName="ding">
+          <span ttI18n="alarm.form.method.ding">钉钉</span>
+        </label>
+        <label nz-checkbox formControlName="msg">
+          <span ttI18n="alarm.form.method.msg">短信</span>
+        </label>
+        <label nz-checkbox formControlName="phone">
+          <span ttI18n="alarm.form.method.phone">电话</span>
+        </label>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.records.table.column.alarmTime">报警时间</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24" [nzExtra]="!formGroup.get('crazyNight').value ? '报警时间段在当天的8：00-23：59' : '全天立即报警' ">
+        <label nz-checkbox formControlName="crazyNight">
+          <span ttI18n="alarm.form.immediately">立即报警</span>
+        </label>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+</nz-spin>

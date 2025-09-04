@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+p {
+  margin: 2px 0 0;
+  padding-left: 6px;
+  font-weight: bold
+}
+.filter-logical-wrap {
+  display: flex;
+  padding: 5px;
+  &.dash-border {
+    border: 1px dashed #eee;
+    margin: 10px 0;
+  }
+  .filter-children {
+    flex: 1;
+  }
+  .filter-item {
+    display: flex;
+    margin: 4px 0;
+    &:last-child:not(:first-child) {
+      ::ng-deep .filter-select-wrap.horizontal {
+        align-items: flex-end;
+      }
+    }
+    .remove-btn {
+      margin-left: 10px;
+    }
+  }
+  .logical-operator {
+    position: relative;
+    width: 60px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin: 20px 0 22px;
+    .line {
+      flex: 1;
+      transform: translateX(50%);
+      width: 50%;
+      border-left: 1px solid #d9d9d9;
+      &:first-child {
+        border-top: 1px solid #d9d9d9;
+      }
+      &:last-child {
+        border-bottom: 1px solid #d9d9d9;
+      }
+    }
+    .logical-operator-btn {
+    }
+  }
+  ::ng-deep .dim-select {
+    width: 180px;
+  }
+  ::ng-deep .ant-form-item-explain {
+    min-height: 0;
+  }
+}

@@ -1,0 +1,24 @@
+<nz-card nzTitle="选择筛选条件">
+  <div class="content">
+
+    <app-ultimate-filter *ngIf="form.get('type')?.value === FilterType.Logical;else oneRef"
+                         [direction]="isMobile ? 'vertical' : 'horizontal'"
+                         [filterMode]="filterMode" [filterForm]="form" [filterEvents]="filterEvents"
+                         [tableId]="tableId"></app-ultimate-filter>
+    <ng-template #oneRef>
+      <transform-filter-select [direction]="isMobile ? 'vertical' : 'horizontal'" [filterGroup]="form"
+                               [filterEvents]="filterEvents" [tableId]="tableId"
+                               [needTransform]="false"></transform-filter-select>
+      <div>
+        <button type="button" nz-button nzType="default" class="btn" (click)="addOuterFilter()">
+          <i nz-icon nzType="plus-circle"></i>
+          <span ttI18n="explore.form.Filter.button.AddFilter">Add Filter</span>
+        </button>
+      </div>
+    </ng-template>
+  </div>
+  <div class="footer">
+    <button type="button" nz-button nzType="primary" (click)="onClickOk()">确定</button>
+    <button type="button" nz-button (click)="onClickCancel()">取消</button>
+  </div>
+</nz-card>

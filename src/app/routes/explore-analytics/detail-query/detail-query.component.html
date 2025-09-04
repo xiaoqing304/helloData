@@ -1,0 +1,91 @@
+
+<app-common-container
+  pageName="新建明细查询"
+  [dashboardChart]="dashboardChart"
+  (onClickQuery)="query()"
+  (onClickSave)="pin($event.saveAs)"
+  [showSave]="curTab.chartOriginData"
+  [leftTemplate]="leftForm"
+  [topTemplate]="isMobile && isHorizontal && topForm"
+  [chartResult]="chartResult">
+
+    <div class="top-control" *ngIf="!isHorizontal" [formGroup]="form">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">时间</nz-form-label>
+        <nz-form-control>
+          <app-time-override-picker formControlName="time"></app-time-override-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+
+      <nz-badge *ngIf="state === LoadState.Success" nzDot [nzShowDot]="hitCache" nz-tooltip [nzTooltipTitle]="timeStamp">
+        <button type="button" class="refresh-btn"
+              nz-button nzType="link" (click)="refresh()">
+          <i nz-icon nzType="sync"></i>
+        </button>
+      </nz-badge>
+    </div>
+    <div class="chart-container">
+      <div *ngIf="(state === LoadState.Initial || state === LoadState.Canceled) && !isMobile" class="help-tip">
+        <ol>
+          <li>确定要分析的时间范围</li>
+          <li>在筛选条件选择限定的条件</li>
+          <li>选择要展示的字段、修改查询结果限制条件</li>
+          <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+        </ol>
+      </div>
+      <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+        <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                           (stateChange)="chartStateChange($event)"
+                           disableViewSwitch disableAutoSize showDownload #chartComponent>
+        </app-explore-chart>
+        <!-- <app-distribution-table [dataSource]="chartComponent.sourceData" [formData]="curTab.formData" (stateChange)="checkedChange($event)"></app-distribution-table> -->
+      </nz-spin>
+
+      <ng-container *ngIf="state === LoadState.Running">
+        <!-- 排队提示信息 -->
+        <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+        <!-- 进度条 -->
+        <app-custom-progress
+          *ngIf="!curTab.wait_message"
+          [percent]="curTab.task_percent"
+          (change)="curTab.task_percent = $event"
+          style="height: 30px;"
+          strokeWidth="12"></app-custom-progress>
+
+        <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+      </ng-container>
+
+      <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+      <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+              (click)="cancelQuery()">
+        <span>取消</span>
+      </button>
+      <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+    </div>
+</app-common-container>
+
+<ng-template #leftForm let-inDraw="inDraw">
+    <div class="left-form" [style.padding]="inDraw ? 0 : null">
+      <nz-form-item *ngIf="isMobile && isHorizontal" style="width: 100%;margin: 10px 0 0 0;">
+        <nz-form-label nzSpan="4" style="text-align: left">时间</nz-form-label>
+        <nz-form-control nzSpan="20">
+          <app-time-override-picker formControlName="time"></app-time-override-picker>
+        </nz-form-control>
+      </nz-form-item>
+        <app-detail-form></app-detail-form>
+    </div>
+
+</ng-template>
+<ng-template #topForm>
+  <nz-badge *ngIf="state === LoadState.Success" nzDot [nzShowDot]="hitCache" nz-tooltip [nzTooltipTitle]="timeStamp">
+    <button type="button" class="refresh-btn"
+            nz-button nzType="link" (click)="refresh()">
+      <i nz-icon nzType="sync"></i>
+    </button>
+  </nz-badge>
+</ng-template>
+
+
+

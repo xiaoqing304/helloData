@@ -1,0 +1,41 @@
+
+
+<form nz-form [formGroup]="form" nzLayout="vertical">
+  <nz-form-item>
+    <nz-form-label  nzRequired>
+      计算指标名称
+    </nz-form-label>
+    <nz-form-control >
+      <input  nz-input formControlName="name" placeholder="请输入计算指标名称"/>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item formGroupName="display_param">
+    <nz-form-label  >
+      展示方式
+    </nz-form-label>
+    <nz-form-control>
+      <app-value-format-config formControlName="format"></app-value-format-config>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item >
+    <nz-form-label>
+    描述
+    </nz-form-label>
+    <nz-form-control >
+      <textarea  placeholder="描述" rows="3" nz-input formControlName="description"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label>
+      业务标签
+    </nz-form-label>
+    <nz-form-control>
+       <nz-tag *ngFor="let item of form.value.labelId" nzMode="closeable" (nzOnClose)="deleteTag(item)">{{item.labelName}}</nz-tag>
+      <app-business-tag-select [isTemporarySave]="true" [events]="[{label: form.value.labelId}]" (changed)="saveTag($event)"></app-business-tag-select>
+    </nz-form-control>
+  </nz-form-item>
+</form>

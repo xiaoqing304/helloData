@@ -1,0 +1,208 @@
+<app-common-container
+  pageName="新建事件流分析"
+  [dashboardChart]="dashboardChart"
+  (onClickQuery)="query()"
+  (onClickSave)="pin($event.saveAs)"
+  [showSave]="curTab.chartOriginData"
+  [leftTemplate]="isMobile && isHorizontal && leftForm">
+  <div class="path-page-content">
+    <ng-container *ngIf="!isHorizontal" [ngTemplateOutlet]="formControlsRef"></ng-container>
+    <div class="chart-container">
+      <div *ngIf="state === LoadState.Initial || state === LoadState.Canceled" class="help-tip">
+        <ol>
+          <li>确定要分析的时间范围</li>
+          <li>设置要查询的目标事件、统计量、通过维度拆分设定路径展示的方式</li>
+          <li>在筛选条件内设置路径的全局筛选</li>
+          <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+        </ol>
+      </div>
+
+      <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+        <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                           (stateChange)="chartStateChange($event)"
+                           disableViewSwitch disableAutoSize showDownload>
+        </app-explore-chart>
+      </nz-spin>
+
+      <ng-container *ngIf="state === LoadState.Running">
+        <!-- 排队提示信息 -->
+        <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+        <!-- 进度条 -->
+        <app-custom-progress
+          *ngIf="!curTab.wait_message"
+          [percent]="curTab.task_percent"
+          (change)="curTab.task_percent = $event"
+          style="height: 30px;"
+          strokeWidth="12"></app-custom-progress>
+
+        <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+      </ng-container>
+
+      <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+      <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+              (click)="cancelQuery()">
+        <span>取消</span>
+      </button>
+      <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+    </div>
+  </div>
+
+</app-common-container>
+
+<ng-template #leftForm let-inDraw="inDraw">
+  <ng-container *ngIf="inDraw" [ngTemplateOutlet]="formControlsRef"></ng-container>
+</ng-template>
+
+<ng-template #formControlsRef>
+  <div class="top-control" [formGroup]="form">
+    <div class="left">
+      <nz-select formControlName="direct">
+        <nz-option nzValue="forward" nzLabel="终点事件"></nz-option>
+        <nz-option nzValue="backward" nzLabel="起点事件"></nz-option>
+      </nz-select>
+
+      <span>为</span>
+
+      <nz-form-item>
+        <nz-form-control>
+          <app-event-picker class="form-border" [formGroup]="events" [formArray]="events" type="event" [maxCount]="1"
+                            placeholder="选择事件" [hoverExtendRef]="evExRef" multiple needFilter #eventPicker>
+            <div class="field-item" *ngIf="events.controls[0];let item else add">
+              <span class="ellipsis">{{item.value?.field?.alias}}</span>
+              <div class="field-item-btn" (click)="$event.stopPropagation()">
+                <nz-badge *ngIf="getItemFilterForm(item);let filterItem" nz-tooltip nzTooltipTitle="事件级过滤"
+                          [nzDot]="hasFilter(filterItem)">
+                  <button nz-button style="border: none;transform: translateY(-2px)"
+                          nz-popover nzPopoverTitle="添加筛选" nzPopoverPlacement="bottomLeft"
+                          nzPopoverTrigger="click" [nzPopoverContent]="filterRef">
+                    <i nz-icon nzIconfont="icon-filter"></i>
+                  </button>
+                  <ng-template #filterRef>
+                    <div style="min-width: 552px">
+                      <app-ultimate-filter [filterForm]="filterItem" [filterMode]="FilterMode.General"
+                                           [tableId]="tableId"></app-ultimate-filter>
+                    </div>
+                  </ng-template>
+                </nz-badge>
+                <button type="text" nz-button nzSize="small" nzType="link" (click)="events.removeAt(0)">
+                  <i nz-icon nzIconfont="icon-close"></i>
+                </button>
+              </div>
+            </div>
+            <ng-template #add>
+              <div class="add-btn field-item">选择事件</div>
+            </ng-template>
+            <ng-template #evExRef let-opt>
+              <app-event-info [detailType]="opt.value.category_type"
+                              [hoverInfo]="opt.value.source_name || opt.value.alias" [hoverAll]="opt.value">
+              </app-event-info>
+            </ng-template>
+          </app-event-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <span>的</span>
+
+      <nz-form-item>
+        <nz-form-control>
+          <app-event-picker [formGroup]="crowds" class="form-border" [formArray]="crowds" type="crowd" [maxCount]="1"
+                            placeholder="目标用户"
+                            [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]"
+                            multiple>
+            <div class="field-item" *ngIf="crowds.controls[0];let item else addCrowd">
+              <span class="ellipsis">{{item.value?.field?.alias}}</span>
+              <div class="field-item-btn">
+                <button type="text" nz-button nzSize="small" nzType="link" (click)="crowds.removeAt(0)">
+                  <i nz-icon nzIconfont="icon-close"></i>
+                </button>
+              </div>
+            </div>
+            <ng-template #addCrowd>
+              <div class="add-btn field-item">选择目标用户</div>
+            </ng-template>
+          </app-event-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <span>且满足条件：</span>
+
+      <nz-badge nz-tooltip nzTooltipTitle="全局过滤" [nzDot]="hasFilter(filterGroup)">
+        <button nz-button [nzType]="hasFilter(filterGroup) ? 'primary' : 'default'"
+                nz-popover nzPopoverTitle="添加筛选" nzPopoverPlacement="bottomLeft"
+                nzPopoverTrigger="click" [nzPopoverContent]="gfilterRef">
+          <i nz-icon nzIconfont="icon-filter"></i>
+        </button>
+        <ng-template #gfilterRef>
+          <div style="min-width: 552px">
+            <app-ultimate-filter [filterForm]="filterGroup" [filterMode]="FilterMode.General"
+                                 [tableId]="tableId"></app-ultimate-filter>
+          </div>
+        </ng-template>
+      </nz-badge>
+
+      <nz-form-item *ngIf="form.get('direct').value === 'forward'">
+        <nz-form-control>
+          向前查看
+          <nz-input-number formControlName="forward" [nzMin]="0" [nzStep]="1"></nz-input-number>
+          步
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item *ngIf="form.get('direct').value === 'backward'">
+        <nz-form-control>
+          向后查看
+          <nz-input-number formControlName="backward" [nzMin]="0" [nzStep]="1"></nz-input-number>
+          步
+        </nz-form-control>
+      </nz-form-item>
+<!--      <button nz-button nzType="primary" (click)="query()" *ngIf="!isMobile">开始查询</button>-->
+    </div>
+
+    <div class="right" *ngIf="!isMobile">
+      <button nz-button [nzType]="'default'"
+              nz-popover nzPopoverTitle="事件流分析" [nzPopoverPlacement]="'leftTop'"
+              nzPopoverTrigger="click" [nzPopoverContent]="formSetting">
+        <span nz-icon nzType="setting" nzTheme="outline"></span>
+      </button>
+
+      <ng-template #formSetting>
+        <div style="min-width: 380px;">
+          <app-path-form></app-path-form>
+        </div>
+      </ng-template>
+
+      <span nz-tooltip nzTooltipTitle="帮你探索用户流是否符合预期">
+          <span nz-icon nzType="question-circle" nzTheme="outline"></span>
+        </span>
+    </div>
+
+  </div>
+  <div class="top-control" [formGroup]="form">
+    <div [class.setting]="isMobile">
+      <nz-form-item>
+        <nz-form-label>时间</nz-form-label>
+        <nz-form-control>
+          <app-time-override-picker formControlName="time"></app-time-override-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="right" *ngIf="isMobile">
+          <span nz-tooltip nzTooltipTitle="帮你探索用户流是否符合预期">
+            <span nz-icon nzType="question-circle" nzTheme="outline"></span>
+          </span>
+        <i style="margin-left: 10px" nz-icon nzType="setting" nz-popover nzTrigger="click"
+           [nzContent]="formSetting"></i>
+        <ng-template #formSetting>
+          <div style="min-width: 200px;max-width: 250px;">
+            <app-path-form></app-path-form>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+    <nz-badge *ngIf="state === LoadState.Success" nzDot [nzShowDot]="hitCache" nz-tooltip [nzTooltipTitle]="timeStamp">
+      <button type="button" class="refresh-btn" nz-button nzType="link" (click)="refresh()">
+        <i nz-icon nzType="sync"></i>
+      </button>
+    </nz-badge>
+  </div>
+</ng-template>

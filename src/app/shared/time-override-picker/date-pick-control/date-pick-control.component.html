@@ -1,0 +1,85 @@
+<div class="time-pick-control">
+  <ng-container *ngIf="isRange;else singleRef">
+    <div class="calendar-item">
+      <ng-container [ngTemplateOutlet]="headerRef" [ngTemplateOutletContext]="{$implicit: leftCalendar, type: 'left'}"></ng-container>
+      <app-calendar
+        [(ngModel)]="value"
+        [initDate]="lastMonth"
+        (basePointerChange)="rightCalendar.basePointer = $event"
+        (hoverPointerChange)="rightCalendar.hoverPointer = $event"
+        (ngModelChange)="valueChange($event)"
+        isRange
+        #leftCalendar></app-calendar>
+    </div>
+    <div class="calendar-item">
+      <ng-container [ngTemplateOutlet]="headerRef" [ngTemplateOutletContext]="{$implicit: rightCalendar, type: 'right'}"></ng-container>
+      <app-calendar
+        [(ngModel)]="value"
+        [initDate]="curMonth"
+        (basePointerChange)="leftCalendar.basePointer = $event"
+        (hoverPointerChange)="leftCalendar.hoverPointer = $event"
+        (ngModelChange)="valueChange($event)"
+        isRange
+        #rightCalendar></app-calendar>
+    </div>
+  </ng-container>
+  <ng-template #singleRef>
+    <div class="calendar-item">
+      <ng-container [ngTemplateOutlet]="headerRef" [ngTemplateOutletContext]="{$implicit: calendar}"></ng-container>
+      <app-calendar
+        [initDate]="curMonth"
+        (ngModelChange)="valueChange($event)"
+        [(ngModel)]="value"
+        #calendar></app-calendar>
+    </div>
+  </ng-template>
+</div>
+<ng-template #headerRef let-calender let-type="type">
+  <div class="date-header" [ngClass]="type">
+    <ng-container [ngSwitch]="calender.visibleType">
+      <ng-container *ngSwitchCase="'year'">
+        <div class="l">
+          <span class="arrow arrow-left double" (click)="calender.prevYearRange()"></span>
+        </div>
+        <div class="m">
+          <span>{{calender.yearList[0] | date: 'yyyy'}}</span>
+          <span>-</span>
+          <span>{{calender.yearList[calender.yearList.length - 1] | date: 'yyyy'}}</span>
+        </div>
+        <div class="r">
+          <span class="arrow arrow-right double" (click)="calender.nextYearRange()"></span>
+        </div>
+      </ng-container>
+      <ng-container *ngSwitchCase="'month'">
+        <div class="l">
+          <span class="arrow arrow-left double" (click)="calender.prevYear()"></span>
+        </div>
+        <div class="m">
+          <span class="d-num" (click)="calender.visibleType = 'year'">{{calender.currentMonth | date: 'yyyy'}}</span>
+        </div>
+        <div class="r">
+          <span class="arrow arrow-right double" (click)="calender.nextYear()"></span>
+        </div>
+      </ng-container>
+      <ng-container *ngSwitchCase="'day'">
+        <div class="l">
+          <ng-container>
+            <span class="arrow arrow-left double" (click)="calender.prevYear()"></span>
+            <span class="arrow arrow-left" (click)="calender.prevMonth()"></span>
+          </ng-container>
+        </div>
+        <div class="m">
+          <span class="d-num" (click)="calender.visibleType = 'year'">{{calender.currentMonth | date: 'yyyy'}}</span>
+          <span>-</span>
+          <span class="d-num" (click)="calender.visibleType = 'month'">{{calender.currentMonth | date: 'MM'}}</span>
+        </div>
+        <div class="r">
+          <ng-container>
+            <span class="arrow arrow-right" (click)="calender.nextMonth()"></span>
+            <span class="arrow arrow-right double" (click)="calender.nextYear()"></span>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+</ng-template>

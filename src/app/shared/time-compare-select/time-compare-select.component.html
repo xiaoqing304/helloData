@@ -1,0 +1,27 @@
+<nz-select [compareWith]="compareFn"
+           [(ngModel)]="value"
+           [(nzOpen)]="selectOpen"
+           (ngModelChange)="valueChange()"
+           nzShowSearch nzAllowClear [nzMaxMultipleCount]="1"
+           [nzDropdownRender]="dropdownTpl" nzPlaceHolder="请选择" [nzDropdownMatchSelectWidth]="false">
+  <nz-option *ngFor="let x of options" [nzLabel]="x.desc" [nzValue]="x"></nz-option>
+</nz-select>
+
+<ng-template #dropdownTpl>
+  <nz-divider style="margin: 4px 0;"></nz-divider>
+  <div style="padding: 4px 14px; cursor: pointer" (click)="modalVisible = true">
+    <i nz-icon nzType="plus"></i>
+    <span ttI18n="explore.form.compare.option.addTimeItem">Add item</span>
+  </div>
+</ng-template>
+
+<nz-modal [nzTitle]="modalTitle" [(nzVisible)]="modalVisible"
+          (nzOnCancel)="modalVisible = false"
+          (nzOnOk)="customCompareConfirm()">
+  <div [class.ant-form-item-has-error]="hasError">
+    <input nz-input [(ngModel)]="timeCompareCustom"
+           (ngModelChange)="hasError = !checkModelValue(timeCompareCustom)"
+           placeholder="请输入" ttI18n ttI18nPlaceholder="common.placeholder.input"/>
+  </div>
+</nz-modal>
+

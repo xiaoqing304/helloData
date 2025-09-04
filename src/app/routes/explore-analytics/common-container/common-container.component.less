@@ -1,0 +1,204 @@
+@import "../../../../varible.less";
+
+:host {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: #fff;
+  &.is_mobile{
+    display: flex;
+    flex-direction: column-reverse;
+    position: relative;
+    justify-content: flex-end;
+    & > * {
+      margin-left: -10px!important;
+      margin-right: -10px!important;
+    }
+    .left-control {
+      max-width: none!important;;
+      min-width: auto!important;;
+      width: auto!important;
+    }
+    .main-content {
+      //position: absolute;
+      //top:5px;
+      //left:0;
+      //width: 100%;
+      overflow: visible;
+      margin-left: 0;
+      ::ng-deep.cancel-request{
+        margin: 0;
+      }
+      .block-top{
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 40px;
+        padding: 0 10px;
+      }
+    }
+    nz-sider{
+      border-top: 1px solid #ececec;
+      padding-bottom: 10%;
+      //position: absolute;
+      //left: 0;
+      //top:460px
+    }
+    .sider-block-top{
+      height: 5px;
+    }
+    .block{
+      border: none;
+      padding: 0;
+      flex: none;
+      &.content{
+        //max-height: 500px;
+        //overflow-y: scroll;
+      }
+    }
+    .slider-toggle{
+      display: none;
+    }
+  }
+}
+
+.block {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  border: 1px solid #ececec;
+  &.content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+.block-top {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  line-height: 40px;
+}
+.sider-block-top{
+  display: flex;
+  align-items: center;
+  height: 40px;
+  line-height: 40px;
+}
+
+.left-control {
+  position: relative;
+  background: #fff;
+  ::ng-deep .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden auto;
+  }
+  &.expand-form:after {
+    display: none;
+  }
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 100%;
+    box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .15);
+    pointer-events: none;
+  }
+  &.expand-form .slider-toggle-icon {
+    position: static;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+  }
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  app-explore-chart ::ng-deep .chart-wrap {
+    min-height: 460px;
+  }
+}
+
+.slider-toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  &:hover {
+    box-shadow: 1px 0 2px 0 @primary-color;
+    .slider-toggle-icon {
+      box-shadow: 1px 0 2px 0 @primary-color;
+    }
+  }
+  .slider-toggle-icon {
+    position: absolute;
+    top: 0;
+    left: -57px;
+    border-radius: 0;
+    width: 60px;
+    height: 100%;
+    background: rgba(255, 255, 255, .7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: @primary-color;
+  }
+}
+
+h3 {
+  margin: 0;
+}
+
+.top-control {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 10px;
+  border-bottom: 1px solid #ececec;
+
+}
+
+.query-btn{
+  width: 95%;
+  position: fixed;
+  bottom: 5%;
+}
+
+::ng-deep .analytics-form-draw .ant-drawer-body {
+  padding: 12px;
+}
+
+.form-draw-btn {
+  //position: absolute;
+  //top: 0;
+  //z-index: 1;
+}
+
+.mobile-query-btn {
+  position: fixed;
+  z-index: 99;
+  bottom: 5%;
+  width: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.over-draw-btn {
+  margin: 10px 20px;
+}

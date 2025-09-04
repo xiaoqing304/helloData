@@ -1,0 +1,215 @@
+<app-common-layout [headerTemplate]="!isMobile && header">
+  <div class="home-page" #pageContent>
+    <div class="menu-wrap" [class.empty-app]="emptyApps">
+      <div class="menu-list">
+        <section>
+          <h3 [routerLink]="['/dashboard' + (defaultDashboardId ? '/' + defaultDashboardId : '')]">
+            <i nz-icon nzType="dashboard" nzTheme="outline"></i>
+            数据概览
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              提供关于产品的整体运行数据，进行数据的检测，帮助您整体把握产品的用户情况。通过「探索分析」或「分析工具」创建自定义的看板。
+            </div>
+          </div>
+
+          <a class="link-button" [routerLink]="['/dashboard' + (defaultDashboardId ? '/' + defaultDashboardId : '')]">前往</a>
+        </section>
+
+        <section >
+          <h3 [routerLink]="['/crowd']">
+            <i nz-icon nzType="block" nzTheme="outline"></i>
+            用户分群
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              根据要解决的业务问题，通过一定的规则来定义关注的用户群体。从而在分析工具中进一步分析。
+            </div>
+          </div>
+
+          <a class="link-button" [routerLink]="['/crowd']">前往</a>
+        </section>
+
+        <section>
+          <h3 [routerLink]="['/explore-analytics/event']">
+            <i nz-icon nzType="fund" nzTheme="outline"></i>
+            探索分析
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              通过探索分析，可以针对用户行为快速创建多样的分析图表。满足不同分析场景下的数据可视化需求。
+            </div>
+          </div>
+
+          <a class="link-button" [routerLink]="['/explore-analytics/event']">前往</a>
+        </section>
+
+        <section *ngIf="!isMobile">
+          <h3 [routerLink]="['/meta']">
+            <i nz-icon nzType="deployment-unit" nzTheme="outline"></i>
+            数据管理
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              进行事件、变量、维度与指标的管理，支持埋点的圈选和验证。有效提升数据管理效率。
+            </div>
+          </div>
+
+          <a class="link-button" [routerLink]="['/meta']">前往</a>
+        </section>
+
+        <section *ngIf="!isMobile">
+          <h3 [routerLink]="['/analysis/explore/event']">
+            <i nz-icon nzType="fund-projection-screen" nzTheme="outline"></i>
+            分析工具
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              提供更强大的分析能力，满足复杂、多样化的分析需求。支持留存、漏斗、路径等分析模式。
+            </div>
+          </div>
+
+          <a class="link-button" [routerLink]="['/analysis/explore/event']">前往</a>
+        </section>
+
+        <section *ngIf="!isMobile">
+          <h3>
+            <i nz-icon nzType="read" nzTheme="outline"></i>
+            帮助文档
+          </h3>
+          <div class="section-body">
+            <div class="desc">
+              为用户提供产品功能学习，技术集成学习，数据分析学习，提高产品使用度。
+            </div>
+          </div>
+
+          <a class="link-button" href="https://alidocs.dingtalk.com/i/nodes/KGZLxjv9VG349wRwhkNqDZnkV6EDybno" target="_blank">前往</a>
+        </section>
+      </div>
+      <!-- <div class="app-info" *ngIf="!isMobile">
+        <section *ngIf="loading">
+          <nz-spin class="center" [nzSpinning]="true"></nz-spin>
+        </section>
+        <section *ngIf="!loading && !emptyApps">
+          <h3>项目信息</h3>
+          <div class="info-row">
+            <label>项目</label>
+            <nz-select [ngModel]="id" (ngModelChange)="changeAPP($event)" [nzShowSearch]="true">
+              <nz-option *ngFor="let item of appList" [nzLabel]="item.projectName"
+                         [nzValue]="item.projectId" nzCustomContent [nzDisabled]="item.role === 'deny'">
+                        <div (click)="showWarning(item)">
+                          <span [class.disabled]="item.role === 'deny'">{{item.projectName}}</span>
+                          <i nz-tooltip nzTooltipTitle="无权限访问，如需查看请联系项目管理员添加" nz-icon nzType="question-circle" style="margin-left:5px;color: #bbb" *ngIf="item.role === 'deny'"></i>
+                        </div>
+                        </nz-option>
+            </nz-select>
+          </div>
+          <div class="info-row">
+            <label>项目数量</label>
+            <span>{{appList.length}}</span>
+          </div>
+          <div class="info-row">
+            <label>项目ID</label>
+            <span>{{currentApp?.projectId || '-'}}</span>
+          </div>
+          <div class="info-row">
+            <label>我的权限</label>
+            <span>{{PermissionName[currentApp?.role] || '-'}}</span>
+          </div>
+          <div class="info-row">
+            <label>Scheme</label>
+            <span>{{currentApp?.projectScheme || '-'}}</span>
+          </div>
+          <div class="info-row">
+            <label>数据源</label>
+            <ng-container *ngIf="tables[currentApp?.factTableId];let tableInfo">
+              <span>{{tables[currentApp.factTableId].alias}}</span>
+              <button nz-button nzType="link" nz-popover nzPopoverTitle="数据源详情" [nzPopoverContent]="datasetRef">
+                <i nz-icon nzType="info-circle" nzTheme="outline"></i>
+              </button>
+              <ng-template #datasetRef>
+                <div style="width: 400px">
+                  <div class="info-row">
+                    <label>名称</label>
+                    <span>{{tableInfo.alias}}</span>
+                  </div>
+                  <div class="info-row">
+                    <label>表名</label>
+                    <span>{{tableInfo.name}}</span>
+                  </div>
+                  <div class="info-row">
+                    <label>ID</label>
+                    <span>{{tableInfo.id}}</span>
+                  </div>
+                  <div class="info-row">
+                    <label>字段数量</label>
+                    <span>{{tableInfo.columns}}</span>
+                  </div>
+                  <div class="info-row">
+                    <label>类型</label>
+                    <span>{{tableInfo.type}}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </ng-container>
+            <ng-template #er>
+              <span>-</span>
+            </ng-template>
+          </div>
+          <div class="info-row">
+            <label>维度表数量</label>
+            <span>{{currentApp?.lookupTableIds?.length || '0'}}</span>
+            <button nz-button nzType="link" nz-popover nzPopoverTitle="维度表信息" [nzPopoverContent]="tablesRef" *ngIf="currentApp?.lookupTableIds?.length">
+              <i nz-icon nzType="info-circle" nzTheme="outline"></i>
+            </button>
+            <ng-template #tablesRef>
+              <nz-table #middleTable nzSize="small" nzBordered [nzData]="currentApp?.lookupTableIds" style="width: 1000px">
+                <thead>
+                <tr>
+                  <th>名称</th>
+                  <th>表名</th>
+                  <th>ID</th>
+                  <th>字段数量</th>
+                  <th>类型</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let item of middleTable.data">
+                  <td>{{ tables[item]?.alias }}</td>
+                  <td>{{ tables[item]?.name }}</td>
+                  <td>{{ tables[item]?.id }}</td>
+                  <td>{{ tables[item]?.columns }}</td>
+                  <td>{{ tables[item]?.type }}</td>
+                </tr>
+                </tbody>
+              </nz-table>
+            </ng-template>
+          </div>
+          <div class="info-row" *ngIf="currentApp?.role === DashboardPermission.maintainer">
+            <label>权限配置</label>
+            <button style="margin-left: auto" nz-button nzType="link" (click)="showPermission()">
+              <i nz-icon nzType="setting" nzTheme="outline"></i>
+            </button>
+          </div>
+        </section>
+        <section *ngIf="!loading && emptyApps">
+          <div class="center">
+            <p>您没有可访问的应用</p>
+            <p>请联系管理员添加</p>
+          </div>
+        </section>
+      </div> -->
+      <app-current-app-info *ngIf="!isMobile"></app-current-app-info>
+    </div>
+  </div>
+</app-common-layout>
+
+<ng-template #header>
+  <div nz-popover nzPopoverTitle="访问【挚数 HelloData】手机版" [nzPopoverContent]="pop" nzPopoverPlacement="bottomRight" style="font-size: 14px;color: #e85d20;margin-left: auto;margin-right: 10vw">通过小挚访问<strong>手机版</strong></div>
+  <ng-template #pop>
+    <div style="width: 600px">
+      <p>打开【手机钉钉工作台】，打开应用【小挚】，点击【挚数】。可在非办公网络下访问</p>
+      <img style="width: 100%" src="/assets/mobile-help.png" alt="">
+    </div>
+  </ng-template>
+</ng-template>

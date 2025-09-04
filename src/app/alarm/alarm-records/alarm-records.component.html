@@ -1,0 +1,69 @@
+<div class="alarm-info" *ngIf="alarmInfo">
+  <div class="info-item">
+    <span ttI18n="alarm.rules.table.column.name">报警名称</span>
+    <span *ngIf="alarmInfo.administrator !== username; else jump">{{alarmInfo.name}}</span>
+    <ng-template #jump>
+      <a (click)="showAlarmModal(alarmInfo.id)">{{alarmInfo.name}}</a>
+    </ng-template>
+  </div>
+  <div class="info-item">
+    <span ttI18n="alarm.rules.table.column.chart">监控图表</span>
+    <span>{{alarmInfo.metrics_name}}</span>
+  </div>
+  <div class="info-item">
+    <span ttI18n="alarm.rules.table.column.dashboard">图表位置</span>
+    <a [attr.href]="decodeURIComponent(alarmInfo.metrics_dashboard_uri)">{{getLocation(alarmInfo.metrics_dashboard_uri)}}</a>
+  </div>
+</div>
+<div class="search-params">
+  <span ttI18n="alarm.records.table.column.dataTime">数据日期</span>
+  <!--  <nz-range-picker></nz-range-picker>-->
+  <nz-date-picker [(ngModel)]="searchParams.date"  (ngModelChange)="filterData()"></nz-date-picker>
+  <nz-input-group class="search-input" [nzSuffix]="suffixIconSearch">
+    <input nz-input
+           [(ngModel)]="searchParams.keywords"
+           (ngModelChange)="filterData()" type="text"
+           [placeholder]="alarmInfo ? '搜索内容' : '搜索报警名称/监控图表/报警接收人'"
+           ttI18n
+           [ttI18nPlaceholder]="alarmInfo ? 'alarm.records.search.keywords' : 'alarm.records.search.keywords.all'">
+    <ng-template #suffixIconSearch>
+      <i style="color: #bfbfbf;" nz-icon nzType="search"></i>
+    </ng-template>
+  </nz-input-group>
+</div>
+
+<nz-table #basicTable [nzData]="recordsList" [nzLoading]="loading" nzShowPagination nzShowSizeChanger nzLoadingDelay="300">
+  <thead>
+  <tr>
+    <th ttI18n="alarm.records.table.column.dataTime">数据日期</th>
+    <th *ngIf="!alarmId" ttI18n="alarm.rules.table.column.name">报警名称</th>
+    <th *ngIf="!alarmId" ttI18n="alarm.rules.table.column.chart">监控图表</th>
+    <th *ngIf="!alarmId" ttI18n="alarm.rules.table.column.dashboard">图表位置</th>
+    <th ttI18n="alarm.records.table.column.content">报警内容</th>
+    <th *ngIf="!alarmId" ttI18n="alarm.rules.table.column.recipient">报警接收人</th>
+    <th ttI18n="alarm.records.table.column.alarmTime">报警时间</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of basicTable.data">
+    <td>{{ data.data_time }}</td>
+    <td *ngIf="!alarmId"><a [routerLink]="['/analysis/alarm/list']" [queryParams]="{key: data.alarm.name}">{{ data.alarm.name }}</a></td>
+    <td *ngIf="!alarmId"><a target="_blank" [attr.href]="getExplorePath(data.alarm)">{{ data.alarm.metrics_name }}</a></td>
+    <td *ngIf="!alarmId">
+      <a target="_blank" [attr.href]="decodeURIComponent(data.alarm?.metrics_dashboard_uri)">
+        {{ getLocation(data.alarm?.metrics_dashboard_uri) }}
+      </a>
+    </td>
+    <td style="max-width: 30vw">
+      <span ttI18n="alarm.records.info.diff">波动值</span>
+      {{ data.diff_value }}
+      <ng-container *ngIf="data.label">
+        <span ttI18n="alarm.records.info.dimension">报警维度</span>：
+        <span>{{data.label}}</span>
+      </ng-container>
+    </td>
+    <td *ngIf="!alarmId">{{ data.alarm?.recipient?.toString() }}</td>
+    <td>{{ data.time }}</td>
+  </tr>
+  </tbody>
+</nz-table>

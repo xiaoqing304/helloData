@@ -1,0 +1,58 @@
+<nz-modal [(nzVisible)]="visible"
+          [nzTitle]="title"
+          [nzOkText]="i18nText('modal.form.ok') || 'Ok'"
+          [nzOkDisabled]="mode === 'Edit' && !allowEdit"
+          [nzOkLoading]="requestLoading"
+          [nzCancelText]="i18nText('modal.form.Cancel') || 'Cancel'"
+          nzClosable="true" nzKeyboard="true" nzWidth="800"
+          (nzOnCancel)="onCancel()"
+          (nzOnOk)="onOk()">
+  <form nz-form [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label nzSpan="5" nzRequired>
+        名称
+      </nz-form-label>
+      <nz-form-control nzSpan="16">
+        <input formControlName="name" nz-input placeholder="Enter dashboard name" ttI18n
+               ttI18nPlaceholder="dashboard.modal.copy.placeholder"/>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzSpan="5">
+        图表
+      </nz-form-label>
+      <nz-form-control nzSpan="16">
+        <app-drag-sort-list
+          formControlName="charts"
+          [itemRef]="itemRef"
+          (clickClose)="deleteChart($event)"
+          (clickEdit)="editChart($event)">
+          <ng-template #itemRef let-item>
+            <span>{{item.title}}</span>
+          </ng-template>
+        </app-drag-sort-list>
+      </nz-form-control>
+    </nz-form-item>
+
+    <ng-container *ngIf="mode === 'Copy'">
+      <nz-form-item>
+        <nz-form-label nzSpan="5">
+          默认权限
+        </nz-form-label>
+        <nz-form-control nzSpan="16">
+          <nz-radio-group formControlName="defaultPermission">
+            <label *ngFor="let item of permissions" nz-radio [nzValue]="DashboardPermission[item.key]">{{item.name}}</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzSpan="5">
+          权限管理
+        </nz-form-label>
+        <nz-form-control nzSpan="16">
+          <app-permission-staff-select formControlName="staffPermissions"></app-permission-staff-select>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </form>
+</nz-modal>

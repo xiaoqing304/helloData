@@ -1,0 +1,76 @@
+<div cdk-overlay-origin #trigger="cdkOverlayOrigin" [class.show]="visible" (click)="visible = !visible">
+  <ng-content></ng-content>
+</div>
+
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <div class="e-picker-wrap" [class.is-mobile]="isMobile" #wRef>
+    <div class="popover-title">
+      <nz-input-group nzSearch class="search-input" [nzAddOnAfter]="a">
+        <input type="text" nz-input [(ngModel)]="searchText" [placeholder]="placeholder" #searchInputRef>
+        <ng-template #a>
+          <button nz-button (click)="refresh()" nz-tooltip nzTooltipTitle="刷新列表" [nzLoading]="loading" nzSearch><i nz-icon nzType="sync"></i></button>
+        </ng-template>
+      </nz-input-group>
+      <nz-tabset nzSize="small" [(nzSelectedIndex)]="activeIdx" (nzSelectedIndexChange)="tabChange()" class="owner-tab">
+        <nz-tab nzTitle="全部"></nz-tab>
+        <nz-tab nzTitle="我创建的"></nz-tab>
+      </nz-tabset>
+    </div>
+    <tt-option-list
+      [showHoverExtends]="!isMobile || type !== 'crowd'"
+      [multiple]="multiple"
+      [maxCount]="maxCount"
+      [allowRepeat]="allowRepeat"
+      [values]="values"
+      [searchText]="searchText"
+      [disabled]="disabled"
+      [options]="options"
+      [inputWidth]="isMobile ? '100%' : '430px'"
+      [compareWith]="compareWith"
+      [allowChecked]="allowChecked"
+      [columnStyles]="isMobile ? mobileColsStyles : columnStyles"
+      [searchColumnStyles]="isMobile ? mobileColsStyles[0] : searchColStyle"
+      [matchProperties]="['alias', 'description']"
+      [searchOptionTemplate]="searchOptionTemplate"
+      [cascaderOptionTemplate]="optionTemplate"
+      [hoverExtendRef]="hoverExtendRef"
+      [hoverExtendWrapStyles]="{height: wRef.offsetHeight + 2 + 'px'}"
+      hoverExtendWrapClass="e-p-extend-wrap"
+      (itemHoverChange)="itemHoverChange.emit($event?.value)"
+      (valueChange)="checkedChange($event)">
+    </tt-option-list>
+  </div>
+</ng-template>
+
+<ng-template #optionTemplate let-option>
+  <ng-container *ngIf="option.value.isGroup; else dimOpt">
+    <i class="color-pointer" [style.background]="option.value.color"></i>
+    <span class="select-field-name" [ttI18n]="'fields.category.' + option.label">{{option.label}}</span>
+  </ng-container>
+  <ng-template #dimOpt>
+    <app-dim-label [data]="option.value" needDesc [tableInfo]="tableInfo"
+                   [showInfo]="isMobile" (onClickInfo)="$event.stopPropagation();detail = option;detailVisible = true"
+                   [needGroupTag]="options.length === 1"
+                   [disabledEditButton]="type !== 'crowd'"></app-dim-label>
+  </ng-template>
+</ng-template>
+
+
+<ng-template #searchOptionTemplate let-opts>
+  <ng-container *ngFor="let item of opts">
+    <span *ngIf="item.value.isGroup; else dimOpt"
+          [style.background]="item.value.color"
+          class="select-group-tag" [ttI18n]="'fields.category.' + item.label">{{item.label}}</span>
+    <ng-template #dimOpt>
+      <app-dim-label [data]="item.value" [tableInfo]="tableInfo"
+                     [showInfo]="isMobile" (onClickInfo)="$event.stopPropagation();detail = item;detailVisible = true"
+                     needDesc [disabledEditButton]="type !== 'crowd'"></app-dim-label>
+    </ng-template>
+  </ng-container>
+</ng-template>
+
+<nz-modal [(nzVisible)]="detailVisible" nzWidth="80vw" nzCloseOnNavigation nzClosable
+          (nzOnCancel)="detailVisible = false" [nzTitle]="null" [nzBodyStyle]="{padding: '10px'}" [nzFooter]="null">
+  <ng-container *ngIf="detailVisible && hoverExtendRef" [ngTemplateOutlet]="hoverExtendRef" [ngTemplateOutletContext]="{$implicit: detail}"></ng-container>
+</nz-modal>
+

@@ -1,0 +1,34 @@
+.search-input{
+  width: 200px;
+}
+.content{
+  padding: 10px;
+}
+
+.remark-input:not(:focus):not(:hover) {
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+.i-tag {
+  cursor: pointer;
+  &:hover {
+    opacity: .8;
+  }
+  &.disabled {
+    background: #eee;
+    color: #bbb;
+    pointer-events: none;
+    border: 1px solid #bbb;
+    opacity: .5;
+  }
+}
+
+.search-split{
+  margin-right: 10px;
+}
+.seatch{
+  display: flex;
+  justify-content: space-between;
+}

@@ -1,0 +1,35 @@
+@import "src/varible";
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.form-item {
+  margin-right: 20px;
+  margin-bottom: 14px;
+}
+
+.collapse {
+  background: transparent;
+  border-bottom: none;
+  nz-collapse-panel {
+    border-color: transparent;
+  }
+  ::ng-deep {
+    .ant-collapse-header, .ant-collapse-content-box {
+      padding: 0!important;
+    }
+  }
+}
+.arrow-icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: none;
+  box-shadow: none;
+  i {
+    transform: scale(.7);
+  }
+}

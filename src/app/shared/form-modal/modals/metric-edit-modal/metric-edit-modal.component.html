@@ -1,0 +1,423 @@
+<nz-modal
+  [nzVisible]="visible"
+  [nzTitle]="title"
+  (nzVisibleChange)="visibleChangeHandler($event)"
+  (nzOnCancel)="visibleChangeHandler(false)"
+  (nzOnOk)="okHandler()"
+  [nzOkDisabled]="mode === 'Edit' && !allowEdit"
+  [nzOkLoading]="requestLoading"
+  [nzBodyStyle]="{'padding-top': '10px'}"
+  nzWidth="800px">
+  <nz-spin class="spin-wrap" [nzSpinning]="infoLoading" *ngIf="form">
+    <nz-tabset [nzSelectedIndex]="currentIndex" (nzSelectedIndexChange)="tabChangeHandler($event)">
+      <nz-tab [nzTitle]="i18nText('metric.title.Per-Actor Metrics') || 'Per-Actor Metrics'"
+              [nzDisabled]="metricId && currentIndex !== 0">
+        <form nz-form [formGroup]="form" class="metric-form">
+          <div class="flex-content">
+            <div>
+              <nz-form-item>
+                <nz-form-label nzSpan="6" nzRequired nzFor="name">
+                  <span ttI18n="modal.form.Name">Name</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="18" [nzErrorTip]="errorTpl" nzHasFeedback>
+                  <input nz-input formControlName="name" type="text" placeholder="Please input Metric Name"
+                         ttI18n ttI18nPlaceholder="metric.modal.form.name.placeholder">
+                  <ng-template #errorTpl let-control>
+                    <ng-container *ngIf="control.hasError('duplicated')">
+                      <span ttI18n="metric.modal.form.name.duplicated">The name already exists</span>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+              <nz-form-item>
+                <nz-form-label nzSpan="6" nzRequired nzFor="table">
+                  <span ttI18n="modal.form.Dataset">Dataset</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="18">
+                  <nz-select
+                    formControlName="table"
+                    [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'"
+                    [compareWith]="idCompareWidth"
+                    [nzShowSearch]="true" [nzDropdownMatchSelectWidth]="false">
+                    <nz-option *ngFor="let x of dataSets" [nzLabel]="x.alias" [nzValue]="x"></nz-option>
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+              <nz-form-item>
+                <nz-form-label nzSpan="6" nzRequired nzFor="actor">
+                  <span ttI18n="modal.form.For Each">For Each</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="18">
+                  <nz-select
+                    formControlName="actor"
+                    [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'"
+                    [nzShowSearch]="true" [nzDropdownMatchSelectWidth]="false"
+                    [compareWith]="compareWith">
+                    <nz-option *ngFor="let x of actorKeyList" [nzLabel]="x.alias" [nzValue]="x"></nz-option>
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+            <div>
+              <div class="window-metric" *ngIf="windowMetrics && windowMetrics.length">
+                <p>Auto time window metrics for measuring and filtering:</p>
+                <p *ngFor="let metric of windowMetrics"><nz-tag>metric</nz-tag>{{metric.alias}}</p>
+              </div>
+            </div>
+          </div>
+          <nz-form-item>
+            <nz-form-label nzSpan="3" nzRequired nzFor="aggregator">
+              <span ttI18n="modal.form.Measure">Measure</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="21">
+              <measure-form-group #aggregatorView
+                [formGroup]="form.get('aggregator')"
+                [actorKey]="form.get('actor').value?.alias"
+                [tableId]="form.get('table').value?.id"></measure-form-group>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="3" nzFor="filters">
+              <span ttI18n="modal.form.Filter">Filters</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="21" style="min-height: 40px;">
+              <filters-form-array
+                [formArray]="form.get('filter.child_filters')"
+                [actorKey]="form.get('actor').value?.alias"
+                [tableId]="form.get('table').value?.id"></filters-form-array>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="3" nzFor="description">
+              <span ttI18n="modal.form.Description">Description</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="21">
+              <textarea nz-input rows="2" formControlName="description"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-row>
+            <nz-col nzSpan="3" class="ant-form-item-label">
+              <label>
+                <span ttI18n="metric.modal.form.Time">Time</span>
+              </label>
+            </nz-col>
+            <nz-col nzSpan="21">
+              <app-time-override-picker formControlName="time_override"></app-time-override-picker>
+              <!--              <div style="height: 39px;display: flex;align-items: center;">-->
+<!--                <label nz-checkbox [(ngModel)]="needTime" [ngModelOptions]="{standalone: true}">-->
+<!--                  <span ttI18n="metric.modal.form.checkbox.override">override</span>-->
+<!--                </label>-->
+<!--              </div>-->
+<!--              <div *ngIf="needTime">-->
+<!--                <nz-radio-group [(ngModel)]="overrideType" [ngModelOptions]="{standalone: true}">-->
+<!--                  <label nz-radio style="display: block;" nzValue="time_range">-->
+<!--                    <span class="time-label" ttI18n="metric.modal.form.radio.Single measurement over time range">Single measurement over time range</span>-->
+<!--                    <div class="time-control">-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-control nzOffset="1" nzSpan="20">-->
+<!--                          <nz-range-picker-->
+<!--                            formControlName="timeRange"-->
+<!--                            nzShowTime-->
+<!--                            nzFormat="yyyy-MM-dd HH:mm:ss"-->
+<!--                            [nzPlaceHolder]="[i18nText('metric.modal.form.placeholder.StartTime') || 'Start Time', i18nText('metric.modal.form.placeholder.EndTime') || 'End Time']"-->
+<!--                            [nzStyle]="{width:'400px'}"-->
+<!--                          ></nz-range-picker>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                    </div>-->
+<!--                  </label>-->
+<!--                  <label nz-radio style="display: block;" nzValue="time_window">-->
+<!--&lt;!&ndash;                    <span class="time-label" ttI18n="metric.modal.form.radio.Time series of measurements over all time">&ndash;&gt;-->
+<!--&lt;!&ndash;                      Time series of measurements over all time&ndash;&gt;-->
+<!--&lt;!&ndash;                    </span>&ndash;&gt;-->
+<!--                    <span ttI18n="metric.modal.form.TimeWindow">TimeWindow</span>-->
+<!--                    <div>-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-control nzSpan="14" nzOffset="1">-->
+<!--                          <nz-cascader formControlName="time_window" [nzOptions]="timeWindow"-->
+<!--                                       [nzLabelRender]="cascaderTpl"-->
+<!--                                       [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'">-->
+<!--                          </nz-cascader>-->
+<!--                          <ng-template #cascaderTpl let-labels="labels">-->
+<!--                            <ng-container>-->
+<!--                              <span *ngIf="labels.length==2">{{labels[1]}}&nbsp;</span>-->
+<!--                              <span style="color: #00a0e9;">{{labels[0]}}</span>-->
+<!--                            </ng-container>-->
+<!--                          </ng-template>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-control nzSpan="20" nzOffset="3">-->
+<!--                          <label nz-checkbox formControlName="window_metrics">-->
+<!--                            <span ttI18n="metric.modal.form.checkbox.Generate previous and next time windows">-->
+<!--                              Generate previous and next time windows-->
+<!--                            </span>-->
+<!--                          </label>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                    </div>-->
+<!--                  </label>-->
+
+<!--                </nz-radio-group>-->
+<!--              </div>-->
+            </nz-col>
+          </nz-row>
+        </form>
+      </nz-tab>
+      <nz-tab [nzTitle]="i18nText('metric.title.Custom Metrics & Ratios') || 'Custom Metrics & Ratios'"
+              [nzDisabled]="metricId && currentIndex !== 1">
+        <form nz-form [formGroup]="form" class="metric-form custom-metrics">
+          <nz-row>
+            <nz-col nzSpan="12">
+              <nz-form-item>
+                <nz-form-label nzSpan="6" nzRequired nzFor="name">
+                  <span ttI18n="modal.form.Name">Name</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="18" [nzErrorTip]="errorTpl"  nzHasFeedback>
+                  <input nz-input formControlName="name" type="text" placeholder="Please input Metric Name"
+                         ttI18n ttI18nPlaceholder="metric.modal.form.name.placeholder">
+                  <ng-template #errorTpl let-control>
+                    <ng-container *ngIf="control.hasError('duplicated')">
+                      <span ttI18n="metric.modal.form.name.duplicated">The name already exists</span>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+            <nz-col nzSpan="12">
+              <nz-form-item>
+                <nz-form-label nzSpan="6" nzRequired nzFor="table">
+                  <span ttI18n="modal.form.Dataset">Dataset</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="18">
+                  <nz-select
+                    formControlName="table"
+                    [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select Dataset'"
+                    [nzShowSearch]="true" [nzDropdownMatchSelectWidth]="false"
+                    [compareWith]="idCompareWidth">
+                    <nz-option *ngFor="let x of dataSets" [nzLabel]="x.alias" [nzValue]="x"></nz-option>
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+          </nz-row>
+          <div class="custom-zone-item">
+            <nz-form-item>
+              <nz-form-label nzSpan="3" nzRequired nzFor="aggregator">
+                <span ttI18n="modal.form.Measure">Measure</span>
+              </nz-form-label>
+              <nz-form-control nzSpan="21">
+                <measure-form-group #customAggregatorView
+                  [formGroup]="form.get('aggregator')"
+                  [tableId]="form.get('table').value?.id"
+                  notPerActor></measure-form-group>
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzSpan="3" nzFor="filters">
+                <span ttI18n="modal.form.Filter">Filters</span>
+              </nz-form-label>
+              <nz-form-control nzSpan="21" style="min-height: 40px;">
+                <app-ultimate-filter
+                  [filterForm]="form.get('filter')"
+                  [tableId]="form.get('table').value?.id"
+                  [filterMode]="FilterMode.Metric"
+                  [maxDepth]="3"
+                  #logicalFilter
+                ></app-ultimate-filter>
+              </nz-form-control>
+            </nz-form-item>
+            <ng-container *ngIf="form.get('metric_type').value === MetricType.Ratio">
+              <div style="margin-left: 20px;">
+                <nz-divider nzDashed [nzText]="i18nText('metric.modal.form.Divided By') || 'Divided By'"></nz-divider>
+              </div>
+              <nz-form-item>
+                <nz-form-label nzSpan="3" nzRequired nzFor="aggregator">
+                  <span ttI18n="modal.form.Measure">Measure</span>
+                </nz-form-label>
+                <nz-form-control nzSpan="21">
+                  <measure-form-group #denominatorAggregatorView
+                    [nzDisabled]="form.get('has_fraction').value"
+                    [formGroup]="form.get('denominator_aggregator')"
+                    [tableId]="form.get('table').value?.id"
+                    notPerActor></measure-form-group>
+                </nz-form-control>
+              </nz-form-item>
+              <ng-container *ngIf="!form.get('has_fraction').value">
+                <nz-form-item *ngIf="!form.get('has_fraction').value">
+                  <nz-form-label nzSpan="3" nzFor="filters">
+                    <span ttI18n="modal.form.Filter">Filters</span>
+                  </nz-form-label>
+                  <nz-form-control nzSpan="21" style="min-height: 40px;">
+                    <app-ultimate-filter
+                      [filterForm]="form.get('denominator_filter')"
+                      [tableId]="form.get('table').value?.id"
+                      [filterMode]="FilterMode.Metric"
+                      [maxDepth]="3"
+                    ></app-ultimate-filter>
+                  </nz-form-control>
+                </nz-form-item>
+              </ng-container>
+            </ng-container>
+            <nz-row style="margin-bottom: 20px" *ngIf="form.get('metric_type').value === MetricType.Custom">
+              <nz-col nzOffset="3" nzSpan="6">
+                <button nz-button nzType="dashed"
+                        [disabled]="form.get('aggregator.func').value === 'Average'"
+                        (click)="changeToRatio(false)"
+                        ttI18n="metric.modal.form.button.Add Custom Denominator">
+                  Add Custom Denominator
+                </button>
+              </nz-col>
+            </nz-row>
+            <nz-row nzType="flex" style="margin-bottom: 20px" *ngIf="form.get('metric_type').value === MetricType.Ratio">
+              <nz-col nzOffset="3">
+                <button nz-button nzType="dashed"
+                        (click)="changeMetricType(MetricType.Custom)"
+                        *ngIf="form.get('has_fraction').value"
+                        ttI18n="metric.modal.form.button.Remove Fraction">Remove Fraction</button>
+                <button nz-button nzType="dashed"
+                        (click)="changeMetricType(MetricType.Custom)"
+                        *ngIf="!form.get('has_fraction').value"
+                        ttI18n="metric.modal.form.button.Remove Denominator">Remove Denominator</button>
+              </nz-col>
+            </nz-row>
+          </div>
+          <nz-form-item>
+            <nz-form-label nzSpan="3" nzFor="description">
+              <span ttI18n="modal.form.Description">Description</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="21">
+              <textarea nz-input rows="2" formControlName="description"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item formGroupName="display_param">
+            <nz-form-label nzSpan="3" nzFor="dis">
+              <span>数值格式</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="21">
+                <app-value-format-config formControlName="format"></app-value-format-config>
+            </nz-form-control>
+          </nz-form-item>
+        </form>
+      </nz-tab>
+      <nz-tab [nzTitle]="i18nText('metric.title.Compound Metrics') || 'Compound Metrics'"
+              [nzDisabled]="metricId && currentIndex !== 2">
+        <form nz-form [formGroup]="compoundForm" class="metric-form">
+          <nz-form-item>
+            <nz-form-label nzSpan="4" nzRequired nzFor="name">
+              <span ttI18n="modal.form.Name">Name</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="20" [nzErrorTip]="errorTpl" nzHasFeedback>
+              <input nz-input formControlName="name" type="text" placeholder="Please input Metric Name"
+                     ttI18n ttI18nPlaceholder="metric.modal.form.name.placeholder">
+              <ng-template #errorTpl let-control>
+                <ng-container *ngIf="control.hasError('duplicated')">
+                  <span ttI18n="metric.modal.form.name.duplicated">The name already exists</span>
+                </ng-container>
+              </ng-template>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="4" nzRequired nzFor="table_id">
+              <span ttI18n="modal.form.Dataset">Dataset</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="20">
+              <nz-select
+                formControlName="table_id"
+                [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'"
+                [nzShowSearch]="true" [nzDropdownMatchSelectWidth]="false">
+                <nz-option *ngFor="let x of dataSets" [nzLabel]="x.alias" [nzValue]="x.id"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="4" nzRequired nzFor="name">
+              <span ttI18n="metric.modal.form.CompoundMetricInput">复合指标输入</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="20">
+              <app-composite-form formControlName="composite" [tableID]="compoundForm.get('table_id').value" type="text"></app-composite-form>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="4" nzFor="filters">
+              <span ttI18n="modal.form.Filter">Filters</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="20" style="min-height: 40px;">
+              <app-ultimate-filter
+                [filterForm]="compoundForm.get('filter')"
+                [tableId]="compoundForm.get('table_id').value"
+                [filterMode]="FilterMode.Metric"
+                [maxDepth]="3"
+              ></app-ultimate-filter>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="4" nzFor="description">
+              <span ttI18n="modal.form.Description">Description</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="20">
+              <textarea nz-input rows="2" formControlName="description"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+<!--          <nz-row>-->
+<!--            <nz-col nzSpan="4" class="ant-form-item-label">-->
+<!--              <label>Time</label>-->
+<!--            </nz-col>-->
+<!--            <nz-col nzSpan="20" formGroupName="time_override">-->
+<!--              <div style="height: 39px;display: flex;align-items: center;">-->
+<!--                <label nz-checkbox [(ngModel)]="needTime" [ngModelOptions]="{standalone: true}">override</label>-->
+<!--              </div>-->
+<!--              <div *ngIf="needTime">-->
+<!--                <nz-radio-group [(ngModel)]="overrideType" [ngModelOptions]="{standalone: true}">-->
+<!--                  <label nz-radio style="display: block;" nzValue="time_range">-->
+<!--                    <span class="time-label">Single measurement over time range</span>-->
+<!--                    <div class="time-control">-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-control nzOffset="1" nzSpan="20">-->
+<!--                          <nz-range-picker-->
+<!--                            formControlName="timeRange"-->
+<!--                            nzShowTime-->
+<!--                            nzFormat="yyyy-MM-dd HH:mm:ss"-->
+<!--                            [nzPlaceHolder]="['Start Time', 'End Time']"-->
+<!--                            [nzStyle]="{width:'400px'}"-->
+<!--                          ></nz-range-picker>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                    </div>-->
+<!--                  </label>-->
+<!--                  <label nz-radio style="display: block;" nzValue="time_window">-->
+<!--                    <span class="time-label">Time series of measurements over all time</span>-->
+<!--                    <div class="time-control">-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-label nzSpan="10" nzFor="time_window">TimeWindow</nz-form-label>-->
+<!--                        <nz-form-control nzSpan="14">-->
+<!--                          <nz-cascader formControlName="time_window" [nzOptions]="timeWindow"-->
+<!--                                       [nzLabelRender]="cascaderTpl" nzPlaceHolder="Please select">-->
+<!--                          </nz-cascader>-->
+<!--                          <ng-template #cascaderTpl let-labels="labels">-->
+<!--                            <ng-container>-->
+<!--                              <span *ngIf="labels.length==2">{{labels[1]}}&nbsp;</span>-->
+<!--                              <span style="color: #00a0e9;">{{labels[0]}}</span>-->
+<!--                            </ng-container>-->
+<!--                          </ng-template>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                      <nz-form-item>-->
+<!--                        <nz-form-control nzSpan="20" nzOffset="3">-->
+<!--                          <label nz-checkbox formControlName="window_metrics">-->
+<!--                            Generate previous and next time windows-->
+<!--                          </label>-->
+<!--                        </nz-form-control>-->
+<!--                      </nz-form-item>-->
+<!--                    </div>-->
+<!--                  </label>-->
+
+<!--                </nz-radio-group>-->
+<!--              </div>-->
+<!--            </nz-col>-->
+<!--          </nz-row>-->
+        </form>
+      </nz-tab>
+    </nz-tabset>
+  </nz-spin>
+</nz-modal>

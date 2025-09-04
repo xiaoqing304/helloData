@@ -1,0 +1,25 @@
+<nz-spin [nzSpinning]="loading">
+  <div style="margin-bottom: -46px;" *ngIf="list?.length;else empty">
+    <nz-timeline>
+      <nz-timeline-item
+        *ngFor="let item of list;let i = index"
+        [nzColor]="equal(item, selected) ? 'green' : item.detail ? 'blue' : 'gray'"
+        [nzDot]="dotTemplate">
+        <div class="timeline-item" [class.allow-click]="item.detail" (click)="clickHandler(item)">
+          <span>{{item.timestamp | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+          <span style="font-weight: 500">{{item.operator}}</span>
+          <span style="color: rgba(0, 0, 0, .65)">{{item.desc}}</span>
+        </div>
+        <ng-template #dotTemplate>
+          <i *ngIf="equal(item, selected); else defaultIcon" nz-icon nzType="aim" nzTheme="outline"  style="font-size: 16px;"></i>
+          <ng-template #defaultIcon>
+            <i *ngIf="item !== selected" nz-icon nzType="clock-circle-o" style="font-size: 14px;"></i>
+          </ng-template>
+        </ng-template>
+      </nz-timeline-item>
+    </nz-timeline>
+  </div>
+</nz-spin>
+<ng-template #empty>
+  暂无变更历史
+</ng-template>

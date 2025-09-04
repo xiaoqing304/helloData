@@ -1,0 +1,47 @@
+<div [formGroup]="formGroup" style="display: flex;">
+  <nz-form-item style="width: 284px;" >
+    <nz-form-control>
+      <nz-select
+        formControlName="func"
+        [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'"
+        [nzShowSearch]="true" [nzDropdownMatchSelectWidth]="false"
+        [nzDisabled]="nzDisabled" [compareWith]="compareWith"
+        [nzCustomTemplate]="selectedFunc"
+      >
+        <nz-option *ngFor="let x of measureFuncList" [nzLabel]="x" [nzValue]="x" nzCustomContent>
+          <span [ttI18n]="'operator.' + x">{{x}}</span>
+        </nz-option>
+      </nz-select>
+      <ng-template #selectedFunc let-selected>
+        <span [ttI18n]="'operator.' + selected.nzLabel">{{selected.nzLabel}}</span>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item style="flex: 1;" *ngIf="formGroup.get('func').value === 'Activity'">
+    <nz-form-control style="padding-left: 20px;">
+      <nz-select
+        formControlName="activity_granularity"
+        [nzPlaceHolder]="i18nText('common.placeholder.select') || 'Please select'"
+        [nzDropdownMatchSelectWidth]="false"  [nzDisabled]="nzDisabled" [compareWith]="compareWith"
+      >
+        <nz-option *ngFor="let x of measureValueOptions" [nzLabel]="x" [nzValue]="x">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item style="padding-left: 20px" *ngIf="formGroup.get('func').value === 'Percentile'">
+    <nz-form-control style="">
+      <nz-input-number class="input-num" formControlName="percent_num" [nzMin]="0" [nzMax]="100" [nzStep]="1"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item class="flex-center"
+    *ngIf="formGroup.get('func').value !== 'Count Events' && formGroup.get('func').value !== 'Activity'">
+    <nz-form-control style="flex: 1;padding-left: 20px;">
+      <app-dims-cascader
+        formControlName="dim"
+        [placeholder]="i18nText('common.placeholder.select') || 'Please select'"
+        [tableId]="tableId"></app-dims-cascader>
+    </nz-form-control>
+  </nz-form-item>
+</div>

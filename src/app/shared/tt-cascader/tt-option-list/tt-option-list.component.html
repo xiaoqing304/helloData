@@ -1,0 +1,82 @@
+<div class="tt-list-wrap" *ngIf="!searchStr; else searchEl">
+  <ng-container *ngFor="let item of activeList;let colIdx = index;">
+    <cdk-virtual-scroll-viewport
+      *ngIf="item.children?.length; else empty"
+      class="tt-list-column"
+      [class.hide-only-one]="!colIdx && isHideOnlyOneCate"
+      [ngStyle]="columnStyles[colIdx]"
+      [itemSize]="virtualItemSize" minBufferPx="200" maxBufferPx="400">
+      <ng-container *cdkVirtualFor="let opt of item.children;let i = index;">
+        <div *ngIf="!opt.hide"
+             [class.active]="isSelected(opt)"
+             [class.open]="compareWith(activeList[colIdx + 1]?.value, opt.value)"
+             [class.focus]="compareWith(focusItem?.data?.value, opt.value)"
+             [class.disabled]="opt.disabled"
+             [style.width]="itemWidth(colIdx)"
+             [attr.title]="ellipsis ? opt.label : null"
+             (click)="clickItem(opt, colIdx, $event)"
+             (mouseenter)="enterItem(opt, colIdx, $event)"
+             (mouseleave)="mouseLeave()"
+             class="tt-option-item">
+          <div class="tt-option-content" [class.ellipsis]="ellipsis">
+            <span *ngIf="!cascaderOptionTemplate; else cot">{{opt.label}}</span>
+            <ng-template #cot [ngTemplateOutlet]="cascaderOptionTemplate" [ngTemplateOutletContext]="{$implicit:opt, index:i}"></ng-template>
+          </div>
+          <i *ngIf="showArrow && opt.children && opt.children.length"
+             [class.active]="compareWith(activeList[colIdx + 1]?.value, opt.value)"
+             class="tt-option-right" nz-icon nzType="right"></i>
+        </div>
+      </ng-container>
+    </cdk-virtual-scroll-viewport>
+    <ng-template #empty>
+      <div class="empty-wrap" [style.width]="inputWidth">
+        <nz-embed-empty class="empty" nzComponentName="select"></nz-embed-empty>
+      </div>
+    </ng-template>
+  </ng-container>
+</div>
+<ng-template #searchEl>
+  <div class="search-list">
+    <cdk-virtual-scroll-viewport
+      *ngIf="filteredList.length;else empty"
+      class="tt-list-column"
+      [style.width]="inputWidth"
+      [ngStyle]="searchColumnStyles"
+      itemSize="32" minBufferPx="200" maxBufferPx="400">
+      <ng-container *cdkVirtualFor="let opt of filteredList;let i = index;">
+        <div *ngIf="!opt.hide"
+          (click)="clickSearchItem(opt)"
+          [style.width]="searchColumnStyles?.width || inputWidth"
+          [class.focus]="compareSearch(focusSearchItem, opt)"
+          [class.active]="equalSearchOption(opt)"
+          [class.disabled]="opt.disabled"
+          (mouseenter)="enterItem(opt, i, $event)"
+          (mouseleave)="mouseLeave()"
+          class="tt-option-item">
+          <div class="tt-option-content" [class.ellipsis]="ellipsis">
+            <span *ngIf="!searchOptionTemplate; else optEl">{{opt.label}}</span>
+            <ng-template #optEl [ngTemplateOutlet]="searchOptionTemplate" [ngTemplateOutletContext]="{$implicit:opt.values, index:i}"></ng-template>
+          </div>
+        </div>
+      </ng-container>
+    </cdk-virtual-scroll-viewport>
+    <ng-template #empty>
+      <div class="empty-wrap" [style.width]="inputWidth">
+        <nz-embed-empty
+          class="empty" nzComponentName="select"
+          *ngIf="!filteredList.length"></nz-embed-empty>
+      </div>
+    </ng-template>
+  </div>
+</ng-template>
+
+<!-- (mouseleave)="mouseLeave()" -->
+<div class="hover-extend-wrap"
+     *ngIf="hoverItem && !hoverItem.disableShowExtRef"
+     [ngStyle]="hoverExtendWrapStyles"
+     [ngClass]="hoverExtendWrapClass"
+     (mouseenter)="hoverEnterItem(hoverItem)"
+    
+     >
+  <ng-template [ngTemplateOutlet]="hoverExtendRef" [ngTemplateOutletContext]="{$implicit: hoverItem}"></ng-template>
+</div>

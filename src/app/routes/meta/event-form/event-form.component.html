@@ -1,0 +1,161 @@
+<form nz-form [formGroup]="validateForm">
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired >名称</nz-form-label>
+        <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请重新输入">
+            <input nz-input formControlName="eventDesc"  placeholder="请输入"/>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired >标识符</nz-form-label>
+        <nz-form-control  [nzSm]="18" [nzXs]="24" nzErrorTip="请重新输入">
+            <input nz-input formControlName="eventName" placeholder="请输入" *ngIf="!isSnail" style="width: 95%;"/>
+            <div *ngIf="isSnail" >
+              <span>snail-</span>
+              <nz-select  nzPlaceHolder="请选择类型" style="width: 100px;" formControlName="snailEventType">
+                <nz-option *ngFor="let item of snailEventTypeList" [nzValue]="item" [nzLabel]="item"></nz-option>
+              </nz-select>-
+              <input nz-input placeholder="请输入" style="width: 200px;" formControlName="snailPageId"/>
+              <span style="width: 210px;" *ngIf="validateForm.get('snailEventType').value !== 'pv'">-
+                <input nz-input  placeholder="请输入" style="width: 200px;" formControlName="snailEventId"/>
+              </span>
+              <span nz-icon nzType="copy" nzTheme="outline" (click)="copyEventName()"   style="cursor: pointer;"></span>
+            </div>
+            <span nz-icon nzType="copy" nzTheme="outline" (click)="copyEventName()" *ngIf="!isSnail"  style="cursor: pointer;"></span>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>事件类型</nz-form-label>
+        <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请重新选择">
+            <nz-select (ngModelChange)="requiredChange($event)" formControlName="eventType"  nzPlaceHolder="请选择类型">
+              <nz-option *ngFor="let item of eventTypeList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+            </nz-select>
+          </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24">业务</nz-form-label>
+        <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请输入">
+            <div style="display: flex;">
+                <nz-select formControlName="labelId"  nzPlaceHolder="请选择业务" nzMode="multiple">
+                    <nz-option *ngFor="let item of labelList" [nzValue]="item.labelId" [nzLabel]="item.labelName"></nz-option>
+                </nz-select>
+                <div class="label-box" (click)="createTag()">
+                    <span nz-icon nzType="plus-circle" nzTheme="fill"  class="icon" style="margin-top:3px ;"></span>
+                </div>
+            </div>
+        </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>平台</nz-form-label>
+        <nz-form-control  [nzSm]="18" [nzXs]="24" nzErrorTip="请选择">
+            <nz-select formControlName="clientSource"  nzPlaceHolder="请选择平台" nzMode="multiple" (ngModelChange)="clientChange(validateForm.get('clientSource').value)">
+                <nz-option *ngFor="let item of clientSourceList" [nzValue]="item.value" [nzLabel]="item.key"></nz-option>
+            </nz-select>
+        </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item  style="display:flex;margin-bottom:0">
+        <nz-form-item style="flex:47%">
+          <nz-form-label [nzSm]="8" [nzXs]="24">
+            项目经理
+          </nz-form-label>
+          <nz-form-control  [nzSm]="14" [nzXs]="24">
+              <app-user-select formControlName="pm"  [useName]="true"></app-user-select>
+          </nz-form-control>
+        </nz-form-item>
+    
+        <nz-form-item style="flex:47%">
+          <nz-form-label [nzSm]="3" [nzXs]="24">
+            产品
+          </nz-form-label>
+          <nz-form-control  [nzSm]="12" [nzXs]="24">
+            <app-user-select formControlName="product"  [useName]="true"></app-user-select>
+          </nz-form-control>
+        </nz-form-item>
+    </nz-form-item>
+  
+    <nz-form-item style="display:flex;margin-bottom:0">
+      <nz-form-item *ngIf="iosClient" style="flex:32%">
+        <nz-form-label [nzSm]="12" [nzXs]="24">
+          iOS开发人员
+        </nz-form-label>
+        <nz-form-control  [nzSm]="14" [nzXs]="24">
+          <app-user-select formControlName="ios_developer"  [useName]="true"></app-user-select>
+        </nz-form-control>
+      </nz-form-item>
+  
+      <nz-form-item *ngIf="iosClient" style="flex:32%">
+        <nz-form-label [nzSm]="9" [nzXs]="24">
+          iOS测试人员
+        </nz-form-label>
+        <nz-form-control  [nzSm]="14" [nzXs]="24">
+          <app-user-select formControlName="ios_tester"  [useName]="true"></app-user-select>
+        </nz-form-control>
+      </nz-form-item>
+  
+      <nz-form-item *ngIf="iosClient" style="flex:32%">
+        <nz-form-label [nzSm]="8" [nzXs]="24">
+          iOS测试结果
+        </nz-form-label>
+        <nz-form-control  [nzSm]="12" [nzXs]="24">
+          <nz-select formControlName="ios_test_result"  nzPlaceHolder="原因填写在描述中"  >
+            <nz-option *ngFor="let item of testResultList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+     </nz-form-item>
+  
+      <nz-form-item style="display:flex;margin-bottom:0">
+        <nz-form-item *ngIf="androidClient" style="flex:32%">
+          <nz-form-label [nzSm]="12" [nzXs]="24">
+           安卓开发人员
+          </nz-form-label>
+          <nz-form-control  [nzSm]="14" [nzXs]="24">
+            <app-user-select formControlName="android_developer"  [useName]="true"></app-user-select>
+          </nz-form-control>
+        </nz-form-item>
+    
+        <nz-form-item *ngIf="androidClient" style="flex:32%">
+          <nz-form-label [nzSm]="9" [nzXs]="24">
+            安卓测试人员
+          </nz-form-label>
+          <nz-form-control  [nzSm]="14" [nzXs]="24">
+            <app-user-select formControlName="android_tester" [useName]="true"></app-user-select>
+          </nz-form-control>
+        </nz-form-item>
+    
+        <nz-form-item *ngIf="androidClient" style="flex:32%">
+          <nz-form-label [nzSm]="8" [nzXs]="24">
+            安卓测试结果
+          </nz-form-label>
+          <nz-form-control  [nzSm]="12" [nzXs]="24">
+            <nz-select formControlName="android_test_result"  nzPlaceHolder="原因填写在描述中">
+              <nz-option *ngFor="let item of testResultList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+    
+      </nz-form-item>
+  
+
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24"  [nzRequired]="!notCheckImg.includes(validateForm.get('eventType').value)">图片</nz-form-label>
+        <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请上传图片">
+          <app-image-upload formControlName="imgUrl"></app-image-upload>
+        </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+        <nz-form-label [nzSm]="4" [nzXs]="24">描述</nz-form-label>
+        <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请重新输入" >
+          <textarea rows="3" nz-input formControlName="eventRemark"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+        <nz-form-control [nzSm]="24" [nzXs]="24">
+            <app-correlation-list [allSelect]="variableList" pageType="eventType"></app-correlation-list>
+        </nz-form-control>
+    </nz-form-item>
+
+  </form>

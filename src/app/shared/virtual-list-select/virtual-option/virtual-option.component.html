@@ -1,0 +1,6 @@
+<div class="virtual-item" [class.active]="isSelected" [class.disabled]="nzDisabled" (click)="clickHandler()">
+  <span *ngIf="!nzCustomContent">{{nzLabel}}</span>
+  <ng-content *ngIf="nzCustomContent"></ng-content>
+  <i class="selected-icon" nz-icon nzType="check" nzTheme="outline"></i>
+</div>
+

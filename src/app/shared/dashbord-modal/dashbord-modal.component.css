@@ -1,0 +1,16 @@
+.dims-item {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+}
+.dims-item > span {
+  margin-right: 20px;
+}
+.dimension-select {
+  width: 260px;
+  margin-right: 20px;
+}
+.alarm-input {
+  width: 160px;
+  margin-right: 10px;
+}

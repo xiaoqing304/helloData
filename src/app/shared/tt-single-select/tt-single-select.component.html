@@ -1,0 +1,28 @@
+<tt-cascader
+  class="tt-single-select"
+  [(ngModel)]="values"
+  [options]="options"
+  [width]="width"
+  [placeHolder]="placeholder"
+  [compareWith]="compareWith"
+  [columnStyles]="columnStyles ? [columnStyles] : []"
+  [optionTemplate]="cOpt"
+  [searchOptionTemplate]="searchOpt"
+  [contentTemplate]="contentTemplate"
+  [matchProperties]="matchProperties"
+  [searchFilterString]="searchFilterFn"
+  [searchColumnStyles]="columnStyles"
+  (ngModelChange)="valueChange()"
+  [showClear]="!disabledClear"
+  (openChange)="openChange.emit($event)">
+</tt-cascader>
+<ng-template #cOpt let-data>
+  <ng-container *ngIf="!optionTemplate;else tRef">{{data.label}}</ng-container>
+  <ng-template [ngTemplateOutlet]="optionTemplate" [ngTemplateOutletContext]="{$implicit: data.value}" #tRef></ng-template>
+</ng-template>
+<ng-template #searchOpt let-data>
+  <ng-container *ngIf="data && data[0]">
+    <ng-container *ngIf="!optionTemplate;else tRef">{{data | json}}</ng-container>
+    <ng-template [ngTemplateOutlet]="optionTemplate" [ngTemplateOutletContext]="{$implicit: data[0].value}" #tRef></ng-template>
+  </ng-container>
+</ng-template>

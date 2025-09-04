@@ -1,0 +1,28 @@
+<nz-select [(ngModel)]="value" (ngModelChange)="valueChange($event)" nzShowSearch [nzShowArrow]="true"
+           [nzPlaceHolder]="placeholder"
+           [nzOptionHeightPx]="46"
+           [compareWith]="compareWidth"
+           nzServerSearch
+           [nzMode]="mode" (nzOnSearch)="onSearch($event)">
+  <ng-container *ngIf="!isLoading">
+    <nz-option *ngFor="let o of allOptions" [nzValue]="o" [nzLabel]="o.name" nzCustomContent>
+      <div class="select-item">
+        <div>
+          <span class="name">{{o.name}}</span>
+          <span class="info"> {{o.email}}</span>
+        </div>
+        <div class="ellipsis">
+          <span class="info" [title]="dMap[o.department_id]?.dpString || ''">
+            {{dMap[o.department_id]?.dpString || '未知部门'}}
+          </span>
+        </div>
+      </div>
+    </nz-option>
+  </ng-container>
+  <nz-option *ngIf="!isLoading && !optionList.length" nzDisabled nzCustomContent>
+    请输入姓名拼音搜索并选择
+  </nz-option>
+  <nz-option *ngIf="isLoading" nzDisabled nzCustomContent>
+    <i nz-icon nzType="loading" class="loading-icon"></i> Loading Data...
+  </nz-option>
+</nz-select>

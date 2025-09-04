@@ -1,0 +1,21 @@
+<nz-row nzType="flex" style="align-items: center;margin-bottom: 6px" *ngFor="let filter of formArray.controls;let i = index">
+  <nz-col style="flex:1;">
+    <transform-filter-select
+      [filterGroup]="filter"
+      [actorKey]="actorKey"
+      [tableId]="tableId"
+      [filterMode]="FilterMode.Metric"
+      [needTransform]="needTransform"
+      direction="horizontal"></transform-filter-select>
+  </nz-col>
+  <button class="remove-btn" nz-button nzSize="small" nzType="link" type="button"
+          (click)="removeFilterForm(i)"
+          [nzTooltipTitle]="i18nText('modal.form.deleteCondition') || '删除此条件'"
+          nz-tooltip>
+    <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+  </button>
+</nz-row>
+<button nz-button nzType="link" (click)="addFilterForm()" type="button">
+  <i nz-icon nzType="plus-circle"></i>
+  <span ttI18n="modal.form.Add condition">Add condition</span>
+</button>

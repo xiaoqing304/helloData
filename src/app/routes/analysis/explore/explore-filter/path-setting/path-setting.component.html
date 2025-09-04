@@ -1,0 +1,135 @@
+<div class="path-setting-wrap" [formGroup]="pathForm">
+  <div formGroupName="target_event">
+    <nz-radio-group formControlName="type" style="width: 100%;display: flex;">
+      <label nz-radio-button nzValue="common_filter" style="flex: 1;font-size: 13px;" ttI18n="explore.form.pathSetting.button.commonFilter">Common Filter</label>
+      <label nz-radio-button nzValue="funnel_step" style="flex: 1;font-size: 13px;" ttI18n="explore.form.pathSetting.button.funnelStep">Funnel Step</label>
+    </nz-radio-group>
+    <ng-container *ngIf="pathForm.get('target_event.type').value === 'common_filter'">
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="6">
+          <span ttI18n="explore.form.pathSetting.name.ActorKey">Actor Key</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="18">
+          <app-actor-key-select formControlName="actor_column" [table]="group.get('table').value"></app-actor-key-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="23">
+          <span ttI18n="explore.form.pathSetting.name.Filter">Filter</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="24">
+          <div [formGroup]="y" class="filter-group-item" *ngFor="let y of filterControls; let j = index">
+            <transform-filter-select
+              [filterGroup]="y"
+              [actorKey]="pathForm.get('target_event.actor_column').value"
+              [tableId]="group.get('table').value"
+              [filterMode]="FilterMode.Path"
+              needTransform
+              style="width: 140px;"></transform-filter-select>
+            <button *ngIf="filterControls.length > 1" class="remove-btn" nz-button nzSize="small" nzType="link"
+                    (click)="removeFilterForm(j)"
+                    [nzTooltipTitle]="i18nText('explore.form.pathSetting.button.deleteFilter') || '删除此条件'"
+                    nz-tooltip>
+              <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+            </button>
+          </div>
+          <button type="button" nz-button nzType="default"
+                  style="box-shadow: none;background: transparent; border-style: none; outline: none;"
+                  (click)="addFilterForm()">
+            <i nz-icon nzType="plus-circle"></i>
+            <span ttI18n="explore.form.pathSetting.button.addFilter">Add Filter</span>
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+    <ng-container *ngIf="pathForm.get('target_event.type').value === 'funnel_step'">
+      <nz-form-item class="path-item" formGroupName="funnel_step">
+        <nz-form-label nzSpan="8">
+          <span ttI18n="explore.form.pathSetting.name.funnel">Funnel</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="16">
+          <virtual-list-select
+            [options]="filterFunnel"  [optionsFormatter]="funnelFormatter" [filterLabelFunc]="funnelFormatter"
+            formControlName="funnel_id" [nzPlaceHolder]="'请选择'"
+            [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true" style="width: 100%;"
+            [nzAllowClear]="true">
+            <ng-template let-x>
+              <virtual-option [nzLabel]="x.name" [nzValue]="x.id"></virtual-option>
+            </ng-template>
+          </virtual-list-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="path-item" formGroupName="funnel_step">
+        <nz-form-label nzSpan="8">
+          <span ttI18n="explore.form.pathSetting.name.funnelStep">Step</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="16" align="right">
+          <nz-input-number formControlName="step"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+<!--        [filterMode]="group.get('view').value === 'samples' ? FilterMode.Samples : FilterMode.Default" style="width: 200px;"></filter-select-group>-->
+  </div>
+  <nz-divider style="margin: 10px 0;"></nz-divider>
+  <nz-row>
+    <nz-col nzSpan="11">
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="12">
+          <span ttI18n="explore.form.pathSetting.name.Preceding">Preceding</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="12" align="right">
+          <nz-input-number nzSize="small" formControlName="preceding_events" [nzMin]="0" [nzMax]="10"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12" nzOffset="1">
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="12">
+          <span ttI18n="explore.form.pathSetting.name.Following">Following</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="12" align="right">
+          <nz-input-number nzSize="small" formControlName="following_events" [nzMin]="0" [nzMax]="10"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+  <nz-row>
+    <nz-col nzSpan="11">
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="12" style="overflow: visible">
+          <span ttI18n="explore.form.pathSetting.name.Show Top">Show Top</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="12" align="right">
+          <nz-input-number  nzSize="small" formControlName="show_top_path" [nzMin]="0" [nzMax]="100"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12" nzOffset="1">
+      <nz-form-item class="path-item">
+        <nz-form-label nzSpan="12" style="overflow: visible">
+          <span>单步分支上限</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="12" align="right">
+          <nz-input-number  nzSize="small" formControlName="show_top_num" [nzMin]="0" [nzMax]="20"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+  <nz-row>
+    <nz-col nzSpan="11">
+      <nz-form-item class="path-item" style="overflow: visible">
+        <nz-form-label nzSpan="15">
+          <span ttI18n="explore.form.pathSetting.name.Merge Same Events">Merge Same Events</span>
+        </nz-form-label>
+        <nz-form-control  nzSpan="9" align="right">
+          <nz-switch nzSize="small" formControlName="merge_same_events"></nz-switch>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12" nzOffset="1">
+      <nz-form-item class="path-item">
+
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+</div>

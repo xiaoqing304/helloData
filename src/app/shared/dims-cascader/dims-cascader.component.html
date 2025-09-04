@@ -1,0 +1,44 @@
+<tt-cascader
+  [multiple]="multiple"
+  [maxCount]="maxCount"
+  [options]="options"
+  [width]="width"
+  [disabled]="disabled"
+  [placeHolder]="placeholder"
+  [compareWith]="compareFn"
+  [allowChecked]="allowCheck"
+  [columnStyles]="isMobile ? mobileColsStyles : columnStyles"
+  [optionTemplate]="cOpt"
+  [searchOptionTemplate]="searchOpt"
+  [contentTemplate]="content"
+  [searchFilterString]="searchFilterStr"
+  [matchProperties]="['alias', 'description']"
+  [searchColumnStyles]="isMobile ? mobileColsStyles[0] : {width: '600px'}"
+  [(ngModel)]="values"
+  (ngModelChange)="valueChange()"
+  (openChange)="openChangeHandler($event)"
+></tt-cascader>
+<ng-template #cOpt let-option>
+  <ng-container *ngIf="option.value.isGroup; else dimOpt">
+    <i class="color-pointer" [style.background]="option.value.color"></i>
+    <span class="select-field-name" [ttI18n]="'fields.category.' + option.label">{{option.label}}</span>
+  </ng-container>
+  <ng-template #dimOpt>
+    <app-dim-label [data]="option.value" needDesc [tableInfo]="tableInfo" [needGroupTag]="options.length === 1"></app-dim-label>
+  </ng-template>
+</ng-template>
+<ng-template #searchOpt let-opts>
+  <ng-container *ngFor="let item of opts">
+    <span *ngIf="item.value.isGroup; else dimOpt"
+          [style.background]="item.value.color"
+          class="select-group-tag" [ttI18n]="'fields.category.' + item.label">{{item.label}}</span>
+    <ng-template #dimOpt>
+      <app-dim-label [data]="item.value" [tableInfo]="tableInfo" needDesc></app-dim-label>
+    </ng-template>
+  </ng-container>
+</ng-template>
+<ng-template #content let-values>
+  <ng-container *ngFor="let value of values">
+    <app-dim-label *ngIf="!value.isGroup" [data]="value" [tableInfo]="tableInfo" needGroupTag [showPoint]="onlyShowPoint"></app-dim-label>
+  </ng-container>
+</ng-template>

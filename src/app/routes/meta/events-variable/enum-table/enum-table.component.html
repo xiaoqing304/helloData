@@ -1,0 +1,23 @@
+<button (click)="createEnum()" nz-button style="margin-bottom :12px">新建枚举值</button>
+
+<app-common-table
+style="width: 600px;"
+[defaultVisibleKeys]="defaultShowKey"
+tableKey="autoTrackList-variable"
+[data]="enumList"
+[loading]="loading"
+[columnCfg]="columns"
+[ownerKey]="false"
+bordered allowCheck></app-common-table>
+
+
+<nz-modal [(nzVisible)]="showModal" nzTitle="新建" (nzOnCancel)="showModal = false" (nzOnOk)="enumSubmit()">
+    <form nz-form [formGroup]="formGroup">
+        <nz-form-item>
+            <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>枚举值名称</nz-form-label>
+            <nz-form-control [nzSm]="14" [nzXs]="24" >
+                <input nz-input formControlName="enumName"  />
+            </nz-form-control>
+        </nz-form-item>
+    </form> 
+</nz-modal>

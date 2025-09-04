@@ -1,0 +1,34 @@
+<tt-cascader
+  [options]="experimentsOpt"
+  [width]="width"
+  [placeHolder]="placeholder"
+  [compareWith]="compareFn"
+  [allowChecked]="allowCheck"
+  [columnStyles]="columnStyles"
+  [contentTemplate]="content"
+  [optionTemplate]="cOpt"
+  [matchProperties]="['id', 'name']"
+  [searchOptionTemplate]="searchOpt"
+  [searchColumnStyles]="{width: '600px'}"
+  [(ngModel)]="values"
+  (ngModelChange)="valueChange()"
+></tt-cascader>
+<ng-template #content let-checkedOptions="checkedOptions">
+  <span *ngIf="checkedOptions && checkedOptions[1]">
+    {{checkedOptions[1].label}}
+  </span>
+</ng-template>
+<ng-template #cOpt let-option>
+  <span class="select-field-name">{{option.label}}</span>
+  <ng-container *ngIf="isExp(option.value)">
+    <a style="padding-left: 8px;font-size: 12px;" target="_blank" [href]="'https://exp.p1staff.com/web/experiment/' + option.value?.id">ID: {{option.value?.id}}</a>
+  </ng-container>
+</ng-template>
+<ng-template #searchOpt let-opts>
+  <ng-container *ngFor="let item of opts">
+    <ng-container *ngIf="isExp(item.value)">
+      <span class="select-field-name">{{item.label}}</span>
+      <a style="padding-left: 8px;font-size: 12px;" target="_blank" [href]="'https://exp.p1staff.com/web/experiment/' + item.value?.id">ID: {{item.value?.id}}</a>
+    </ng-container>
+  </ng-container>
+</ng-template>

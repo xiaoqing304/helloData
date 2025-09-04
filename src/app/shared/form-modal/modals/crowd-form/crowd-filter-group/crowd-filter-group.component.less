@@ -1,0 +1,99 @@
+@import "src/varible";
+.crowd-filter-wrap {
+  display: flex;
+  margin-bottom: 10px;
+  .crowd-filter-content {
+    position: relative;
+   
+  }
+  &.root-crowd-filter {
+    > .operator-wrap {
+      margin: 60px 0 112px;
+    }
+    > .crowd-filter-content {
+      flex: 1;
+      > .add-btn button{
+        font-size: 15px;
+        font-weight: bold;
+      }
+    }
+
+  }
+
+  .add-btn {
+    font-size: 13px;
+  }
+  .operator-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 60px;
+    margin: 60px 0;
+    &.warn-border .line {
+      border-color: @warning-color!important;
+    }
+    .line {
+      flex: 1;
+      width: 50%;
+      transform: translateX(50%);
+      border-left: 1px solid @primary-color;
+      &:first-child {
+        border-top: 1px solid @primary-color;
+      }
+      &:last-child {
+        border-bottom: 1px solid @primary-color;
+      }
+    }
+  }
+  ::ng-deep .crowd-filter-wrap {
+    background: #f8f9fa;
+    padding: 10px;
+    border: 1px solid @normal-color;
+    .crowd-filter-content {
+      max-width: 1200px;
+    }
+    .filter-txt {
+      background: #fff;
+    }
+  }
+  .filter-item-content {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .filter-group-item {
+    position: relative;
+  }
+  .filter-index {
+    padding: 0 7px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    margin: 6px;
+    background: @primary-color;
+    color: #fff;
+    &.group-index {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+    }
+  }
+  .filter-group-delete {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    color: #ccc;
+    :hover {
+      color: @primary-color;
+    }
+    i {
+      transform: rotateZ(45deg);
+    }
+  }
+  .filter-item-form {
+    display: block;
+    flex: 1;
+  }
+  &.only-one > .crowd-filter-content > .filter-item-wrap > .filter-title {
+    padding-left: 35px;
+  }
+}

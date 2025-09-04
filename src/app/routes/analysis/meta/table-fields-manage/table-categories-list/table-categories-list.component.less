@@ -1,0 +1,95 @@
+@import "src/varible";
+
+.example-list {
+  width: 300px;
+  max-width: 100%;
+  border: solid 1px #ccc;
+  min-height: 30px;
+  display: block;
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+  &.allow-drop {
+    .example-box.dis-drop:hover {
+      box-shadow: 0 0 4px 0px inset #ccc;
+      background: #e6e6e6;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+    .example-box:hover {
+      box-shadow: 0 0 4px 0px inset @primary-color;
+      .item-action {
+        display: none;
+      }
+    }
+  }
+}
+.main-list-content {
+  padding-top: 10px;
+  nz-collapse-panel {
+    border-bottom: none;
+  }
+}
+.example-box {
+  display: flex;
+  padding: 10px;
+  border-bottom: solid 1px #ccc;
+  line-height: 24px;
+  color: rgba(0, 0, 0, 0.87);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  cursor: move;
+  background: white;
+  font-size: 14px;
+  &.cdk-drag-disabled {
+    cursor: pointer;
+  }
+  .item-action {
+    display: block;
+    margin-left: auto;
+    height: 24px;
+  }
+  &.active {
+    border-right: 3px solid @primary-color;
+  }
+  .color-tag {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 18px;
+    border-radius: 4px;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+}
+
+::ng-deep .cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
+  0 8px 10px 1px rgba(0, 0, 0, 0.14),
+  0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+.example-box:last-child {
+  border: none;
+}
+
+
+.cate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 32px;
+  &.active {
+    padding-right: 6px;
+    border-right: 3px solid @primary-color;
+  }
+}
+
+:host ::ng-deep .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  padding: 0 16px 0 40px;
+}

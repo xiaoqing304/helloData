@@ -1,0 +1,24 @@
+<div class="filter-logical-wrap" [formGroup]="filterForm" [class.dash-border]="childFilters?.length > 1">
+  <div class="logical-operator" *ngIf="childFilters?.length > 1">
+    <div class="line"></div>
+    <app-and-or-switch formControlName="operator" class="logical-operator-btn" [disabled]="disabledSwitch"></app-and-or-switch>
+    <div class="line"></div>
+  </div>
+  <div class="filter-children">
+    <div class="filter-item" *ngFor="let item of (childFilters?.controls || []);let i = index">
+      <transform-filter-select
+        [filterGroup]="item"
+        [actorKey]="actorKey"
+        [tableId]="tableId"
+        [filterMode]="filterMode"
+        needTransform
+        direction="horizontal"></transform-filter-select>
+      <button class="remove-btn" nz-button nzSize="small" nzType="link" type="button"
+              (click)="removeFilterForm(i)"
+              [nzTooltipTitle]="i18nText('modal.form.deleteCondition') || '删除此条件'"
+              nz-tooltip>
+        <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+      </button>
+    </div>
+  </div>
+</div>

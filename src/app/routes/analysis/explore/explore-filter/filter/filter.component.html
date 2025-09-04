@@ -1,0 +1,66 @@
+<div class="app-filter-group-container" (appCustomClick)="expandSlider()" [clickOptions]="true">
+  <nz-radio-group [formControl]="filterType" (ngModelChange)="onFilterTypeChange($event)">
+    <label nz-radio-button nzValue="basic" [nzDisabled]="disableChangeType()">
+      <span ttI18n="explore.form.Filter.button.Basic">Basic</span>
+    </label>
+    <label nz-radio-button nzValue="compare" [nzDisabled]="disableFilterCompare">
+      <span ttI18n="explore.form.Filter.button.Compare">Compare</span>
+    </label>
+  </nz-radio-group>
+  <ng-container *ngIf="filterType.value==='compare'">
+    <div class="filter-group-wrap">
+
+      <div [formGroup]="filterGroup.controls[i]" *ngFor="let x of filterGroup.controls; let i = index">
+        <!-- <span *ngIf="filterType.value==='compare'">{{ asciiTransform(i) }} </span> -->
+        <div nz-col class="filter-group-header">
+          <app-transform-input formControlName="name"></app-transform-input>
+          <button class="filter-group-header-btn" nz-button nzSize="small" nzType="link" (click)="copyFilterGroupForm(x)"
+                  [nzTooltipTitle]="i18nText('explore.form.Filter.button.CopyGroup') || '复制过滤组'" nz-tooltip>
+            <i nz-icon nzType="copy" nzTheme="outline"></i>
+          </button>
+          <button *ngIf="filterGroup.controls.length > 1"
+                  class="filter-group-header-btn"
+                  nz-button nzSize="small"
+                  nzType="link"
+                  (click)="removeFilterGroupForm(i)"
+                  [nzTooltipTitle]="i18nText('explore.form.Filter.button.DeleteGroup') || '删除过滤组'"
+                  nz-tooltip>
+            <i nz-icon nzType="delete" nzTheme="outline"></i>
+          </button>
+        </div>
+
+        <app-ultimate-filter
+          [filterForm]="x.get('filter')"
+          [actorKey]="group.get('drill_state.actor_key').value"
+          [tableId]="group.get('table').value"
+          [filterMode]="group.get('view').value === 'samples' ? FilterMode.Samples : FilterMode.Default"
+          [maxDepth]="3"
+          #logicalFilter
+        ></app-ultimate-filter>
+      </div>
+    </div>
+    <button type="button"
+            nz-button nzType="default" class="btn"
+            (click)="addFilterGroupForm(filterGroup)">
+      <i nz-icon nzType="plus-circle"></i>
+      <span ttI18n="explore.form.Filter.button.AddFilterGroup">Add Compare Group</span>
+    </button>
+  </ng-container>
+
+  <div style="padding: 4px 0">
+    <div nz-col class="filter-group-header" *ngIf="filterType.value==='compare'">
+      <div class="basic-filter">
+        <span>公共筛选</span>
+      </div>
+    </div>
+
+    <app-ultimate-filter
+      [filterForm]="basicGroup.get('filter')"
+      [actorKey]="group.get('drill_state.actor_key').value"
+      [tableId]="group.get('table').value"
+      [filterMode]="group.get('view').value === 'samples' ? FilterMode.Samples : FilterMode.Default"
+      [maxDepth]="3"
+      #logicalFilter
+    ></app-ultimate-filter>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<div class="views">
+  <div class="view-header">
+    <ng-container *ngIf="inPolling">
+      <nz-alert *ngIf="snapshot" nzType="success" nzMessage="设备已连接" nzShowIcon (click)="stop()"></nz-alert>
+      <nz-alert *ngIf="!snapshot" nzType="info" nzMessage="尝试连接中" nzShowIcon></nz-alert>
+    </ng-container>
+    <nz-alert *ngIf="!inPolling" nzType="warning" nzMessage="连接已暂停，点击重新连接" (click)="start()"
+              nzShowIcon></nz-alert>
+  </div>
+  <div class="view-body">
+    <div class="view-wrap" #frame>
+      <div class="elements-container" [ngStyle]="snapshotStyle" (click)="selectPage()">
+        <div class="element" *ngFor="let el of snapshot?.objects;"
+             [class.existed]="existedEvent(el)"
+             [class.selected]="selectedId === el.element_id"
+             [ngStyle]="elementStyle(el)"
+             (click)="$event.stopPropagation();select(el)">
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctr-btn" (click)="showTrackedElement = !showTrackedElement">
+    <span nz-icon style="font-size: 20px"
+          nz-tooltip [nzTooltipTitle]="showTrackedElement ? '隐藏已圈选的元素' : '展示已圈选的元素'"
+          [style.color]="showTrackedElement ? 'orange' : null"
+          [nzIconfont]="showTrackedElement ? 'icon-sun1' : 'icon-sun'"></span>
+      </div>
+      <div class="ctr-btn">
+        <span nz-icon nz-tooltip [nzTooltipTitle]="infoText" nzType="info-circle" nzTheme="outline"></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+

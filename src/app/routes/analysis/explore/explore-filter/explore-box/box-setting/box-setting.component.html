@@ -1,0 +1,84 @@
+<div [formGroup]="boxSetting">
+
+  <nz-form-item>
+    <nz-form-label><span ttI18n="explore.form.block.Quantile.name.column">字段</span></nz-form-label>
+    <nz-form-control>
+      <app-dims-cascader
+        formControlName="dim"
+        [placeholder]="'选择字段'"
+        [dimsFilterFunctions]="funcs"
+        [tableId]="group.get('table').value"></app-dims-cascader>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-row>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.min">最小</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="minErr">
+          <nz-input-number formControlName="min" [nzMin]="0" [nzMax]="100" nzSize="small"></nz-input-number>
+          <ng-template #minErr>
+            <span class="err-tip" *ngIf="boxSetting.get('min').hasError('rangeError')">最小分位应当小于低位，且大于等于0</span>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.max">最大</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="maxErr">
+          <nz-input-number formControlName="max" [nzMin]="0" [nzMax]="100" nzSize="small"></nz-input-number>
+          <ng-template #maxErr>
+            <span class="err-tip" *ngIf="boxSetting.get('max').hasError('rangeError')">最大分位应当小于等于100位，且大于高分位</span>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+  <nz-row>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.low">低位</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="lowErr">
+          <nz-input-number formControlName="low" [nzMin]="0" [nzMax]="100" nzSize="small"></nz-input-number>
+          <ng-template #lowErr>
+            <span class="err-tip" *ngIf="boxSetting.get('low').hasError('rangeError')">低位应当小于中位，且大于最小分位</span>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.high">高位</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="highErr">
+          <nz-input-number formControlName="high" [nzMin]="0" [nzMax]="100" nzSize="small"></nz-input-number>
+          <ng-template #highErr>
+            <span class="err-tip" *ngIf="boxSetting.get('high').hasError('rangeError')">高位应当小于最大分位，且大于中位</span>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+  <nz-row>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.middle">中位</span></nz-form-label>
+        <nz-form-control [nzErrorTip]="centerErr">
+          <nz-input-number formControlName="center" [nzMin]="0" [nzMax]="100" nzSize="small"></nz-input-number>
+          <ng-template #centerErr>
+            <span class="err-tip" *ngIf="boxSetting.get('center').hasError('rangeError')">中位应当小于高位，且大于低位</span>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label><span ttI18n="explore.form.block.Quantile.name.average">平均</span></nz-form-label>
+        <nz-form-control>
+          <nz-switch formControlName="avg" nzSize="small"></nz-switch>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+
+</div>

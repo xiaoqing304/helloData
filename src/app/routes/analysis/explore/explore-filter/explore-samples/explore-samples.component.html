@@ -1,0 +1,69 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+    <!-- <nz-collapse-panel [nzHeader]="measureCollapseTpl" [nzActive]="true">
+        <app-measure [group]="group" [disableAddMeasure]="true"></app-measure>
+        <ng-template #measureCollapseTpl><span style="color:#1b74da;">MEASURE</span></ng-template>
+    </nz-collapse-panel> -->
+    <nz-collapse-panel [nzHeader]="groupbyCollapseTpl" [nzActive]="true">
+        <app-groupby filterMode="samples" [group]="group"></app-groupby>
+        <ng-template #groupbyCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.COLUMNS">COLUMNS</span></ng-template>
+        <p style="margin-bottom: 5px;"><b ttI18n="explore.form.COLUMNS.ALWAYS RETURNED">ALWAYS RETURNED:</b></p>
+        <p style="margin-bottom: 5px;" ttI18n="explore.form.COLUMNS.TIMESTAMP & ACTOR.USER_ID">TIMESTAMP & ACTOR.USER_ID</p>
+    </nz-collapse-panel>
+  <nz-collapse-panel [nzHeader]="limit" [nzActive]="true">
+    <div [formGroup]="samplesParam">
+      <nz-form-item class="limit-item">
+        <nz-form-label [nzSpan]="9">
+          <span ttI18n="explore.form.LIMIT.User Limit">User Limit</span>
+          <i nz-icon nzType="question-circle"
+             [nzTooltipTitle]="i18nText('explore.form.LIMIT.UserLimit.tip') || '单个用户明细查询的事件条数上限'"
+             nz-tooltip nzTooltipPlacement="right"
+             style="margin-left: 5px;vertical-align: middle"></i>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="15">
+          <nz-input-number style="width: 100%" formControlName="user_limit" [nzMin]="1" [nzMax]="100000"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="limit-item">
+        <nz-form-label [nzSpan]="9">
+          <span ttI18n="explore.form.LIMIT.Result Limit">Result Limit</span>
+          <i nz-icon nzType="question-circle"
+             [nzTooltipTitle]="i18nText('explore.form.LIMIT.ResultLimit.tip') || '明细查询的总条数上限，最多不超过10万'"
+             nz-tooltip nzTooltipPlacement="right"
+             style="margin-left: 5px;vertical-align: middle"></i>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="15">
+          <nz-input-number style="width: 100%" formControlName="global_limit" [nzMin]="1" [nzMax]="100000"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="limit-item">
+        <nz-form-label [nzSpan]="9">
+          <span>排序字段</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="15">
+          <app-dims-cascader
+            style="width: 100%;"
+            formControlName="sort_by"
+            onlyShowPoint
+            [dimsFilterFunctions]="filterFns"
+            [tableId]="group.get('table')?.value"></app-dims-cascader>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="limit-item">
+        <nz-form-label [nzSpan]="9">
+          <span>排序方式</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="15">
+          <nz-select formControlName="sort_direction">
+            <nz-option nzLabel="升序" nzValue="asc"></nz-option>
+            <nz-option nzLabel="降序" nzValue="desc"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <ng-template #limit><span style="color:#1b74da;" ttI18n="explore.form.block.LIMIT">LIMIT</span></ng-template>
+  </nz-collapse-panel>
+    <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+        <app-filter [group]="group" [disableFilterCompare]="true"></app-filter>
+        <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+    </nz-collapse-panel>
+</nz-collapse>

@@ -1,0 +1,64 @@
+:host.is-mobile {
+  width: 100%;
+  .content {
+    width: 100%;
+    min-width: auto;
+    max-width: none;
+  }
+}
+
+.content {
+  min-width: 600px;
+  min-height: 300px
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  button:last-child {
+    margin-left: 16px;
+  }
+}
+
+.btn {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+:host {
+  display: block;
+  position: relative;
+  background: #fff;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, .2));
+  &:after {
+    content: '';
+    position: absolute;
+    left: -7px;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 8px solid #fff;
+  }
+}
+
+::ng-deep {
+  .e-picker-top-plane {
+    transform: translate(10px, -16px);
+    app-pop-filter-select:after {
+      top: 10px;
+    }
+  }
+  .e-picker-bottom-plane {
+    transform: translate(10px, 16px);
+    app-pop-filter-select:after {
+      bottom: 10px;
+    }
+  }
+  .e-picker-center-plane {
+    transform: translate(10px, 0);
+    app-pop-filter-select:after {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+
+}

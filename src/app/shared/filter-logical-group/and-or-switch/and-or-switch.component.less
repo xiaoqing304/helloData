@@ -1,0 +1,17 @@
+@import "src/varible";
+button {
+  font-size: 12px;
+  background: #f1f8ff;
+  color: @primary-color;
+  &.operator-or {
+    color: @warning-color;
+    background: #fffaed;
+    &:hover, &:focus {
+      border-color: @warning-color;
+    }
+  }
+  &.disabled {
+    cursor: not-allowed;
+    background: #eee;
+  }
+}

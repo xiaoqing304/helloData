@@ -1,0 +1,136 @@
+.filter-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.filter-select-wrap.horizontal {
+  display: flex;
+  justify-content: flex-start;
+  .dim-select {
+    max-width: 240px;
+    &:last-child {
+      max-width: none;
+    }
+  }
+  .operator-select {
+    max-width: 120px;
+  }
+}
+
+
+.filter-select-wrap:not(.horizontal) .select-item:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+.filter-select-wrap.horizontal .select-item {
+  flex: 1;
+  margin-right: 10px;
+  margin-bottom: 4px;
+  &:last-child {
+    margin-right: 0;
+  }
+}
+
+.filter-select-wrap.horizontal ::ng-deep .values-select > * {
+  display: block;
+}
+
+.values-required ::ng-deep .ant-select-selection, .operator-required ::ng-deep .ant-select-selection {
+  border-color: #f5222d;
+}
+
+.filter-select-wrap ::ng-deep .ant-form-item {
+  margin-bottom: 0;
+}
+
+.filter-select-wrap ::ng-deep .has-error .ant-form-explain {
+  position: static !important;
+  font-size: 10px;
+  line-height: 22px;
+}
+
+.filter-select-wrap ::ng-deep .ant-select-single.ant-select-show-arrow .ant-select-selection-item {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  height: 100%;
+}
+
+.filter-select-wrap ::ng-deep .ant-select-multiple .ant-select-selector {
+  max-height: 312px;
+  overflow-y: auto;
+}
+
+.filter-select-wrap ::ng-deep .ant-select-multiple .ant-select-selection-item {
+  height: auto;
+  padding: 4px;
+  line-height: 12px;
+}
+
+.filter-select-wrap .dim-select ::ng-deep nz-select-item {
+  width: 100%;
+}
+
+.filter-txt {
+  border: 1px dashed #ececec;
+  background: #f9fcff;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 100%;
+  max-height: 300px;
+  overflow: auto;
+  span {
+    opacity: 0;
+    line-height: 22px;
+    margin-right: 5px;
+    word-break: break-all;
+    animation: linear .3s showEase forwards;
+  }
+
+  .operator-text {
+    padding: 0 5px;
+    line-height: 12px;
+    border-radius: 4px;
+    color: #13c2c2;
+    background: #e6fffb;
+    box-shadow: 0 0 2px 0 #87e8de;
+    word-break: break-word;
+    &.not {
+      color: #fa8c16;
+      background: #fff7e6;
+      box-shadow: 0 0 2px 0 #ffd591;
+    }
+  }
+  .values-text {
+    margin-right: 10px;
+  }
+
+  &:hover {
+    background: #e6f7ff;
+  }
+}
+
+.edit-tip-icon {
+  //position: absolute;
+  //bottom: 10px;
+  //right: 10px;
+  float: right;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #aaa;
+  background: #f7f8f9;
+}
+
+.ellipsis-view {
+  width: 100%;
+}
+
+@keyframes showEase {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

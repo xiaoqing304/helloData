@@ -1,0 +1,118 @@
+<div
+  class="filter-select-wrap" [class.horizontal]="direction === 'horizontal'" [formGroup]="filterGroup"
+  (appCustomClick)="showSelects($event)" [class.filter-txt]="!canSelect" appDrop="filterDragCopy" (onDrop)="onDropHandler($event)">
+  <ng-container *ngIf="canSelect; else txtRef">
+    <div class="dim-select select-item">
+      <nz-form-item>
+        <nz-form-control>
+
+          <app-dims-cascader
+            formControlName="dim"
+            [placeholder]="i18nText(filterMode === FilterMode.Cohort ? 'explore.form.Filter.placeholder.dimension.cohort' : 'explore.form.Filter.placeholder.dimension') || '字段'"
+            [dimsFilterFunctions]="funcs"
+            (openChange)="dimOpenChange($event)"
+            [tableId]="tableId"></app-dims-cascader>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <ng-container *ngIf="filterGroup.get('dim')?.value?.type !== 'predefine_filter'">
+      <div class="operator-select select-item">
+        <nz-form-item>
+          <nz-form-control>
+            <tt-select formControlName="operator"
+                       showClear isSingle
+                       [options]="filterOperator"
+                       [optionTemplate]="optRef"
+                       disabledCustomInput
+                       (openChange)="operatorOpenChange($event)"
+                       [placeHolder]="i18nText('explore.form.Filter.placeholder.operator') || '过滤操作符'"
+                       style="width: 100%;">
+              <ng-template #optRef let-opt>
+                <span>
+                  {{opt.label}}
+                  <i nz-icon nzType="question-circle"
+                     nz-tooltip nzTooltipPlacement="right" [nzTooltipTitle]="tipMsg(opt.label)"
+                     style="margin-left: 5px;"></i>
+                </span>
+              </ng-template>
+            </tt-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="values-select select-item">
+        <nz-form-item>
+          <nz-form-control [nzErrorTip]="isNaNTip">
+            <app-filter-values-select
+              formControlName="values"
+              [dims]="filterGroup.get('dim')?.value"
+              [operator]="filterGroup.get('operator')?.value"
+              [abExperimentId]="abExperimentId"
+              [tableId]="tableId"
+              [multi]="nzMaxMultipleCount !== 1"
+              [separators]="separators"
+              [needNullValue]="!isMetric(filterGroup.get('dim')?.value)"
+              [placeholder]="isNumberType(filterGroup.get('dim')?.value) ? (i18nText('explore.form.Filter.placeholder.values.number') || (i18nText('explore.form.Filter.placeholder.values') || '请输入数字类型过滤值')) : '过滤值'"
+              [class.ant-form-item-has-error]="filterGroup.get('values')?.hasError('required') || filterGroup.hasError('valuesRequired')"
+              (openChange)="valuesOpenChange($event)"
+            >
+            </app-filter-values-select>
+          </nz-form-control>
+          <ng-template #isNaNTip let-control>
+            <ng-container *ngIf="control.hasError('isNaN')">
+              <span ttI18n="explore.form.Filter.Error.number">请输入数字类型的过滤值</span>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('notShort')">
+              <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Short']">请输入合法的Short类型数值</span>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('notInt')">
+              <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Integer']">请输入合法的Integer类型数值</span>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('notLong')">
+              <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Long']">请输入合法的Long类型数值</span>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('notFloat')">
+              <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Float']">请输入合法的Float类型数值</span>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('notDouble')">
+              <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Double']">请输入合法的Double类型数值</span>
+            </ng-container>
+          </ng-template>
+        </nz-form-item>
+      </div>
+    </ng-container>
+  </ng-container>
+  <ng-template #txtRef>
+    <div class="ellipsis-view"
+         appDrag="filterDragCopy"
+         [dragData]="filterGroup"
+      wrapStyle="box-sizing: content-box;padding: 4px 6px;margin: 5px 0;border: 1px dashed #ececec;background: #f9fcff;border-radius: 4px;max-height: 300px;overflow: auto;">
+      <span [style.color]="getLabelColor(filterGroup.get('dim').value)">
+        <app-dim-label *ngIf="filterGroup.get('dim').value"
+                       [data]="filterGroup.get('dim').value"
+                       [tableInfo]="tableInfo" size="14"></app-dim-label>
+      </span>
+      <ng-container *ngIf="filterGroup.get('dim').value?.field_type !== 'predefine_filter'; else preFilter">
+        <span class="operator-text" [class.not]="isNotOperator()">{{getOperatorName(filterGroup.get('operator').value)}}</span>
+        <ng-container *ngIf="valueText;let textArr">
+          <ng-container *ngFor="let val of textArr;let i = index">
+            <span class="values-text" nz-tooltip [nzTooltipTitle]="valueCategory && valTip" [style.color]="valueColor">{{val}}{{i === textArr.length - 1 ? '' : ','}}</span>
+            <ng-template #valTip>
+              <app-category-tag [cate]="valueCategory"></app-category-tag>
+              <span>{{val}}</span>
+            </ng-template>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+      <ng-template #preFilter>
+<!--        <i nz-icon nzType="question-circle"-->
+<!--           *ngIf="filterGroup.get('dim').value.description;let descText"-->
+<!--           nz-tooltip nzTooltipPlacement="right" [nzTooltipTitle]="descText"-->
+<!--           style="margin-left: 5px;"></i>-->
+      </ng-template>
+      <i class="edit-tip-icon" nz-icon nzType="form" nzTheme="outline"></i>
+      <div style="float: right" (touchstart)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </ng-template>
+</div>

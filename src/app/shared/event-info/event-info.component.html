@@ -1,0 +1,68 @@
+
+<nz-empty style="margin-top: 20px;" *ngIf="empty;else defaultRef" ></nz-empty>
+
+
+<ng-template  #defaultRef>
+  <ul class="content-ul">
+    <!-- 基本参数 -->
+    <li class="content-li" *ngFor="let item of showList">
+        <label class="title" *ngIf="item.name">{{item.name}}:</label>
+        <ng-container [ngSwitch]="item.type">
+          <span *ngSwitchCase="'text'" class="info" >{{showInfo[item.key]}}</span>
+          <div *ngSwitchCase="'img'"  class="info" >
+            <app-image *ngFor="let imgItem of showInfo[item.key]" [src]="imgItem" alt="圈选图片"></app-image>
+          </div>
+          <div *ngSwitchCase="'tag'"  class="info" >
+            <nz-tag *ngFor="let tagItem of showInfo[item.key]">{{tagItem.labelName}}</nz-tag>
+          </div>
+          <span *ngSwitchCase="'labelOption'"  class="info" >{{item.labelOption[showInfo[item.key]]}}</span>
+          <span *ngSwitchCase="'define'"  class="info" >
+            <button type="button" nz-button nzType="link" (click)="showDefine()">
+              <i nz-icon nzType="edit"></i>
+            </button>
+          </span>
+          <span *ngSwitchCase="'format'"  class="info" >{{renderFormat()}}</span>
+          <div *ngSwitchCase="'predefinedFilter'"  class="info filter" >
+<!--            <app-filter-edit [id]="hoverAll.id" [tableId]="hoverAll.table_id" style="pointer-events: none;"></app-filter-edit>-->
+          </div>
+        </ng-container>
+    </li>
+    <!-- 附加参数 -->
+    <ng-template ngFor [ngForOf]="extraShowList" let-item>
+      <li *ngIf="item.type === 'table'" class="content-li" style="display: block">
+        <span>
+          <label class="title">{{item.name}}:</label>
+        </span>
+        <div style="width: 100%;overflow: scroll;">
+          <nz-table  style="width: 100%"  nzSize="small"
+          nzShowPagination
+          nzShowSizeChanger
+          #editRowTable nzBordered [nzData]="showInfo[item.key]">
+            <thead>
+              <tr>
+                <th>标识符</th>
+                <th>名称</th>
+                <th>描述</th>
+                <th>最后关联时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of editRowTable.data;let i=index" class="editable-row">
+                <td class="table-td wrap">{{ data.identification }}</td>
+                <td class="table-td wrap">{{ data.name }}</td>
+                <td class="table-td wrap">{{ data.remark }}</td>
+                <td class="table-td" >{{ data.updateTime }}</td>
+              </tr>
+            </tbody>
+          </nz-table>
+        </div>
+
+      </li>
+      <li *ngIf="item.type === 'trend'">
+        <div style="font-weight: 500;margin: 8px 10px -4px">趋势:</div>
+        <app-event-trend [event]="hoverInfo"></app-event-trend>
+      </li>
+    </ng-template>
+
+  </ul>
+</ng-template>

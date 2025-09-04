@@ -1,0 +1,70 @@
+<div class="title-content">分类</div>
+
+<nz-collapse class="main-list-content" [nzBordered]="false">
+  <nz-collapse-panel
+    #p
+    [nzHeader]="headRef"
+    [nzActive]="true"
+    [nzExpandedIcon]="expandedIcon"
+  >
+    <div cdkDropList class="example-list" [class.allow-drop]="allowDrop" (cdkDropListDropped)="drop($event)" #dragBoundary>
+      <div class="example-box" *ngIf="!categories?.length">
+        <span style="color: #aaa">暂无分类</span>
+      </div>
+      <div class="example-box" *ngFor="let item of categories"
+           [class.active]="activeId === item.id"
+           [class.dis-drop]="item.uneditable"
+           (mouseenter)="mouseEnter(item)"
+           (mouseleave)="mouseLeave(item)"
+           [cdkDragBoundary]="dragBoundary"
+           [cdkDragDisabled]="!isSuperman"
+           cdkDrag (click)="clickItem(item)">
+        <app-color-picker class="color-tag"
+                          [disabled]="!isSuperman"
+                          [(ngModel)]="item.color"
+                          (ngModelChange)="updateCategory()"
+                          (click)="$event.stopPropagation();cancelEdit()"></app-color-picker>
+        <ng-container *ngIf="editId !== item.id; else editRef">
+          <div>{{item.name}}</div>
+          <div class="item-action">
+            <ng-container *ngIf="isSuperman">
+              <button *ngIf="!item.uneditable" nz-button type="button" nzType="link" nzSize="small"
+                      nz-tooltip nzTooltipTitle="修改名称"
+                      (click)="$event.stopPropagation();editItem(item)"><i nz-icon nzType="edit"></i></button>
+              <button *ngIf="!item.uneditable" nz-button type="button"
+                      nzType="link" nzSize="small"
+                      nz-popconfirm
+                      nzPopconfirmTitle="确认删除吗？"
+                      (nzOnConfirm)="deleteItem(item)"
+                      (click)="$event.stopPropagation()"><i nz-icon nzType="delete"></i></button>
+            </ng-container>
+            <button *ngIf="isEntity(item)" nz-button type="button" nzType="link" nzSize="small"
+                    nz-tooltip [nzTooltipTitle]="'添加' + item.name"
+                    (click)="$event.stopPropagation();showModal(item)"><i nz-icon nzType="plus"></i></button>
+          </div>
+        </ng-container>
+        <ng-template #editRef>
+          <input nz-input type="text" [(ngModel)]="item.name" (click)="$event.stopPropagation()">
+          <button nz-button type="button" nzType="link" nzSize="small"
+                  nz-tooltip nzTooltipTitle="确认"
+                  (click)="$event.stopPropagation();confirmEdit(item)"><i nz-icon nzType="check"></i></button>
+          <button nz-button type="button" nzType="link" nzSize="small"
+                  nz-tooltip nzTooltipTitle="取消"
+                  (click)="$event.stopPropagation();cancelEdit()"><i nz-icon nzType="close"></i></button>
+        </ng-template>
+      </div>
+    </div>
+    <ng-template #expandedIcon let-active>
+      <i nz-icon nzType="caret-right" class="ant-collapse-arrow" [nzRotate]="p.nzActive ? 90 : 0"></i>
+    </ng-template>
+    <ng-template #headRef>
+      <div class="cate-head" (click)="$event.stopPropagation();clearValue()" [class.active]="isBlank(activeId)">
+        <span>全部</span>
+        <button *ngIf="isSuperman" nz-button type="button" nzType="link"
+                nz-tooltip nzTooltipTitle="新建分类"
+                (click)="addItem()"><i nz-icon nzType="plus"></i></button>
+      </div>
+    </ng-template>
+  </nz-collapse-panel>
+</nz-collapse>
+

@@ -1,0 +1,149 @@
+<nz-tabset [(nzSelectedIndex)]="currentIndex">
+    <nz-tab nzTitle="用户变量（最近）">
+        <app-public-user-form-modal #original></app-public-user-form-modal>
+    </nz-tab>
+    <nz-tab nzTitle="用户变量（最终）">
+        <nz-spin [nzSpinning]="columnDetailLoading">
+            <form class="modal-form" nz-form [formGroup]="formGroup" class="user-tab">
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                      <span ttI18n="funnel.modal.form.Dataset">Dataset</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                      <nz-select formControlName="table" 
+                                 [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                                 [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true" nzDisabled>
+                        <nz-option *ngFor="let x of (dataset|async)" [nzLabel]="x.alias" [nzValue]="x"></nz-option>
+                      </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+        
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                      <span>维表来源</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                      <nz-select formControlName="lookup_table_id" 
+                                 [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                                 [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true" >
+                            <nz-option *ngFor="let x of dimensionTables" [nzLabel]="x.alias" [nzValue]="x.id"></nz-option>
+                      </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+        
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                      <span>事实表join key</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                      <nz-select formControlName="join_key_1" 
+                                 [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                                 [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true" >
+                            <nz-option *ngFor="let x of actorList" [nzLabel]="x.alias" [nzValue]="x.id"></nz-option>
+                      </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+        
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                      <span>维表join key</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                      <nz-select formControlName="join_key_2" 
+                                 [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                                 [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true" >
+                            <nz-option *ngFor="let x of dimensionFields" [nzLabel]="x.alias" [nzValue]="x.id"></nz-option>
+                      </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                        <span ttI18n="meta.table.column.Source Name">Source Name</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24"
+                                    [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Source Name') || 'Please input Source Name!'">
+                        <input nz-input formControlName="source_name"/>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                        <span ttI18n="meta.table.column.Familiar Name">Familiar Name</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24"
+                                    [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Familiar Name') || 'Please input Familiar Name!'">
+                        <input nz-input formControlName="alias"/>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+                        <span ttI18n="meta.modal.form.Data Type">Data Type</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24"
+                                    [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Data Type') || 'Please select Data Type!'">
+                    <nz-select formControlName="data_type">
+                        <nz-option *ngFor="let i of dataTypes" [nzLabel]="i" [nzValue]="i"></nz-option>
+                    </nz-select>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" >
+                        <span ttI18n="meta.table.column.Shard Key">Shard Key</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="actor_key"></label>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24">
+                        <span ttI18n="meta.table.column.Time Key">Time Key</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="time_key"></label>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24">
+                        <span ttI18n="meta.table.column.Aggregable">Aggregable</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="aggregable"></label>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" >
+                        <span ttI18n="meta.table.column.Groupable">Groupable</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="groupable"></label>
+                    </nz-form-control>
+                </nz-form-item>
+        
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24" >
+                        <span>基于函数衍生</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="has_function"></label>
+                    </nz-form-control>
+                </nz-form-item>
+        
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24">
+                        <span ttI18n="meta.table.column.Samples View Default">Samples View Default</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <label nz-checkbox formControlName="samples_default"></label>
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label [nzSm]="6" [nzXs]="24">
+                        <span ttI18n="meta.table.column.Description">Description</span>
+                    </nz-form-label>
+                    <nz-form-control [nzSm]="14" [nzXs]="24">
+                        <textarea rows="4" nz-input formControlName="description"></textarea>
+                    </nz-form-control>
+                </nz-form-item>
+            </form>
+          </nz-spin>
+    </nz-tab>
+</nz-tabset>

@@ -1,0 +1,235 @@
+<div class="main">
+    <div style="display: flex;justify-content: space-between;" *ngIf="!isHorizontal">
+        <div  style="display: flex;">
+            <span style="margin-top:3px">用户ID：</span>
+            <nz-input-group  class="search-user">
+                <input type="text" nz-input placeholder="user_id" [(ngModel)]="searchUserId"/>
+            </nz-input-group>
+            <button nz-button nzType="primary" style="min-width: 100px" (click)="searchByUserId()" [nzLoading]="loading">
+                搜索
+            </button>
+        </div>
+        <span nz-icon nzType="user" nzTheme="outline" nz-tooltip nzTooltipTitle="点击查看用户详情" *ngIf="isMobile" style="font-size: 20px;padding-right: 10px;" (click)="drawVisible = true"></span>
+    </div>
+
+
+    <div class="top">
+        <div class="event-count">
+            <div style="display: flex;justify-content: space-between;" *ngIf="!isHorizontal">
+                <span class="title">事件数量</span>
+                <button  nz-button (click)="reSet()" *ngIf="!isInitDate">重置</button>
+            </div>
+            <div class="search" *ngIf="!isHorizontal">
+                <div style="display: flex;">
+                    <form nz-form [formGroup]="form" [nzLayout]="'inline'">
+                        <nz-form-item style="margin-right:10px;margin-top: 2px;">
+                            <nz-form-label>时间</nz-form-label>
+                            <nz-form-control>
+                              <app-time-override-picker formControlName="time"></app-time-override-picker>
+                            </nz-form-control>
+                        </nz-form-item>
+
+                        <div style="display: flex;">
+                            <nz-form-item>
+                                <nz-form-control>
+                                    <app-preview-filter-select [filedFilterFunc]="filterFn" [filterForm]="stepArray" allowRepeat hideActiveStyle>
+                                        <div class="add-btn">
+                                            筛选事件
+                                        </div>
+                                    </app-preview-filter-select>
+                                </nz-form-control>
+                            </nz-form-item>
+                            <button  nz-button nzType="primary"  style="margin-top:2px ;margin-left:5px ;" (click)="query(null)">开始查询</button>
+                        </div>
+                    </form>
+
+
+                </div>
+
+               <div style="display: flex;margin-top:15px;width: 100%;flex-wrap: wrap;" *ngIf="!isHorizontal">
+                    <div class="step-item" *ngFor="let item of stepArray?.controls;let i = index" cdkDrag >
+                        <div class="filter-item">
+                            <app-preview-filter-select [filterForm]="item.get('child_filters.0')"  [filedFilterFunc]="filterFn">
+                                <div class="field-item">
+                                <span class="NO">{{i + 1}}</span>
+                                <span class="ellipsis">{{item.get('child_filters.0.dim').value?.alias}}</span>
+                                </div>
+                            </app-preview-filter-select>
+
+                            <div class="field-item-btn" (click)="$event.stopPropagation();">
+                                <button type="text" nz-button nzSize="small" nzType="link" (click)="stepArray.removeAt(i)">
+                                <i nz-icon nzIconfont="icon-close"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+               </div>
+            </div>
+            <app-chart-item
+                *ngIf="eventFlowList.length || isHorizontal"
+                #chartComp
+                disabledTitle
+                [height]="348"
+                [chartParam]="chart"
+                (chartClick)="onChartClick($event)"
+            ></app-chart-item>
+
+            <div *ngIf="!eventFlowList.length" style="margin-top:10px">暂无图表信息</div>
+
+        </div>
+        <div class="user-info" *ngIf="!isMobile && !isHorizontal">
+            <span nz-icon nzType="user" nzTheme="outline" class="icon"></span>
+            <span class="title">用户信息</span>
+            <nz-divider nzPlain ></nz-divider>
+            <div class="info" *ngIf="userInfo?.length">
+                <div *ngFor="let item of userInfo" class="user-item">
+                    <span>{{item.alias}}</span> :
+                    <span>{{item.value}}</span>
+                </div>
+            </div>
+            <div class="info" *ngIf="!userInfo?.length">
+                <span>暂无用户信息</span>
+            </div>
+        </div>
+
+
+    </div>
+    <div class="bottom" *ngIf="!isHorizontal">
+        <div class="event-list">
+            <nz-select
+                class="search-input"
+                nzMode="multiple"
+                nzPlaceHolder="事件类型筛选"
+                [(ngModel)]="eventType"
+                (ngModelChange)="filterEventFn($event)"
+            >
+                <nz-option *ngFor="let item of filterEvents" [nzLabel]="item.label" [nzValue]="item.value"></nz-option>
+            </nz-select>
+            <div class="date">
+                <span nz-icon nzType="field-time" nzTheme="outline" style="font-size:16px ;padding-right: 5px;"></span>
+                <span>{{date}}</span>
+            </div>
+            <div class="content" *ngIf="eventFlowList.length">
+
+
+                <div class="main-content">
+                    <div #event class="flow" *ngFor="let item of eventFlowList;let i = index" (click)="checkEventDetail(item,i)" [id]="i">
+                        <div style="display: flex;">
+                            <div class="event-type">
+                                <div class="title">
+                                    <div class="icon" [class.active]="item.eventDetail?.eventType === ('AS' || 'PD')">
+                                        <span nz-icon nzType="file-search" nzTheme="outline" class="i" ></span>
+                                    </div>
+                                    <span class="content"  *ngIf="item.eventDetail">{{getEventType(item.eventDetail.eventType)}}</span>
+                                    <span class="content" *ngIf="!item.eventDetail">未知</span>
+                                </div>
+                                <span class="line" *ngIf="i < eventFlowList.length -1"></span>
+                            </div>
+                            <div class="event-name">
+                                <div *ngIf="item.eventDetail" nz-tooltip [nzTooltipTitle]="isMobile ? item['事件名称'] : ''">{{item.eventDetail.eventDesc}}</div>
+                                <a nz-button nzType="link" nzDanger  *ngIf="!item.eventDetail" (click)="goTrackEvent()" style="font-weight: 700;">未注册埋点事件</a>
+                                <div style="font-size:10px;color: #999;" *ngIf="!isMobile">{{item['事件名称']}}</div>
+                            </div>
+                        </div>
+                        <span class="event-time">{{item['事件时间'].split(' ')[1]}}</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div *ngIf="!eventFlowList.length" style="margin: 18px;">暂无事件流信息</div>
+
+
+        </div>
+        <div class="event-detail" *ngIf="!isMobile">
+            <div style="display: flex;">
+                <span style="font-weight:700;margin-top: 15px;font-size:16px;margin-left:15px">事件详情</span>
+                <button  nz-button  style="margin-top:10px ;margin-left:10px ;" (click)="JsonView()">查看JSON信息</button>
+            </div>
+            <nz-divider nzPlain ></nz-divider>
+            <div *ngIf="eventInfoKeys.length">
+                <div class="content" *ngFor="let key of eventInfoKeys">
+                    <div class="list" style="display: flex;">
+                        <div style="width:70px" [class.display]="key == 'client_timestamp' || key === 'log_sort_timestamp'">{{key}}:</div>
+                        <div *ngIf="key !== '图片信息'">
+                            <span style="flex:1">{{eventDetail[key]}}</span>
+                        </div>
+                        <div *ngIf="key === '图片信息'" style="flex:1">
+                            <app-image
+                                width="100%"
+                                height="auto"
+                                *ngIf="eventDetail[key]"
+                                [src]="eventDetail[key]"
+                                alt=""
+                            ></app-image>
+                            <span *ngIf="!eventDetail[key]">图片信息未知</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin: 15px;" *ngIf="!eventInfoKeys.length">暂无事件详情信息</div>
+        </div>
+
+        <nz-drawer nzHeight="100%" nzPlacement="right" nzWidth="80%" class="user-info" *ngIf="isMobile" [nzVisible]="detailVisible" (nzOnClose)="detailVisible = false">
+            <div style="display: flex;">
+                <span style="font-weight:700;margin-top: 15px;font-size:16px;margin-left:15px">事件详情</span>
+                <button  nz-button  style="margin-top:10px ;margin-left:10px ;" (click)="JsonView()">查看JSON信息</button>
+            </div>
+            <nz-divider nzPlain ></nz-divider>
+            <div *ngIf="eventInfoKeys.length">
+                <div class="content" *ngFor="let key of eventInfoKeys">
+                    <div class="list" style="display: flex;">
+                        <div style="width:70px" [class.display]="key == 'client_timestamp' || key === 'log_sort_timestamp'">{{key}}:</div>
+                        <div *ngIf="key !== '图片信息'">
+                            <span style="flex:1">{{eventDetail[key]}}</span>
+                        </div>
+                        <div *ngIf="key === '图片信息'" style="flex:1">
+                            <app-image
+                                width="100%"
+                                height="auto"
+                                *ngIf="eventDetail[key]"
+                                [src]="eventDetail[key]"
+                                alt=""
+                            ></app-image>
+                            <span *ngIf="!eventDetail[key]">图片信息未知</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin: 15px;" *ngIf="!eventInfoKeys.length">暂无事件详情信息</div>
+        </nz-drawer>
+    </div>
+
+    <div class="back" *ngIf="!isHorizontal">
+        <button nz-button nzType="primary"  (click)="goBack()" class="button">
+            <span>返回</span>
+        </button>
+    </div>
+
+    <nz-drawer  nzHeight="100%" nzPlacement="left" nzWidth="80%" class="user-info" *ngIf="isMobile" [nzVisible]="drawVisible" (nzOnClose)="drawVisible = false">
+        <span class="title">用户信息</span>
+        <nz-divider nzPlain ></nz-divider>
+        <div class="info" *ngIf="userInfo?.length">
+            <div *ngFor="let item of userInfo" class="user-item">
+                <span>{{item.alias}}</span> :
+                <span>{{item.value}}</span>
+            </div>
+        </div>
+        <div class="info" *ngIf="!userInfo?.length">
+            <span>暂无用户信息</span>
+        </div>
+    </nz-drawer>
+
+    <nz-drawer
+        [nzBodyStyle]="{ height: 'calc(100% - 55px)', overflow: 'auto', 'padding-bottom': '53px' }"
+        nzWidth="80%"
+        [nzVisible]="visibleJson"
+        [nzClosable]="true"
+        (nzOnClose)="visibleJson = false"
+        nzTitle="JSON详情"
+    >
+        <nz-code-editor *ngIf="visibleJson" class="editor" #resultEditor [ngModel]="sourceLog"
+                        (nzEditorInitialized)="editorInit($event)" [nzEditorOption]="{ language: 'json' }">
+        </nz-code-editor>
+    </nz-drawer>
+</div>

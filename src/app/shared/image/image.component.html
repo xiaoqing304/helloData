@@ -1,0 +1,7 @@
+<img *ngIf="url" [src]="url" alt="" [style.width]="width" [style.height]="height" (click)="show()" #trigger="cdkOverlayOrigin" cdk-overlay-origin>
+
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <div class="img-wrap" (click)="hide()">
+    <img class="original" [src]="url" alt="">
+  </div>
+</ng-template>

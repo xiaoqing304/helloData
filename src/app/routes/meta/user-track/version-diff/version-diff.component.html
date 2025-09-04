@@ -1,0 +1,48 @@
+<div class="version-content">
+    <button nz-button nzType="primary" class="history-btn" (click)="visible = true" style="cursor:pointer;">版本：当前（点击切换）</button>
+   <div class="form-version">
+        <div class="source">
+            <div class="header">
+                <nz-tag [nzColor]="'orange'" *ngIf="isCompare" (click)="cancelDiff()" style="cursor:pointer;">取消对比</nz-tag>
+                <strong>版本：</strong>{{sourceTrackItem?.version}}
+            </div>
+            <div class="form-source">
+                <app-variable-draw [eventInfo]="sourceEventInfo" [showSave]="false" pageType="eventType" [allSelect]="allSelect" [listOfData]="sourceListOfData" diff [isSource]="true" ></app-variable-draw>
+            </div>
+        </div>
+        <div class="target" *ngIf="isCompare">
+            <div class="header">
+                <strong style="padding-left: 10px;">版本：</strong>{{targetTrackItem?.version}}
+            </div>
+            <div class="form-target">
+                <app-variable-draw [eventInfo]="targetEventInfo" [showSave]="false" pageType="eventType" [allSelect]="allSelect" [listOfData]="targetListOfData" [isSource]="false"></app-variable-draw>
+            </div>
+        </div>
+    </div>
+</div>
+
+<nz-drawer
+      [nzClosable]="false"
+      [nzVisible]="visible"
+      nzPlacement="right"
+      nzTitle="点击切换版本"
+      [nzWidth]="500"
+      (nzOnClose)="visible = false"
+      class="timeline-drawer"
+    >
+    <nz-timeline nzMode="right">
+        <nz-timeline-item class="timeline-item" *ngFor="let item of eventVersionList;let i=index">
+            <strong *ngIf="i == 0" style="padding-right: 8px;">当前版本</strong>
+            <strong *ngIf="i != 0" style="padding-right: 8px;">版本{{item.version}}</strong>
+            <span>{{item.updateTime}}</span>
+            <div style="display:flex ;flex-direction: row-reverse;">
+              <div>{{item.updateName}}</div>
+              <div (click)="diffVersionFn(item.version)" ><nz-tag [nzColor]="'orange'" style="cursor:pointer;" *ngIf="i !== 0">对比</nz-tag></div>
+              <!-- <div (click)="rollBackVersion(item.version)" ><nz-tag [nzColor]="'red'" style="cursor:pointer;">回滚</nz-tag></div> -->
+              <div *ngFor="let l of item.label" >
+                <nz-tag *ngIf="l.diff">{{l.labelName}}</nz-tag> 
+              </div> 
+            </div>
+        </nz-timeline-item>
+    </nz-timeline>
+</nz-drawer>

@@ -1,0 +1,264 @@
+<form nz-form [formGroup]="group" class="filter-form-wrap">
+  <nz-content class="content-wrap">
+    <div style="margin-top: 10px;">
+      <form nz-form [formGroup]="group" style="padding: 0 10px;">
+        <div class="head-form-container">
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span >人群名称</span>
+              </nz-form-label>
+              <nz-form-control nzHasFeedback>
+                <input
+                  nz-input
+                  [style.width]="isMobile ? '100%' : '90%'"
+                  formControlName="name"
+                  placeholder="请输入人群名称"
+                  (blur)="nameChange($event)"
+                   ttI18nPlaceholder="crowd.management.upload.name.tip"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label style=" width: 98px" nzRequired>
+                <span> 所属应用</span>
+              </nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="datasource_id"
+                           nzDisabled
+                           (ngModelChange)="appChange()"
+                           [nzPlaceHolder]="i18nText('common.placeholder.select')">
+                  <nz-option *ngFor="let item of crowdTableList" [nzValue]="item.id" [nzLabel]="item.alias"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired nzErrorTip="请输入人群描述">
+                <span>人群描述</span>
+              </nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  [style.width]="isMobile ? '100%' : '90%'"
+                  formControlName="description"
+                  placeholder="请输入人群描述"
+                  ttI18nPlaceholder="crowd.management.upload.description.tip"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+            <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span >数据口径</span>
+              </nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="actor_id" [style.width]="isMobile ? '100%' : '90%'">
+                  <nz-option *ngFor="let item of actorList" [nzValue]="item.id" [nzLabel]="item.alias"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label>
+                <span>额外关联字段</span>
+              </nz-form-label>
+              <nz-form-control>
+                <app-dims-cascader
+                  multiple onlyShowPoint
+                  [formControl]="group.get('api_tag_addition_columns')"
+                  [dimsFilterFunctions]="filterFuncs"
+                  [tableId]="currentId"></app-dims-cascader>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span >负责人</span>
+              </nz-form-label>
+              <nz-form-control>
+                <app-user-select formControlName="managers" mode="multiple"></app-user-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <!-- <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span ttI18n="crowd.form.type">人群更新形式</span>
+              </nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="type" style="width: 90%;">
+                  <nz-option
+                    *ngIf="group.get('api_enable').value == true"
+                    nzValue="append"
+                    [nzLabel]="i18nText('crowd.management.statusInfo.每日追加') || '每日追加'"
+                  ></nz-option>
+                  <nz-option nzValue="refresh"
+                             [nzLabel]="i18nText('crowd.management.statusInfo.每日更新') || '每日更新'"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div> -->
+
+<!--           <div class="head-form-item" style="flex: 1 0 380px;">-->
+<!--            <nz-form-item>-->
+<!--              <nz-form-label nzRequired>-->
+<!--                <span ttI18n="crowd.management.upload.purpose">人群目的</span>-->
+<!--              </nz-form-label>-->
+<!--              <nz-form-control>-->
+<!--                <label nz-checkbox nzDisabled formControlName="analysis_enable"-->
+<!--                >分析</label-->
+<!--                >-->
+<!--                <label-->
+<!--                  nz-checkbox-->
+<!--                  (ngModelChange)="apiEnableChange($event)"-->
+<!--                  formControlName="api_enable"-->
+<!--                >API 服务</label-->
+<!--                >-->
+          <div class="head-form-item">
+            <nz-form-item>
+              <label
+                nz-checkbox
+                [nzDisabled]="tagEditDisable"
+                (ngModelChange)="tagEnableChange($event)"
+                formControlName="tag_enable"
+                style="line-height: 32px"
+              > 通过API拉取用户清单</label>
+            </nz-form-item>
+          </div>
+
+<!--              </nz-form-control>-->
+<!--            </nz-form-item>-->
+<!--          </div>-->
+        </div>
+        <div class="head-form-container last" *ngIf="group.get('api_enable').value == true">
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span ttI18n="crowd.management.actions.服务在线时间">服务在线时间</span>
+              </nz-form-label>
+              <nz-form-control>
+                <span style="margin: 0 8px;" ttI18n="crowd.management.actions.服务在线时间.from">从</span>
+                <nz-date-picker
+                  [nzDisabled]="timeEditDisable"
+                  formControlName="api_duration_start"
+                  nzFormat="yyyy-MM-dd HH:mm"
+                  [nzShowTime]="{ nzFormat: 'HH:mm' }"
+                ></nz-date-picker>
+                <span style="margin: 0 8px;" ttI18n="crowd.management.actions.服务在线时间.to">到</span>
+                <nz-select
+                  [nzDisabled]="timeEditDisable"
+                  formControlName="api_duration_days"
+                  style="width: 90px;"
+                >
+                  <nz-option [nzValue]="7" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 7) || '7天后'"></nz-option>
+                  <nz-option [nzValue]="14" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 14) || '14天后'"></nz-option>
+                  <nz-option [nzValue]="30" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 30) || '30天后'"></nz-option>
+                  <nz-option [nzValue]="90" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.month', 3) || '3个月后'"></nz-option>
+                  <nz-option [nzValue]="999" nzLabel="永久"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="head-form-item">
+            <nz-form-item>
+              <nz-form-label nzRequired>
+                <span ttI18n="crowd.management.upload.业务方">业务方</span>
+              </nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  formControlName="api_namespace"
+                  style="width: 90%;"
+                >
+                  <nz-option
+                    *ngFor="let type of filteredBusiness"
+                    [nzLabel]="type.alias"
+                    [nzValue]="type.name"
+                  ></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <!-- <ng-container *ngIf="group.get('tag_enable').value == true">
+            <div class="head-form-item">
+              <nz-form-item>
+                <nz-form-label nzRequired>
+                  <span ttI18n="crowd.form.tag">Tag标签</span>
+                </nz-form-label>
+                <nz-form-control nzHasFeedback>
+                  <input
+                    nz-input
+                    style="width: 90%;"
+                    formControlName="api_tag"
+                    placeholder="请输入Tag标签，需下载用户清单时必填。"
+                    (blur)="tagNameChange($event)"
+                    ttI18n ttI18nPlaceholder="crowd.form.tag.placeholder"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+
+          </ng-container> -->
+        </div>
+      </form>
+
+      <nz-divider></nz-divider>
+
+      <div>
+        <p style="font-weight: bolder;padding-left: 20px;">选择人群筛选条件: </p>
+        <app-crowd-filter-group [crowdFilter]="crowdFilter"></app-crowd-filter-group>
+      </div>
+      <!-- Buttons -->
+      <div class="foot-btns">
+        <!--        <button-->
+        <!--          nz-button-->
+        <!--          nzType="primary"-->
+        <!--          ttI18n ttI18nPlaceholder="crowd.report.title"-->
+        <!--        >-->
+        <!--          人群报告-->
+        <!--        </button>-->
+        <span *ngIf="namespace">当前人群为PUSH中台创建，如需修改请到PUSH中台(联系人：邱卓）</span>
+
+        <button
+          nz-button
+          nzType="primary"
+          nz-popconfirm
+          [nzPopconfirmTitle]="showReturnConfirm ? (i18nText('crowd.form.back.tip') || '确认返回？') : null"
+          (nzOnConfirm)="return()"
+          (click)="showReturnConfirm ? null : return()"
+          nzPopconfirmPlacement="top"
+          ttI18n="crowd.form.back"
+        >
+          返回
+        </button>
+
+<!--        <button-->
+<!--          nz-button-->
+<!--          nzType="primary"-->
+<!--          nz-popconfirm-->
+<!--          [nzPopconfirmTitle]="i18nText('crowd.form.clear.tip') || '确认清空？'"-->
+<!--          (nzOnConfirm)="resetForm()"-->
+<!--          nzPopconfirmPlacement="top"-->
+<!--          ttI18n="crowd.form.clear"-->
+<!--        >-->
+<!--          清空查询-->
+<!--        </button>-->
+
+        <button
+          nz-button
+          nzType="primary"
+          (click)="saveButtonPressed()"
+          [disabled]="crowdId && !forCopy && !allowEdit || (namespace && !isSuperman)"
+        >
+          保存
+        </button>
+      </div>
+    </div>
+  </nz-content>
+</form>

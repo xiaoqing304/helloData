@@ -1,0 +1,73 @@
+@import "../../../../varible.less";
+
+:host {
+  display: flex;
+  width: 100%;
+  height: 100%;
+
+  &.is_mobile {
+    .top-control {
+      flex-direction: column;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      border-bottom: none;
+
+      nz-form-item {
+        width: 100%;
+        margin: 0!important;
+        nz-form-label {
+          flex: 1;
+        }
+        nz-form-control {
+          flex: 4;
+        }
+
+        .ant-form-item-control {
+          max-width: 70%;
+
+          .override-pick {
+            min-width: 100px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+.left-form {
+  padding: 10px;
+}
+
+.top-control {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px solid #ececec;
+  flex-wrap: wrap;
+
+  nz-form-item {
+    margin: 0 0 0 10px;
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+  &.in-draw {
+    flex-direction: column;
+    align-items: flex-start;
+    & > * {
+      margin-bottom: 6px;
+    }
+  }
+  & > *:not(:last-child) {
+    margin-right: 10px;
+  }
+}
+
+
+.chart-container {
+  // flex: 1;
+  padding: 10px;
+  overflow: hidden auto;
+  background: #fff;
+
+}

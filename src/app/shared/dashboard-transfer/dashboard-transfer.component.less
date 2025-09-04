@@ -1,0 +1,35 @@
+@import "src/varible";
+
+:host.is-mobile {
+  .dashboard-transfer {
+    width: 100%;
+    flex-direction: column;
+    .transfer-block {
+      width: 100%;
+    }
+  }
+}
+.dashboard-transfer {
+  width: 600px;
+  background: #fff;
+  justify-content: space-between;
+  display: flex;
+  .transfer-block {
+    width: 280px;
+    border-radius: 2px;
+    border: 1px solid @normal-color;
+    .transfer-head {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid @normal-color;
+      padding: 6px 10px;
+    }
+    .transfer-content {
+      padding: 10px;
+    }
+  }
+}
+
+::ng-deep .ant-form-item-has-error .dashboard-transfer .transfer-block {
+  border-color: @error-color!important;
+}

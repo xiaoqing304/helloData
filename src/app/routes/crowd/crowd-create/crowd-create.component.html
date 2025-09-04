@@ -1,0 +1,32 @@
+<div class="filter-form-wrap">
+  <nz-content class="content-wrap">
+    <nz-breadcrumb>
+      <nz-breadcrumb-item>
+        <a [routerLink]="['/crowd/crowd-user-management']">
+          <span>用户人群管理</span>
+        </a>
+      </nz-breadcrumb-item>
+      <nz-breadcrumb-item>
+        <a>{{ title }}</a>
+      </nz-breadcrumb-item>
+    </nz-breadcrumb>
+    <button class="history-button"
+            *ngIf="crowdId"
+            nz-button nzSize="small" type="button"
+            nz-popover nzType="primary" nzPopoverTrigger="click"
+            nzPopoverPlacement="left"
+            [nzPopoverContent]="historyComp"
+            nzOverlayClassName="crowd-history-overlay"
+            nzPopoverTitle="变更历史记录">变更历史</button>
+    <ng-template #historyComp>
+      <app-edit-history [id]="crowdId" [selected]="historyData" (onSelect)="changeEditData($event)"></app-edit-history>
+    </ng-template>
+    <app-crowd-form
+      *ngIf="loaded"
+      [crowdId]="crowdId"
+      [forCopy]="forCopy"
+      (onClickSave)="onSave($event)"
+      (onClickBack)="return()"
+      #formComp></app-crowd-form>
+  </nz-content>
+</div>

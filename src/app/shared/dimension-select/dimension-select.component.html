@@ -1,0 +1,34 @@
+<virtual-list-select
+  [options]="dimsOptionList"  [optionsFormatter]="optionsFormatter" [filterLabelFunc]="filterFunc"
+  [formControl]="formCtl" [compareWith]="compareFn" [nzPlaceHolder]="placeholder || '请选择'"
+  [nzMode]="multiSize === 1 ? 'default' : 'multiple'" [nzDropdownMatchSelectWidth]="false"
+  [nzShowSearch]="true" [nzAllowClear]="true" [nzMaxMultipleCount]="multiSize" [nzLoading]="loading"
+  [nzCustomTemplate]="custom2" style="width: 100%;">
+  <ng-template let-x>
+    <virtual-option nzCustomContent [nzLabel]="x.alias" [nzValue]="x">
+      <div class="custom-select-tag-option" *ngIf="{ type: getDimensionType(x)}; let dimension">
+        <span *ngIf="dimension.type" style="background: rgba(0,0,0,.045);color: rgba(0,0,0,.5); margin-right: 10px;">{{ dimension.type }}</span>
+        <span
+          [ngStyle]="{'color': dimension.type === '' ? '' : dimension.type === 'metric' ? '#6794e9' : '#d80'}">{{x.alias}}</span>
+        <span *ngIf="x.description" style="margin-left: 5px;background: rgba(0,0,0,.045);color: rgba(0,0,0,.5);">{{ getNameZh(x.description) }}</span>
+        <i *ngIf="x.description && x.description.includes(':')" nz-icon nzType="question-circle" nzTheme="twotone"
+           nzTooltipTitle="{{getUsage(x.description)}}" nz-tooltip nzTooltipPlacement="right"
+           style="margin-left: 5px;"></i>
+      </div>
+    </virtual-option>
+  </ng-template>
+</virtual-list-select>
+<ng-template #custom2 let-selected>
+  <div class="custom-select-tag-option" *ngIf="{ type: getDimensionType(selected.nzValue)}; let dimension">
+    <span style="background: rgba(0,0,0,.045);color: rgba(0,0,0,.5); margin-right: 2px;">{{ dimension.type }}</span>
+    <span
+      [ngStyle]="{'color': dimension.type === '' ? '' : dimension.type === 'metric' ? '#6794e9' : '#d80','font-size':'12px' }">{{ selected.nzLabel }}</span>
+    <button
+      *ngIf="dimension.type === 'metric'"
+      nz-button nzType="link" nzSize="small"
+      (click)="showMetricInfo($event, selected.nzValue)"
+      style="width: 15px;font-size: 12px;">
+      <i nz-icon nzType="edit" nzTheme="outline"></i>
+    </button>
+  </div>
+</ng-template>

@@ -1,0 +1,35 @@
+<ng-container *ngIf="filterArray">
+  <div class="filter-group-item"
+       *ngFor="let item of filterArray.controls; let j = index">
+    <div style="flex: 1;overflow: hidden;">
+      <transform-filter-select
+        needTransform
+        [filterGroup]="item"
+        [actorKey]="group.get('drill_state.actor_key').value"
+        [tableId]="group.get('table').value"
+        [filterMode]="FilterMode.Retention" #transformComp>
+      </transform-filter-select>
+    </div>
+    <div class="filter-item-icons">
+      <button *ngIf="filterArray.length > 1"
+              class="remove-btn" nz-button nzSize="small" nzType="link"
+              (click)="removeFilterForm(j)"
+              [nzTooltipTitle]="i18nText('explore.form.Filter.button.deleteFilter') || '删除此条件'"
+              nz-tooltip>
+        <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+      </button>
+      <button *ngIf="!transformComp.canSelect && filterArray.length === 1"
+              class="remove-btn" nz-button nzSize="small" nzType="link"
+              (click)="clearFilterForm(j);transformComp.canSelect = true"
+              [nzTooltipTitle]="i18nText('explore.form.Filter.button.clearFilter') || '清除此条件'"
+              nz-tooltip>
+        <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+      </button>
+    </div>
+  </div>
+</ng-container>
+<button type="button" nz-button nzType="default" class="btn"
+        (click)="addFilterForm()">
+  <i nz-icon nzType="plus-circle"></i>
+  <span ttI18n="explore.form.Filter.button.AddFilter">Add Filter</span>
+</button>

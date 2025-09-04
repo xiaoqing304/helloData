@@ -1,0 +1,114 @@
+<nz-modal
+  [nzVisible]="visible"
+  [nzTitle]="title"
+  (nzVisibleChange)="visibleChangeHandler($event)"
+  (nzOnCancel)="visibleChangeHandler(false)"
+  (nzOnOk)="okHandler()"
+  [nzOkDisabled]="mode === 'Edit' && !allowEdit"
+  [nzOkLoading]="requestLoading"
+  [nzBodyStyle]="{'padding-top': '10px'}"
+  nzWidth="1000px">
+  <nz-spin class="spin-wrap" [nzSpinning]="infoLoading" *ngIf="form">
+    <form nz-form [formGroup]="form">
+      <nz-row>
+        <nz-col [nzSpan]="isMobile ? 24 : 8" style="padding-top: 4px;">
+          <nz-form-item>
+            <nz-form-label nzSpan="8" nzRequired>
+              <span>图表名称</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="16" nzHasFeedback>
+              <input nz-input formControlName="title"/>
+            </nz-form-control>
+          </nz-form-item>
+<!--          <nz-form-item>-->
+<!--            <nz-form-label nzSpan="8">-->
+<!--              <span>开启抽样</span>-->
+<!--            </nz-form-label>-->
+<!--            <nz-form-control nzSpan="16">-->
+<!--              <nz-switch formControlName="sample" nzCheckedChildren="开" nzUnCheckedChildren="关"></nz-switch>-->
+<!--            </nz-form-control>-->
+<!--          </nz-form-item>-->
+          <nz-form-item>
+            <nz-form-label nzSpan="8" nzRequired>
+              <span>图表尺寸</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="16">
+              <nz-radio-group class="size-select" formControlName="chartSize" [nzButtonStyle]="'solid'">
+                <label nz-radio-button [nzValue]="6">
+                  <div class="size-tip">
+                    <div class="size-main"></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                  </div>
+                  <span ttI18n="dashboard.modal.chart.Chart Size.Small">Small</span>
+                </label>
+                <label nz-radio-button [nzValue]="12">
+                  <div class="size-tip">
+                    <div class="size-main"></div>
+                    <div></div>
+                  </div>
+                  <span ttI18n="dashboard.modal.chart.Chart Size.Normal">Normal</span>
+                </label>
+                <label nz-radio-button [nzValue]="24">
+                  <div class="size-tip">
+                    <div class="size-main"></div>
+                  </div>
+                  <span ttI18n="dashboard.modal.chart.Chart Size.Large">Large</span>
+                </label>
+              </nz-radio-group>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="8">
+              <span>快捷维度拆分</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="16">
+              <app-dims-cascader
+                formControlName="dimensions"
+                multiple onlyShowPoint
+                [disabled]="!allowSplitDim"
+                [maxCount]="1000"
+                [dimsFilterFunctions]="filterFns"
+                [tableId]="chartQuery?.table"></app-dims-cascader>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzSpan="8">
+              <span>描述</span>
+            </nz-form-label>
+            <nz-form-control nzSpan="16">
+              <textarea
+                formControlName="description"
+                nz-input
+                placeholder="请输入描述信息"
+                [nzAutosize]="{ minRows: 7, maxRows: 8 }"
+              ></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="isMobile ? 24 : 15" [nzOffset]="isMobile ? 0 : 1">
+          <nz-form-item>
+            <nz-form-label nzSpan="24" nzRequired>
+              <span>添加到看板</span>
+              <button nz-button nzType="primary" nzSize="small" type="button"
+                      [nzLoading]="newDashboardLoading"
+                      (click)="createNewDashboard()"
+                      style="margin-left: 20px;padding: 0 8px;font-size:12px">
+                <i nz-icon nzType="plus"></i><span>新建看板</span>
+              </button>
+            </nz-form-label>
+            <nz-form-control nzSpan="24">
+              <app-dashboard-transfer formControlName="dashboardIds"></app-dashboard-transfer>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+    </form>
+  </nz-spin>
+</nz-modal>
+
+
+<ng-template #nameRef>
+  <input nz-input [(ngModel)]="newDashboardName">
+</ng-template>

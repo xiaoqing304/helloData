@@ -1,0 +1,18 @@
+<form nz-form [formGroup]="form">
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span ttI18n="ticket.modal.form.comment">Comment</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <textarea formControlName="comment" rows="2" nz-input placeholder="请提供线上使用画像人群API服务的理由"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>Teambition链接</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24" nzErrorTip="请输入合法的任务链接.例：https://teambition.wemomo.com/XXX">
+      <textarea formControlName="jira_link" rows="2" nz-input placeholder="请提供相关项目的任务链接"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+</form>

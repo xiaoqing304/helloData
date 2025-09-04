@@ -1,0 +1,46 @@
+<tt-select [(ngModel)]="values"
+           [maxCount]="maxCount"
+           [options]="options"
+           [searchFilterString]="filterLabelFunc"
+           [optionTemplate]="opt"
+           [contentTemplate]="cp"
+           [columnStyles]="isMobile ? {flex: 1, 'min-width': 'auto'} : {width: '500px'}"
+           (ngModelChange)="valueChange()"
+           [placeHolder]="placeholder"
+           (openChange)="openChangeHandler($event)"
+           [disabledCustomInput]="disabledCustomInput"
+></tt-select>
+<ng-template #opt let-data>
+  <span class="value">
+    <app-category-tag *ngIf="data.isCohort || data.isCrowd"
+                      [cate]="data.isCohort ? '人群': '画像人群'"></app-category-tag>
+    {{data.label}}
+  </span>
+  <ng-container [ngTemplateOutlet]="btnRef" [ngTemplateOutletContext]="{$implicit: data}"></ng-container>
+  <span *ngIf="data.desc" class="desc" nz-tooltip nzTooltipTitle="{{data.desc}}">{{data.desc}}</span>
+</ng-template>
+<ng-template #cp let-data>
+  <span  nz-tooltip [nzTooltipTitle]="dataDesc">
+    <app-category-tag *ngIf="data.isCohort || data.isCrowd"
+                      [cate]="data.isCohort ? '人群': '画像人群'" point></app-category-tag>
+    {{data.label}}
+  </span>
+  <ng-template #dataDesc>
+    <p>
+      <app-category-tag *ngIf="data.isCohort || data.isCrowd"
+                        [cate]="data.isCohort ? '人群': '画像人群'"></app-category-tag>
+      <span>{{data.label}}</span>
+      <ng-container [ngTemplateOutlet]="btnRef" [ngTemplateOutletContext]="{$implicit: data}"></ng-container>
+    </p>
+    <p *ngIf="data.desc" class="desc">{{data.desc}}</p>
+  </ng-template>
+</ng-template>
+
+<ng-template #btnRef let-data>
+  <button *ngIf="data.isCohort" nz-button nzType="link" nzSize="small" (click)="$event.stopPropagation();showCohort(data.value)">
+    <i nz-icon nzType="edit"></i>
+  </button>
+  <button *ngIf="data.isCrowd" nz-button nzType="link" nzSize="small" (click)="$event.stopPropagation();showCrowd(data.value)">
+    <i nz-icon nzType="edit"></i>
+  </button>
+</ng-template>

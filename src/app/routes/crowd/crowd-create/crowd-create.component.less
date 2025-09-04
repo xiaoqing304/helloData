@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 1000px;
+  &.is_mobile{
+    min-width: 500px!important;
+    ::ng-deep app-crowd-form{
+      .content-wrap{
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    ::ng-deep app-cohort-common-form{
+       .common-condition{
+        flex-direction: column;
+       }
+    }
+    
+    ::ng-deep app-cohort-measure-form{
+       .cohort-measure{
+        flex-direction: column;
+       }
+    }
+
+    ::ng-deep app-crowd-filter-group{
+      .crowd-filter-wrap{
+        .crowd-filter-content{
+           max-width: 400px;
+           .filter-item-wrap{
+            .filter-item-form{
+              flex: none;
+              width:185px;
+            }
+            .filter-item-content{
+
+              .ant-btn-icon-only{
+                flex: 1;
+                margin-left: 5px;
+              }
+            }
+           }
+        }
+      }
+    }
+
+    ::ng-deep app-preview-filter-select{
+      .track-filter-select-content{
+        min-width: 140px;
+      }
+    }
+    ::ng-deep app-time-override-picker{
+      .override-pick{
+        min-width: 140px!important;
+      }
+    }
+
+    ::ng-deep transform-filter-select{
+      .filter-select-wrap{
+        flex-direction: column;
+      }
+    }
+    ::ng-deep{ 
+      .head-form-container{
+        flex-direction: column;
+        .head-form-item{
+          height: 60px;
+          nz-form-item {
+            .ant-form-item-label {
+              flex: 0.3;
+              min-width: 80px;
+            }
+    
+            .ant-form-item-control {
+              max-width: 220px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+
+
+.content-wrap {
+  position: relative;
+  background: #fff;
+  margin: 10px;
+  padding: 10px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.history-button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 66px;
+  font-size: 12px;
+}
+.crowd-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  margin: 0px;
+}
+
+.crowd-form-option {
+  display: flex;
+  flex-direction: row;
+  padding: 0;
+  margin: 0px;
+}
+
+.crowd-form-detail-option {
+  display: flex;
+  flex-direction: row;
+  padding: 10px;
+  margin: 0px;
+}
+
+.crowd-form-detail-option-card {
+  flex: 1;
+  background: #fcfcfc;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 5px 10px 10px;
+  border: 1px solid #e6e6e6;
+  border-radius: 4px;
+}
+
+nz-breadcrumb-item {
+  font-size: 16px;
+  line-height: 30px;
+}
+
+nz-breadcrumb-item a {
+  color: #1b74da;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.direct-column {
+  flex-direction: column;
+}
+
+.foot-btns {
+  text-align: right;
+
+  button {
+    border-radius: 2px;
+    margin-left: 10px;
+  }
+}
+::ng-deep .crowd-history-overlay .ant-popover-inner-content {
+  padding: 0;
+}

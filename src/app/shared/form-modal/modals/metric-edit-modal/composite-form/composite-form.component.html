@@ -1,0 +1,28 @@
+<div class="composite-wrap" [class.ant-form-item-has-error]="errorInput">
+  <div class="trigger" nz-dropdown nzTrigger="click" [nzVisible]="dropVisible" (nzVisibleChange)="onVisibleChange($event)" [nzDropdownMenu]="menu"></div>
+  <nz-input-group [nzSuffix]="suffixIconSearch">
+    <input class="composite-input" nz-input type="text" [(ngModel)]="inputValue"
+           (input)="onInput($event)" (keydown)="onKeyDown($event)" #inputEl
+           (focus)="onFocus($event)" (blur)="onBlur($event)" (mouseup)="onMouseUp($event)">
+  </nz-input-group>
+  <ng-template #suffixIconSearch>
+    <i nz-icon nzType="question-circle" nzTheme="outline" nz-tooltip nzTooltipTitle="支持已创建的metric间的+、-、*、/操作，仅支持1层括号的计算。"></i>
+  </ng-template>
+</div>
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <div nz-menu>
+    <cdk-virtual-scroll-viewport
+      [style.maxHeight]="maxHeight + 'px'" (scrolledIndexChange)="onScrollIdx($event)"
+      itemSize="32" minBufferPx="300" maxBufferPx="600" class="scroll-viewport">
+      <div class="item" *cdkVirtualFor="let item of filterList;let i = index;"
+           (click)="clickItem(item, $event)"
+           [class.focus-item]="i === focusIndex">
+        <span>{{item.name}}</span>
+        <i *ngIf="i === focusIndex" class="enter-ico" nz-icon nzType="enter" nzTheme="outline"></i>
+      </div>
+      <nz-embed-empty
+        class="empty" nzComponentName="select"
+        *ngIf="!filterList.length"></nz-embed-empty>
+    </cdk-virtual-scroll-viewport>
+  </div>
+</nz-dropdown-menu>

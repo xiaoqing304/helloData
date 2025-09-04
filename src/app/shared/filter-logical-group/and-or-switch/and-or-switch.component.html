@@ -1,0 +1,9 @@
+<button nz-button
+        nz-tooltip
+        [nzTooltipTitle]="'点击切换为逻辑 ' + (value === 'and' ? '\'或\'' : '\'且\'')"
+        [nzSize]="size"
+        [class.disabled]="disabled"
+        [class.operator-or]="value === 'or'"
+        (click)="change()">
+  {{value === 'and' ? '且' : '或'}}
+</button>

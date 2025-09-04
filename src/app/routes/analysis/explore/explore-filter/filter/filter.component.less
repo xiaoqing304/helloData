@@ -1,0 +1,96 @@
+@import "src/varible.less";
+
+.dynamic-delete-button {
+    cursor: pointer;
+    position: relative;
+    top: 4px;
+    font-size: 24px;
+    color: #999;
+    transition: all 0.3s;
+}
+
+.dynamic-delete-button:hover {
+    color: #777;
+}
+
+.gutter-box {
+    background: #1b74da;
+    padding: 5px 0;
+}
+
+.filter-group {
+    padding: 2px;
+    margin: 2px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+}
+
+[nz-dropdown] {
+    margin: 0;
+}
+
+.filter-group-header {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+.filter-group-header .filter-group-header-btn {
+  padding: 0 4px;
+  margin-left: 0;
+}
+.filter-input-group > * {
+  margin: 3px 0;
+  vertical-align: middle;
+}
+
+.filter-group-item {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.filter-group-item .remove-btn {
+  padding: 0;
+}
+.filter-group-item .remove-btn i {
+  margin-right: -3px;
+}
+
+nz-radio-group {
+  display: flex;
+  label {
+    flex: 1;
+  }
+}
+.filter-item-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.filter-group-wrap > div:not(:last-child) {
+  border-bottom: 1px solid @normal-color;
+}
+.btn {
+  background: transparent;
+  border-style: none;
+  outline: none;
+  box-shadow: none;
+}
+.basic-filter {
+  width: 100%;
+  border-top: 1px dashed @normal-color;
+  padding-top: 5px;
+  line-height: 22px;
+  font-weight: bold;
+  &:before {
+    content: '';
+    display: inline-block;
+    margin-right: 4px;
+    width: 10px;
+    height: 10px;
+    background: @warning-color;
+  }
+}

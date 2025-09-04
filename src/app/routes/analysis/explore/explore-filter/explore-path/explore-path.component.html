@@ -1,0 +1,28 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+  <nz-collapse-panel [nzHeader]="pathEl" [nzActive]="true">
+    <app-path-setting [group]="group"></app-path-setting>
+    <ng-template #pathEl><span style="color:#1b74da;" ttI18n="explore.form.block.PATH SETTING">PATH SETTING</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="measureCollapseTpl" [nzActive]="true">
+    <app-measure
+      [group]="group"
+      [filterRules]="measureFilter"
+      [disableDim]="true"
+      [disableAddMeasure]="true"
+    ></app-measure>
+    <ng-template #measureCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.MEASURE">MEASURE</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel
+    [style.display]="this.group.get('drill_state.show_group_by')!==null && this.group.get('drill_state.show_group_by').value ? 'block' : 'none'"
+    [nzHeader]="groupbyCollapseTpl" [nzActive]="true">
+    <app-groupby [group]="group" filterMode="path"></app-groupby>
+    <ng-template #groupbyCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.pathSetting.block.Group By">GROUP BY</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+    <app-filter [group]="group" [disableFilterCompare]="true"></app-filter>
+    <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+  </nz-collapse-panel>
+</nz-collapse>

@@ -1,0 +1,45 @@
+<div *ngIf="tab" style="display: flex;align-items: center">
+  <div>
+    <input *ngIf="!hideEdit" nz-input [ngModel]="tab.title"
+           autofocus="autofocus"
+           (click)="$event.stopPropagation();"
+           (keyup.enter)="titleChangeHandler($event)"
+           (blur)="titleChangeHandler($event)" />
+  </div>
+  <span *ngIf="hideEdit" (dblclick)="edit()">{{tab.title}}</span>
+  <span nz-dropdown nzTrigger="click"
+        (click)="$event.stopPropagation();"
+        [nzDropdownMenu]="menu" style="margin-left: 10px;font-size: 10px;text-align: center">
+                <i nz-icon nzType="down" nzTheme="outline"></i>
+              </span>
+  <nz-dropdown-menu #menu="nzDropdownMenu">
+    <ul nz-menu nzSelectable (click)="$event.stopPropagation()">
+      <li nz-menu-item (click)="copyTabHandler()">
+        <i nz-icon nzType="copy" nzTheme="outline"></i>Copy
+      </li>
+      <li nz-menu-item (click)="edit()">
+        <i nz-icon nzType="edit" nzTheme="outline"></i>Edit
+      </li>
+      <ng-container *ngIf="totalLength > 1">
+        <li nz-menu-item (click)="closeTabHandler()">
+          <i nz-icon nzType="close"  nzTheme="outline"></i>Close
+        </li>
+        <li *ngIf="totalLength > 2"
+            nz-menu-item
+            (click)="closeOthersHandler()">
+          <i nz-icon nzType="close"  nzTheme="outline"></i>Close Others
+        </li>
+        <li *ngIf="idx > 0"
+            nz-menu-item
+            (click)="closeAllToLeftHandler()">
+          <i nz-icon nzType="close"  nzTheme="outline"></i>Close All to the Left
+        </li>
+        <li *ngIf="idx < totalLength - 1"
+            nz-menu-item
+            (click)="closeAllToRightHandler()">
+          <i nz-icon nzType="close"  nzTheme="outline"></i>Close All to the Right
+        </li>
+      </ng-container>
+    </ul>
+  </nz-dropdown-menu>
+</div>

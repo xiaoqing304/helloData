@@ -1,0 +1,42 @@
+<div class="select-content"
+     [disabled]="disabled"
+     [class.disabled]="disabled"
+     appPopSelect disabledVisibleStyle showSelectedHoverExtends
+     [options]="options" [hoverDelay]="0"
+     [position]="[{originX: 'end',originY: 'bottom',overlayX: 'end',overlayY: 'top', offsetY: 8, panelClass: 'step-picker-top-plane'}]"
+     [(ngModel)]="selected"
+     (ngModelChange)="valueChange()" [(visible)]="visible" showHoverExtends [evExRef]="exRef">
+  <span *ngIf="!value" class="placeholder">请选择</span>
+  <span *ngIf="value">{{getLabel()}}</span>
+  <i class="icon-handle" nz-icon [nzType]="visible ? 'up' : 'down'"></i>
+</div>
+<ng-template #exRef let-option>
+  <div class="ex-content" *ngIf="option.value === 'custom';else tips">
+    <h4>设置自定义区间</h4>
+    <div class="section-wrap">
+      <div class="section-item flex_c1 children_gap_10" *ngFor="let section of customSection;let level = index;trackBy: trackBy">
+        <ng-container *ngFor="let item of section;let i = index;trackBy: trackBy">
+          <input *ngIf="item === 'MIN' || item === 'MAX';else num" [ngModel]="item" disabled type="text" nz-input>
+          <ng-template #num>
+            <nz-input-number [nzDisabled]="!i" [class]="i && (item <= section[0] || item === null) ? 'error' : ''" [ngModel]="item" (ngModelChange)="sectionChange($event, level)"></nz-input-number>
+          </ng-template>
+        </ng-container>
+        <button style="flex: 0 0 30px" nz-button nzType="link" (click)="addSection(level)" *ngIf="level < customSection.length - 1"><i nz-icon nzType="plus"></i></button>
+        <button style="flex: 0 0 30px" nz-button nzType="link" (click)="removeSection(level)" *ngIf="level > 0 && level < customSection.length - 1"><i nz-icon nzType="close"></i></button>
+      </div>
+    </div>
+    <div class="ex-footer">
+      <button nz-button nzSize="small" nzType="primary" (click)="onOk()">确认</button>
+    </div>
+  </div>
+  <ng-template #tips>
+    <div class="ex-content">
+      <p>
+        <i nz-icon nzType="question-circle"></i> {{option.value}}层 <br>
+        根据指标值的范围和特征，自动将用户拆分到 25 个以内的分层。 <br>
+        优先找 5% 分位，95% 分位的值，然后在 5 分位至 95 分位的数值范围内对数据区间 {{option.value}} 等分 <br>
+        <br>
+      </p>
+    </div>
+  </ng-template>
+</ng-template>

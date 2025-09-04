@@ -1,0 +1,19 @@
+<!-- <ul nz-menu nzMode="horizontal" class="header-menu" >
+    <li nz-submenu nzTitle="切换看板">
+        <ul *ngFor="let menu of menuList">
+          <li nz-menu-group [nzTitle]="menu.label" (click)="changeTab(menu.value)">
+            <ul *ngFor="let m of menu.children">
+              <li nz-menu-item (click)="changeTab(m.value)">{{m.label}}</li>
+            </ul>
+          </li>
+        </ul>
+    </li>
+</ul> -->
+
+
+<button nz-button nz-dropdown [nzDropdownMenu]="menu" nzPlacement="bottomLeft" style="border: none;">切换分析</button>
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <ul nz-menu *ngFor="let menu of menuList">
+    <li nz-menu-item (click)="changeTab(menu.value)" style="box-shadow: none;">{{menu.label}}</li>
+  </ul>
+</nz-dropdown-menu>

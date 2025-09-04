@@ -1,0 +1,20 @@
+<form nz-form [formGroup]="form">
+  <nz-form-item>
+    <nz-form-label nzSpan="5">
+      默认权限
+    </nz-form-label>
+    <nz-form-control nzSpan="16">
+      <nz-radio-group formControlName="defaultPermission">
+        <label *ngFor="let item of permissions" nz-radio [nzValue]="DashboardPermission[item.key]">{{item.name}}</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label nzSpan="5">
+      权限管理
+    </nz-form-label>
+    <nz-form-control nzSpan="16">
+      <app-permission-staff-select formControlName="staffPermissions"></app-permission-staff-select>
+    </nz-form-control>
+  </nz-form-item>
+</form>

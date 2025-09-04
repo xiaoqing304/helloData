@@ -1,0 +1,66 @@
+<nz-sider *ngIf="!isHorizontal && leftTemplate" class="left-control" [class.expand-form]="leftExpand" [nzWidth]="isMobile ? '100%' : leftExpand ? 380 : 60">
+  <div class="sider-block-top" *ngIf="!isMobile">
+    <h3 class="ellipsis">
+      <ng-container *ngIf="dashboardChart?.title; else pageNameRef">{{dashboardChart.title}}</ng-container>
+      <ng-template #pageNameRef>
+        <ng-container *ngIf="isTemplateRef(pageName);else t" [ngTemplateOutlet]="pageName"></ng-container>
+        <ng-template #t>{{pageName}}</ng-template>
+      </ng-template>
+    </h3>
+  </div>
+  <div class="block" [style.padding-bottom]="isMobile ? '10vh' : null">
+    <ng-container [ngTemplateOutlet]="leftTemplate"></ng-container>
+    <div class="slider-toggle" (click)="leftExpand = !leftExpand">
+      <div class="slider-toggle-icon">
+        <i nz-icon [nzType]="leftExpand ? 'caret-left' : 'caret-right'" nzTheme="outline"></i>
+      </div>
+    </div>
+  </div>
+</nz-sider>
+<div class="main-content">
+  <div class="block-top">
+    <button *ngIf="isMobile && isHorizontal" class="form-draw-btn" nz-button nzType="primary" (click)="drawVisible = true">
+      <i nz-icon nzType="edit"></i>
+      编辑查询
+    </button>
+    <ng-container *ngIf="!isHorizontal">
+      <h3 class="ellipsis" *ngIf="isMobile;else qRef">
+        <ng-container *ngIf="dashboardChart?.title; else pageNameRef">{{dashboardChart.title}}</ng-container>
+        <ng-template #pageNameRef>
+          <ng-container *ngIf="isTemplateRef(pageName);else t" [ngTemplateOutlet]="pageName"></ng-container>
+          <ng-template #t>{{pageName}}</ng-template>
+        </ng-template>
+      </h3>
+      <ng-template #qRef>
+        <button nz-button nzType="primary" (click)="onClickQuery.emit()">开始查询</button>
+      </ng-template>
+    </ng-container>
+    <app-change-tab *ngIf="isMobile" type="explore-analytics"></app-change-tab>
+    <ng-container [ngTemplateOutlet]="topTemplate"></ng-container>
+    <div style="margin-left: auto" *ngIf="showSave">
+      <button *ngIf="dashboardChart" nz-button nzType="default" style="margin-right: 10px" (click)="onClickSave.emit({saveAs: true})">另存为
+      </button>
+      <button nz-button nzType="primary" (click)="onClickSave.emit({saveAs: false})">保存</button>
+    </div>
+  </div>
+  <div class="block content">
+    <ng-content></ng-content>
+  </div>
+</div>
+
+<nz-drawer *ngIf="isHorizontal" [nzVisible]="isHorizontal && drawVisible" nzWrapClassName="analytics-form-draw" nzHeight="100%" nzPlacement="left" nzWidth="400px" (nzOnClose)="drawVisible = false">
+  <h3 class="ellipsis">
+    <ng-container *ngIf="dashboardChart?.title; else pageNameRef">{{dashboardChart.title}}</ng-container>
+    <ng-template #pageNameRef>
+      <ng-container *ngIf="isTemplateRef(pageName);else t" [ngTemplateOutlet]="pageName"></ng-container>
+      <ng-template #t>{{pageName}}</ng-template>
+    </ng-template>
+  </h3>
+  <ng-container [ngTemplateOutlet]="leftTemplate" [ngTemplateOutletContext]="{inDraw: true}"></ng-container>
+</nz-drawer>
+
+<ng-template cdk-portal #drawQueryBtn="cdkPortal">
+  <button nz-button nzType="primary" class="over-draw-btn" (click)="drawVisible = false;onClickQuery.emit()">查询</button>
+</ng-template>
+
+<button class="mobile-query-btn" nz-button nzType="primary" style="margin: 0;!important;" (click)="onClickQuery.emit()" *ngIf="isMobile && !isHorizontal">开始查询</button>

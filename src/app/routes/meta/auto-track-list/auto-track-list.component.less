@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  padding: 10px;
+}
+
+.i-tag {
+  cursor: pointer;
+  &:hover {
+    opacity: .8;
+  }
+  &.disabled {
+    background: #eee;
+    color: #bbb;
+    pointer-events: none;
+    border: 1px solid #bbb;
+    opacity: .5;
+  }
+}
+
+.disabled {
+  cursor: default;
+}
+
+.remark-input:not(:focus):not(:hover) {
+  border: none;
+  outline: none;
+  resize: none;
+}

@@ -1,0 +1,90 @@
+<ng-container *ngIf="getFilterValue('type') === FilterType.Logical;else filterText">
+  <div class="logical-operator"
+       *ngIf="getFilterValue('child_filters')?.length > 1"
+       [class.or]="getFilterValue('operator') === 'or'">
+    <div class="line"></div>
+    <ng-container *ngIf="isForm;else oA">
+      <app-and-or-switch  [formControl]="filter.get('operator')" class="logical-operator-btn" [disabled]="disabledSwitch"></app-and-or-switch>
+      <button class="line-add-btn"
+              appPopFilterForm (valueChange)="addFilter($event)"
+              [filterMode]="filterMode"
+              [filterEvents]="filterEvents"
+              nz-tooltip nzTooltipPlacement="left" [nzTooltipTitle]="i18nText('explore.form.Filter.button.AddFilter')"
+              type="button" nz-button nzType="link">
+        <i nz-icon nzType="plus-circle"></i>
+      </button>
+    </ng-container>
+    <ng-template #oA>
+      <span class="logical-operator-btn only-text">{{operatorName}}</span>
+    </ng-template>
+  </div>
+  <div class="filter-children">
+    <div class="filter-item" *ngFor="let item of childrenControls;">
+      <app-filter-tag [filter]="item"></app-filter-tag>
+    </div>
+  </div>
+</ng-container>
+<ng-template #filterText>
+  <div *ngIf="!isForm; else formCR" class="filter-text"
+       appDrag="filterDragCopy"
+       [dragData]="filter"
+       [wrapStyle]="wrapStyles">
+      <ng-container [ngTemplateOutlet]="textContent"></ng-container>
+  </div>
+  <ng-template #formCR>
+    <div class="filter-text"
+         appDrag="filterDragCopy"
+         appDrop="filterDragCopy"
+         (onDrop)="onDropHandler($event)"
+         [dragData]="filter"
+         [appPopFilterForm]="filter"
+         [filterMode]="filterMode"
+         [filterEvents]="filterEvents"
+         [disableChangeFilter]="disableChangeFilter"
+         [wrapStyle]="wrapStyles">
+      <ng-container [ngTemplateOutlet]="textContent"></ng-container>
+    </div>
+  </ng-template>
+  <ng-template #textContent>
+    <span [style.color]="getLabelColor(dim)">
+        <app-dim-label *ngIf="dim"
+                       [data]="dim"
+                       [tableInfo]="tableInfo" size="14"></app-dim-label>
+      </span>
+    <ng-container *ngIf="dim?.field_type !== 'predefine_filter'">
+      <span class="operator-text" [class.not]="isNotOperator()">{{operatorName}}</span>
+      <ng-container *ngIf="valueText;let textArr">
+        <ng-container *ngFor="let val of textArr;let i = index">
+          <span class="values-text" nz-tooltip [nzTooltipTitle]="valueCategory && valTip" [style.color]="valueColor">{{val}}{{i === textArr.length - 1 ? '' : ','}}</span>
+          <ng-template #valTip>
+            <app-category-tag [cate]="valueCategory"></app-category-tag>
+            <span>{{val}}</span>
+          </ng-template>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <i class="edit-tip-icon" nz-icon nzType="form" nzTheme="outline"></i>
+    <div class="float-btn-wrap" *ngIf="isForm"
+         (click)="$event.stopPropagation()"
+         (touchstart)="$event.stopPropagation()"
+         (mousedown)="$event.stopPropagation()">
+      <button nz-button nzSize="small" nzType="link" type="button"
+              [appPopFilterForm]="getChangedValue()" (valueChange)="changeSubFilter($event)"
+              [filterMode]="filterMode"
+              [filterEvents]="filterEvents"
+              [nzTooltipTitle]="'增加层级'"
+              nz-tooltip  class="filter-item-btn">
+        <i nz-icon nzType="subnode" nzTheme="outline"></i>
+      </button>
+      <button nz-button nzSize="small" nzType="link" type="button"
+              *ngIf="allowDelete()"
+              (click)="removeFilterForm()"
+              nz-tooltip nzTooltipPlacement="right"
+              [nzTooltipTitle]="i18nText('modal.form.deleteCondition') || '删除此条件'"
+              class="filter-item-btn">
+        <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+      </button>
+    </div>
+  </ng-template>
+</ng-template>

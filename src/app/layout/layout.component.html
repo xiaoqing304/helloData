@@ -1,0 +1,119 @@
+<app-common-layout (onClickLogo)="clearCache()" [headerTemplate]="headers">
+  <router-outlet></router-outlet>
+</app-common-layout>
+
+<ng-template #headers>
+  <ul nz-menu nzMode="horizontal" class="header-menu" *ngIf="!isMobile">
+    <li nz-menu-item [nzMatchRouter]="true">
+      <a [routerLink]="defaultDashboard"><span>数据概览</span></a>
+    </li>
+    <li nz-menu-item [nzMatchRouter]="true">
+      <a routerLink="/crowd"><span>用户分群</span></a>
+    </li>
+    <li nz-menu-item [nzMatchRouter]="true">
+      <a routerLink="/explore-analytics/event"><span>探索分析</span></a>
+    </li>
+    <li nz-menu-item [nzMatchRouter]="true">
+      <a routerLink="/meta"><span>数据管理</span></a>
+    </li>
+    <li nz-menu-item [nzMatchRouter]="true">
+      <a routerLink="/analysis/explore"><span>分析工具</span></a>
+    </li>
+  </ul>
+
+  <div class="user-content">
+    <nz-select *ngIf="!hideAppSelect" [nzDropdownMatchSelectWidth]="false"
+               [ngModel]="curApp" (ngModelChange)="changeApp($event)" style="margin: 0 14px;width: 140px"   
+               [nzShowSearch]="true"  [nzFilterOption]="filterAppList.bind(this)">
+      <nz-option *ngFor="let app of appList" [nzLabel]="app.projectName" [nzDisabled]="app.role === 'deny'" [nzValue]="app.projectId" nzCustomContent >
+        <div (click)="showWarning(app)">
+          <span [class.disabled]="app.role === 'deny'">{{app.projectName}}</span>
+          <span style="font-size: 12px;color: #bbb;padding-left: 10px">{{app.projectId}} | {{app.projectScheme}}</span>
+          <i nz-tooltip nzTooltipTitle="无权限访问，如需查看请联系项目管理员添加" nz-icon nzType="question-circle" style="margin-left:5px;color: #bbb" *ngIf="app.role === 'deny'"></i>
+        </div>
+      </nz-option>
+    </nz-select>
+
+    <a class="setting-icon" href="https://alidocs.dingtalk.com/i/nodes/KGZLxjv9VG349wRwhkNqDZnkV6EDybno" target="_blank"  nz-tooltip nzTooltipTitle="帮助文档"  *ngIf="!isMobile">
+      <i nz-icon nzType="read" nzTheme="outline"></i>
+    </a>
+
+    <i nz-icon nzType="setting" nzTheme="outline" class="setting-icon" nz-dropdown [nzDropdownMenu]="menu"></i>
+    <nz-dropdown-menu #menu="nzDropdownMenu">
+      <ul class="menu-settings">
+        <!--          <li class="setting-item">-->
+        <!--            <div ttI18n="setting.lang">语言</div>-->
+        <!--            <div (click)="changeLang()">-->
+        <!--              <ng-container *ngIf="curLang === LocalType.EN;else en">-->
+        <!--                <i nz-icon nzIconfont="icon-lang_zh"></i>-->
+        <!--                <span ttI18n="setting.lang.name">中文</span>-->
+        <!--              </ng-container>-->
+        <!--              <ng-template #en>-->
+        <!--                <i nz-icon nzIconfont="icon-Lang_enNormal"></i>-->
+        <!--                <span ttI18n="setting.lang.name">English</span>-->
+        <!--              </ng-template>-->
+        <!--            </div>-->
+        <!--          </li>-->
+        <!--          <li class="setting-item">-->
+        <!--            <div>所属域</div>-->
+        <!--            <div>-->
+        <!--              <nz-radio-group [ngModel]="corp" (ngModelChange)="changeCorp($event)" nzSize="small" nzButtonStyle="solid">-->
+        <!--                <label nz-radio-button nzValue="momo">陌陌</label>-->
+        <!--                <label nz-radio-button nzValue="tantan">探探</label>-->
+        <!--              </nz-radio-group>-->
+        <!--            </div>-->
+        <!--          </li>-->
+        <!--          <li class="setting-item" *ngIf="corp === 'tantan'">-->
+        <!--            <div>ClickHouse</div>-->
+        <!--            <div>-->
+        <!--              <nz-switch nzSize="small" [ngModel]="tryClickhouse" (ngModelChange)="changeTryClickhouse($event)"></nz-switch>-->
+        <!--            </div>-->
+        <!--          </li>-->
+        <li class="setting-item">
+          <div>趋势图X轴基准时间</div>
+          <div>
+            <nz-radio-group [ngModel]="xAxisTimeBase" (ngModelChange)="changeXAxisTimeBase($event)">
+              <label nz-radio  nzValue="start">起始时间</label>
+              <label nz-radio  nzValue="end">结束时间</label>
+            </nz-radio-group>
+          </div>
+        </li>
+        <li class="setting-item">
+          <div>趋势图按粒度展示环比</div>
+          <div>
+            <nz-switch nzSize="small" [ngModel]="showChainRatio" (ngModelChange)="changeShowChainRatio($event)"></nz-switch>
+          </div>
+        </li>
+        <li class="setting-item">
+          <div>趋势图展示具体数值</div>
+          <div>
+            <nz-switch nzSize="small" [ngModel]="showLabel" (ngModelChange)="changeShowLabel($event)"></nz-switch>
+          </div>
+        </li>
+        <!--          <li class="setting-item"><nz-divider></nz-divider></li>-->
+        <!--          <li class="setting-item">-->
+        <!--            <div>系统运行状态</div>-->
+        <!--            <div><button nz-button nzType="link" [nzLoading]="stateLoading" (click)="updateStates()"><i nz-icon nzType="sync"></i></button></div>-->
+        <!--          </li>-->
+        <!--          <li class="setting-item" *ngFor="let item of globalStates">-->
+        <!--            <div>{{item.name}}</div>-->
+        <!--            <div style="white-space: break-spaces;">{{item.value}}</div>-->
+        <!--          </li>-->
+      </ul>
+    </nz-dropdown-menu>
+
+    <div class="user">
+      <nz-avatar
+        nzIcon="user"
+        [nzSrc]="avatar"
+        [nzSize]="28"
+        nz-tooltip
+        nzTooltipPlacement="right"
+        [nzTooltipTitle]="username"
+      ></nz-avatar>
+      <h2 *ngIf="!isMobile">
+        {{ username }}
+      </h2>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,18 @@
+<tt-single-select
+  [ngModel]="value"
+  [options]="options"
+  [optionTemplate]="optRef"
+  [contentTemplate]="contentRef"
+  [columnStyles]="{width: '400px'}"
+  [compareWith]="compareWith"
+  (ngModelChange)="valueChange($event)"
+  width="100%">
+</tt-single-select>
+<ng-template #optRef let-data>
+  <app-dim-label [data]="data" needDesc needGroupTag [tableInfo]="tableInfo"></app-dim-label>
+</ng-template>
+<ng-template #contentRef let-data>
+  <ng-container *ngIf="data && data[0]">
+    <app-dim-label [data]="data[0]" needGroupTag [tableInfo]="tableInfo"></app-dim-label>
+  </ng-container>
+</ng-template>

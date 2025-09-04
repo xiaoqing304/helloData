@@ -1,0 +1,11 @@
+<nz-cascader style="width: 100%" [(ngModel)]="cascaderValue" [nzDisabled]="disabled" (ngModelChange)="valueChange()"
+             [nzAutoFocus]="false" [nzShowSearch]="true" [nzOptions]="timeWindowOptions"
+             [nzLabelRender]="cascaderTpl"
+             [nzPlaceHolder]="'请选择'">
+</nz-cascader>
+<ng-template #cascaderTpl let-labels="labels">
+  <ng-container>
+    <span *ngIf="labels.length==2">{{labels[1]}}&nbsp;</span>
+    <span style="color: #00a0e9;">{{labels[0]}}</span>
+  </ng-container>
+</ng-template>

@@ -1,0 +1,7 @@
+<div style="display: flex;align-items: center;flex-wrap: wrap" [formGroup]="config">
+  <ng-container *ngIf="showTimeCompare">
+    <label nz-checkbox formControlName="showTimeCompare">时间对比</label>
+    <app-time-compare-select *ngIf="config.get('showTimeCompare').value" formControlName="timeCompare" style="width: 200px"></app-time-compare-select>
+  </ng-container>
+  <label *ngIf="showOffResolution" nz-checkbox formControlName="showResolution">时间维度</label>
+</div>

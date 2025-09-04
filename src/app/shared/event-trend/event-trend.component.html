@@ -1,0 +1,4 @@
+<app-fox-loading [nzSpinning]="loading">
+  <tt-chart *ngIf="options?.dataSource?.data?.length" class="event-trend-chart" [userName]="username" [chartOptions]="options" disableAutoSize></tt-chart>
+  <nz-empty *ngIf="!loading && !options?.dataSource?.data?.length" style="margin-top: 30px;"></nz-empty>
+</app-fox-loading>

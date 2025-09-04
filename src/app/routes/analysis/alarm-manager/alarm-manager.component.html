@@ -1,0 +1,28 @@
+<div class="card-container">
+  <nz-tabset [(nzSelectedIndex)]="index" [nzType]="'card'" nzLinkRouter [nzLinkExact]="false">
+    <nz-tab>
+      <a nz-tab-link [routerLink]="['/analysis', 'alarm', 'list']">
+        <span ttI18n="alarm.tab.rules">报警规则</span>
+      </a>
+    </nz-tab>
+    <nz-tab>
+      <a nz-tab-link [routerLink]="['/analysis', 'alarm', 'records']">
+        <span ttI18n="alarm.tab.records">报警记录</span>
+      </a>
+    </nz-tab>
+    <nz-tab>
+      <a nz-tab-link [routerLink]="['/analysis', 'alarm', 'report']">
+        <span>报告推送情况</span>
+      </a>
+    </nz-tab>
+  </nz-tabset>
+</div>
+<div class="wrap" *ngIf="index === 0">
+  <app-alarm-list></app-alarm-list>
+</div>
+<div class="wrap" *ngIf="index === 1">
+  <app-alarm-records></app-alarm-records>
+</div>
+<div class="wrap" *ngIf="index === 2">
+  <app-report-schedule-info></app-report-schedule-info>
+</div>

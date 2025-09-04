@@ -1,0 +1,23 @@
+
+
+<form class="content" nz-form [formGroup]="form" nzLayout="vertical">
+  <nz-form-item>
+    <nz-form-label  nzRequired>
+      计算公式 <i nz-icon nzType="question-circle"
+                  nz-tooltip
+                  nzTooltipTitle="点击下方添加指标后输入计算公式，支持基础四则运算，加「+」、减「-」、乘「*」、除「/」及英文括号「()」，使用指标序号(大写英文字母)标识变量。例：(A + B) / C * 2，则需要添加3个指标"></i>
+    </nz-form-label>
+    <nz-form-control >
+      <input formControlName="expression" name="expression" (blur)="onBlur()" nz-input  placeholder="请输入计算指标名称"/>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label  nzRequired>
+      指标
+    </nz-form-label>
+    <nz-form-control>
+      <app-expression-cell [cell]="rootCell" (onDeleteGroup)="onDelete($event)" (onChangeOperator)="cellChange($event)" (onDrop)="cellChange($event)"></app-expression-cell>
+      <button *ngIf="metrics.length < 26" nz-button type="button" nzType="dashed" style="width: 100%;margin-top: 10px" (click)="addGroup()"><i nz-icon nzType="plus"></i>添加指标</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

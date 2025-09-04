@@ -1,0 +1,50 @@
+<ng-container *ngIf="dataList?.length;else empty">
+  <div class="list-head" *ngIf="mode === 'default'">
+    <label nz-checkbox [nzDisabled]="disabled"
+           [nzChecked]="checkAll"
+           [nzIndeterminate]="indeterminate"
+           (nzCheckedChange)="selectAll($event)">全选</label>
+
+    <button type="button" nz-button nzType="link" *ngIf="hasCheck" (click)="checkReverse()">反选</button>
+  </div>
+  <div class="list-head" *ngIf="mode === 'clear'">
+    <button type="button" class="clear-btn" nz-button nzType="link" nzSize="small" *ngIf="mode === 'clear'"  [disabled]="disabled" (click)="selectAll()">
+      清空
+    </button>
+  </div>
+  <cdk-virtual-scroll-viewport
+    class="scroll-wrap"
+    [itemSize]="32" minBufferPx="200" maxBufferPx="400">
+    <ng-container *cdkVirtualFor="let item of dataList;let i = index;">
+      <div class="transfer-item">
+        <label class="ellipsis"
+               *ngIf="mode === 'default'" nz-checkbox
+               [nzDisabled]="disabled || item.disabled"
+               [ngModel]="item.checked"
+               (ngModelChange)="checkedChange(item)">
+          <span class="item-title" [attr.title]="item.title">{{item.title}}</span>
+        </label>
+        <div class="ellipsis" *ngIf="mode === 'clear'">
+          <button type="button" class="clear-btn" nz-button nzType="link" style="margin-left: -5px"
+                  [disabled]="disabled || item.disabled" (click)="checkedChange(item)">
+            <i nz-icon nzType="minus-circle" nzTheme="outline"></i>
+          </button>
+          <span class="item-title" [attr.title]="item.title">{{item.title}}</span>
+        </div>
+        <div class="extra">
+          <span class="chart-count">{{item.chart_count}}</span>
+          <nz-tag *ngIf="showCate"
+                  [nzColor]="item.creator === username ? 'processing' : 'warning'"
+                  class="my-tag">
+            <span [ttI18n]="item.creator === username ? 'select.cate.my' : 'select.cate.public'"></span>
+          </nz-tag>
+        </div>
+      </div>
+    </ng-container>
+  </cdk-virtual-scroll-viewport>
+</ng-container>
+<ng-template #empty>
+  <div class="empty-wrap">
+    <nz-embed-empty class="empty" nzComponentName="select"></nz-embed-empty>
+  </div>
+</ng-template>

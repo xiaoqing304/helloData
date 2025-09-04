@@ -1,0 +1,30 @@
+<div>
+  <h1>欢迎使用『挚数 | Hello Data』<br>埋点{{isValidate ? '验证' : '圈选'}}工具</h1>
+
+  <img class="logo" src="/assets/hellogroup.png" alt="">
+
+
+  <div class="wchat" *ngIf="platform.isWeixin; else de">
+    <img src="/assets/right-top-tick.png" alt="">
+    <p>请点击右上角选择【在浏览器中打开】</p>
+  </div>
+
+  <ng-template #de>
+    <a class="open-btn" [href]="url">点此打开APP，开始{{isValidate ? '验证' : '圈选'}}</a>
+
+    <nz-divider nzText="常见问题"></nz-divider>
+
+    <nz-card [nzTitle]="t">
+      <ul>
+        <li>您的手机未安装要圈选的APP</li>
+        <li>您的浏览器唤起APP功能被禁止，建议使用系统自带浏览器</li>
+      </ul>
+      <ng-template #t>
+        点击按钮无反应
+        <span nz-icon nzType="question-circle" nzTheme="outline"></span>
+      </ng-template>
+    </nz-card>
+  </ng-template>
+
+
+</div>

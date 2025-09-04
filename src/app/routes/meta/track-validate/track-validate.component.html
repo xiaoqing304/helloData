@@ -1,0 +1,225 @@
+<nz-card >
+  <nz-tabset *ngIf="!started">
+    <nz-tab [nzTitle]="qrTemp" >
+      <ng-template #qrTemp><span nz-tooltip nzTooltipTitle="仅支持验证客户端埋点">二维码扫描 <i nz-icon nzType="question-circle"></i></span></ng-template>
+      <div class="start-track-tip" >
+        <div class="step-item">
+          <nz-steps>
+            <nz-step [nzTitle]="t" nzDescription="请使用安装有此应用的手机进行扫码">
+              <ng-template #t>扫描二维码 <span style="font-size: 14px;color: #e85d20">验证客户端点</span></ng-template>
+            </nz-step>
+          </nz-steps>
+          <div class="step-item-content">
+            <app-qr-code *ngIf="trackUrl" [text]="trackUrl"></app-qr-code>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <nz-steps [nzStartIndex]="1">
+            <nz-step nzStatus="process" nzTitle='微信扫描请点击右上角，选择在"在浏览器打开"' nzDescription="建议使用手机自带浏览器"></nz-step>
+          </nz-steps>
+          <div class="step-item-content">
+            <img src="/assets/open-in-wchat.png" alt="" style="width: 300px">
+          </div>
+
+        </div>
+
+        <div class="step-item">
+          <nz-steps [nzStartIndex]="2" [nzCurrent]="2">
+            <nz-step nzTitle="点击【打开APP】开始验证" [nzDescription]="d">
+              <ng-template #d>
+                仅支持客户端埋点的验证，<span style="font-weight: bold"><span style="color: #e85d20">服务端点</span>验证请使用「手动输入」验证</span>
+              </ng-template>
+            </nz-step>
+          </nz-steps>
+
+          <div class="step-item-content">
+            <img src="/assets/open-app.png" alt="" style="width: 300px">
+          </div>
+        </div>
+      </div>
+
+    </nz-tab>
+    <nz-tab nzTitle="手动输入">
+      <nz-card class="validateForm">
+        <span>用户/设备ID：</span>
+        <input  [(ngModel)]="userId" nz-input placeholder="请输入设备ID，或用户ID"   class="input" nz-popover [nzPopoverContent]="optionTemplate"
+        (blur)="focus = false" (focus)="focus = true" nzPopoverPlacement="bottom"/>
+        <ng-template #optionTemplate>
+          <div *ngIf="showOptions && showOptions.length" style="width: 250px;">
+            <div *ngFor="let item of showOptions" class="option-item" (click)="userId = item.value">
+              <span>{{item.value}}</span>
+              <span nz-icon nzType="close-circle" nzTheme="outline" (click)="deleteOption(item.value)" class="icon"></span>
+            </div>
+          </div>
+          <div *ngIf="!(showOptions && showOptions.length)" style="width: 250px;">暂无搜索记录</div>
+        </ng-template>
+        <button nz-button nzType="primary"   (click)="startValidate()" class="btn">进入测试</button>
+        <p style="line-height: 32px;color: rgba(0,0,0,.3)">点击进入测试，开始验证"客户端"及"服务端"埋点</p>
+      </nz-card>
+    </nz-tab>
+  </nz-tabset>
+
+
+
+
+
+
+
+
+<div style="display:flex;flex-direction: column" *ngIf="started">
+
+  <div class="countdown-tip" *ngIf="countdown >= 0">
+    <p>您的设备已绑定成功</p>
+    <p>现在可以操作应用，产生的数据和验证结果，将在此展示。</p>
+    <div class="countdown">{{countdown}}</div>
+  </div>
+  <nz-breadcrumb style="margin-bottom:20px">
+    <nz-breadcrumb-item (click)="backRegister()">
+      <a>埋点验证</a>
+    </nz-breadcrumb-item>
+    <nz-breadcrumb-item>
+      埋点验证列表
+      <span style="padding-left: 10px;">埋点验证通过事件{{verifyResultList.length}}/{{filteredList.length}}</span>
+    </nz-breadcrumb-item>
+  </nz-breadcrumb>
+
+
+  <form nz-form [nzLayout]="'inline'"  [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label >标识符</nz-form-label>
+      <nz-form-control>
+        <input formControlName="eventName" nz-input placeholder="模糊搜索事件名称"  />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label >事件类型</nz-form-label>
+      <nz-form-control >
+        <nz-select formControlName="eventType" nzMode="multiple" nzPlaceHolder="请选择" nzAllowClear style="width:100px" [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="filterList($event)">
+          <nz-option *ngFor="let item of eventTypeList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label>业务类型</nz-form-label>
+      <nz-form-control style="width:100px">
+        <nz-select formControlName="businessType" nzMode="multiple" nzPlaceHolder="请选择" [nzDropdownMatchSelectWidth]="false" nzAllowClear>
+          <nz-option *ngFor="let item of businessList" [nzValue]="item.labelName" [nzLabel]="item.labelName"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label >时间范围</nz-form-label>
+      <nz-form-control>
+        <nz-range-picker formControlName="time" [nzShowTime]="true"></nz-range-picker>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-control>
+        <button nz-button nzType="primary" style="margin:0 5px" (click)="searchFn()">搜索</button>
+        <button nz-button nzType="primary" style="margin-right:5px" (click)="deleteAll()">清空</button>
+        <button nz-button nzType="primary" style="margin-right:5px"  (click)="paused ? startPolling() : pauseFn()">{{paused ? '继续' : '暂停'}}</button>
+        <button nz-button nzType="primary"  (click)="backRegister()">退出验证</button>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+
+  <app-common-table
+    [defaultVisibleKeys]="defaultShowKey"
+    tableKey="autoTrackList1"
+    [columnCfg]="columns"
+    [data]="filteredList"
+    [loading]="loading"
+    [ownerKey]="false"
+    [tdRef]="{action: actionRef,imgUrl:imgUrlRef,verifyResult:verifyResultRef,createTime:createTimeRef,logTime:logTimeRef,label:labelRef,verifyDesc:verifyDescRef}"
+    [thRef]="{verifyResult:resultRef}"
+    bordered
+  ></app-common-table>
+
+  <ng-template #resultRef>
+    <span>验证结果<i nz-icon nzType="question-circle" nz-tooltip [nzTooltipTitle]="tip"></i></span>
+  </ng-template>
+
+  <ng-template #actionRef let-data>
+    <button nz-button nzType="primary"  style="margin-bottom:10px" (click)="showEventJson(data);updateEditorLayout(resultEditor)">上报原始信息</button>
+    <button nz-button nzType="primary"   (click)="showEventRegister(data)">事件注册信息</button>
+  </ng-template>
+
+
+  <ng-template #imgUrlRef let-data>
+    <app-image *ngIf="data.imgUrl"
+      width="100px"
+      height="100px"
+      [src]="data.imgUrl"
+      alt=""
+    ></app-image>
+    <span *ngIf="!data.imgUrl">图片信息未知</span>
+  </ng-template>
+
+  <ng-template #labelRef let-data>
+    <nz-tag *ngFor="let item of data.label">{{item}}</nz-tag>
+  </ng-template>
+
+  <ng-template #verifyResultRef let-data>
+    <span>{{data.verifyResult==1?'验证通过':formatJson(data.verifyDesc)}}</span>
+  </ng-template>
+
+  <ng-template #verifyDescRef let-data>
+    <span>{{formatJson(data.verifyDesc)}}</span>
+  </ng-template>
+
+
+  <ng-template #createTimeRef let-data>
+    <span><span>{{data?.createTime | date: 'yyyy-MM-dd HH:mm:ss'}}</span></span>
+  </ng-template>
+
+  <ng-template #logTimeRef let-data>
+    <span>{{data?.logTime | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+  </ng-template>
+  
+  <ng-template #tip>
+    <div>
+      <p style="font-weight: 600;">埋点验证会进行以下检查：</p>
+      <ul style="padding-left: 20px">
+        <li>是否上报了事件名称、事件类型、用户ID。</li>
+        <li>事件名称是否已经在挚数事件管理处进行注册且上线。</li>
+      </ul>
+    </div>
+  </ng-template>
+
+
+
+  <nz-drawer
+    [nzBodyStyle]="{ height: 'calc(100% - 55px)', overflow: 'auto', 'padding-bottom': '53px' }"
+    [nzWidth]="900"
+    [nzVisible]="visible"
+    [nzClosable]="true"
+    (nzOnClose)="visible = false"
+    nzTitle="详情"
+    >
+    <nz-spin [nzSpinning]="detailLoading"></nz-spin>
+    <ng-container *ngIf="!detailLoading">
+      <app-point-more *ngIf="eventRegisterItem" [pointMore]="eventRegisterItem"></app-point-more>
+      <app-correlation-list  #trackList  [allSelect]="[]"  [listOfData]="listOfData" pageType="eventType" ></app-correlation-list>
+      <nz-embed-empty *ngIf="!eventRegisterItem"></nz-embed-empty>
+    </ng-container>
+  </nz-drawer>
+
+
+  <nz-drawer
+    [nzBodyStyle]="{ height: 'calc(100% - 55px)', overflow: 'auto', 'padding-bottom': '53px' }"
+    [nzWidth]="680"
+    [nzVisible]="visibleJson"
+    [nzClosable]="true"
+    (nzOnClose)="visibleJson = false"
+    nzTitle="JSON详情"
+  >
+    <nz-code-editor class="editor" #resultEditor [ngModel]="sourceLog"
+      (nzEditorInitialized)="updateEditorLayout($event)"
+      [nzEditorOption]="{ language: 'json' }">
+    </nz-code-editor>
+  </nz-drawer>
+
+
+</div>

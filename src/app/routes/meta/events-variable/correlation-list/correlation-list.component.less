@@ -1,0 +1,73 @@
+
+.show-item{
+  width: 200px
+}
+
+.selected{
+  color: rgba(0,0,0,.65);
+  font-weight: 600;
+  background-color: #e6f7ff;
+}
+.wrap{
+  word-break: break-all;
+}
+
+
+.content-li{
+  line-height: 36px;
+  list-style: none;
+  padding: 0 10px;
+  &:hover{
+    background-color: #e6f7ff;
+  }
+ 
+}
+.light{
+  background-color: #e6f7ff;
+}
+::ng-deep {
+  .keyword-input .ant-popover-inner-content {
+    padding: 0;
+  }
+}
+.keyword-input{
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.content{
+  display: flex;
+ 
+  .icon{
+    width: 20px;
+    color: #1990ff;
+    line-height: 36px;
+  }
+  .info{
+    margin-bottom: 0;
+    flex: auto
+  }
+}
+
+.all-ul{
+  padding: 0;
+  margin: 0;
+}
+.item-div{
+  display: flex;
+  max-height: 300px;
+  width: 500px;
+  .label-ul{
+    width: 100px;
+    border-right: 1px solid #eee;
+    overflow: scroll;
+   
+  }
+  .content-ul{
+    flex: 1
+  }
+  
+}
+.isDifferent{
+  background-color: lightpink;
+}

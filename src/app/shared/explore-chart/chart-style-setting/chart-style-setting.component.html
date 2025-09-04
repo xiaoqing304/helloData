@@ -1,0 +1,21 @@
+<div class="chart-style-section" *ngIf="view !== ViewStyle.retention_matrix">
+  <div class="chart-style-title">Y轴：</div>
+  <div class="chart-style-content">
+    <span>最小值</span>
+    <nz-input-number [(ngModel)]="chartStyle.yAxis.min" nzPlaceHolder="自动"></nz-input-number>
+    <nz-divider nzType="vertical"></nz-divider>
+    <span>最大值</span>
+    <nz-input-number [(ngModel)]="chartStyle.yAxis.max" nzPlaceHolder="自动"></nz-input-number>
+  </div>
+</div>
+<div class="chart-style-section" *ngIf="view === ViewStyle.retention_matrix">
+  <div class="chart-style-title">留存表格：</div>
+  <div class="chart-style-content">
+    <span>上下倒置</span>
+    <nz-switch [(ngModel)]="chartStyle.retentionReverse"></nz-switch>
+  </div>
+</div>
+
+<div class="chart-style-footer">
+  <button nz-button nzType="primary" nzSize="small" (click)="onChartStyleOk()">确定</button>
+</div>

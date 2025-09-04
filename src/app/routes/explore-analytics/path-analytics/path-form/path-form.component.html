@@ -1,0 +1,50 @@
+<div [formGroup]="form" >
+    <nz-form-item>
+      <nz-form-label nzSpan="24" nzRequired>路径展示的字段内容</nz-form-label>
+      <nz-form-control [nzErrorTip]="errorT" [nzSpan]="isMobile ? 15 : 24">
+        <app-dims-cascader
+          multiple onlyShowPoint
+          [placeholder]="'分组字段'"
+          formControlName="group_by"
+          [maxCount]="100"
+          [dimsFilterFunctions]="filterFns"
+          [tableId]="table"></app-dims-cascader>
+        <ng-template #errorT let-control>
+          <ng-container *ngIf="control.hasError('typeError')">
+            <span ttI18n="explore.form.GroupBy.typeError">错误的类型, 请重新选择</span>
+          </ng-container>
+        </ng-template>
+    </nz-form-control>
+    </nz-form-item>
+    <nz-divider></nz-divider>
+
+    <nz-form-item [class.direction]="isMobile">
+        <nz-form-label nzSpan="24" >查询结果限制</nz-form-label>
+          <div  class="limit-item">
+              <nz-form-label [nzSpan]="12">
+                  <span >TOP路径数</span>
+              </nz-form-label>
+              <nz-form-control [nzSpan]="12">
+                <nz-input-number   [nzMin]="1" [nzMax]="100000" formControlName="top" style="width: 100%;"></nz-input-number>
+              </nz-form-control>
+          </div>
+          <div  class="limit-item">
+              <nz-form-label [nzSpan]="12">
+                  <span >单步分支上限</span>
+              </nz-form-label>
+              <nz-form-control [nzSpan]="12">
+                <nz-input-number   [nzMin]="1" [nzMax]="100000" formControlName="limit" style="width: 100%;"></nz-input-number>
+              </nz-form-control>
+          </div>
+
+          <div class="limit-item">
+            <nz-form-label [nzSpan]="14">
+                <span >合并相同步骤</span>
+            </nz-form-label>
+            <nz-form-control [nzSpan]="10">
+                <nz-switch nzSize="small" formControlName="mergeSame" ></nz-switch>
+            </nz-form-control>
+          </div>
+      </nz-form-item>
+
+  </div>

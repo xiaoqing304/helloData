@@ -1,0 +1,72 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form [formGroup]="formGroup">
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.reportName">报告名称</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <input nz-input formControlName="name"
+               placeholder="不超过20个字" [maxLength]="20"
+               ttI18n ttI18nPlaceholder="alarm.form.name.placeholder"/>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24">
+        <span ttI18n="alarm.rules.table.column.reportDashboard">报告看板</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        {{formGroup.get('metrics_name').value}}
+      </nz-form-control>
+    </nz-form-item>
+
+    <p class="title">发送到钉钉群
+      <a style="font-size: 12px" target="_blank" href="https://alidocs.dingtalk.com/i/nodes/o14dA3GK8g5ZowNwsmOpN3Y0V9ekBD76?utm_scene=team_space&iframeQuery=anchorId%3Duu_lk9esvawiphe5jjd9db">
+        如何获取Access Token和Secret
+      </a>
+    </p>
+    <nz-divider></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.AccessToken">Access Token</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <input nz-input formControlName="access_token" (blur)="tokenBlur($event)"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.Secret">Secret</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <input nz-input formControlName="secret"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <p class="title">
+      报告推送时机
+      <a target="_blank" href="https://alidocs.dingtalk.com/i/nodes/o14dA3GK8g5ZowNwsmOpN3Y0V9ekBD76?utm_scene=team_space&iframeQuery=anchorId%3Duu_lk9etw7joksz7194az9">
+        <i nz-icon nzType="question-circle"></i>
+      </a>
+    </p>
+    <nz-divider></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="alarm.rules.table.column.Crontab">Crontab</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24">
+        <input nz-input formControlName="crontab"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!--    <nz-form-item>-->
+    <!--      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>-->
+    <!--        <span ttI18n="alarm.rules.table.column.administrator">管理员</span>-->
+    <!--      </nz-form-label>-->
+    <!--      <nz-form-control [nzSm]="14" [nzXs]="24">-->
+    <!--        <app-user-select formControlName="administrator"></app-user-select>-->
+    <!--      </nz-form-control>-->
+    <!--    </nz-form-item>-->
+
+  </form>
+</nz-spin>

@@ -1,0 +1,65 @@
+<nz-row>
+  <nz-col nzSpan="12">
+    <div class="crowd-title">
+      <span>基础人群</span>
+      <span class="crowd-name" [class.valid]="!!crowdName" (click)="showCrowd(crowdParam?.crowd_id)">{{crowdName}}</span>
+    </div>
+    <div class="crowd-info-loading">
+      <div>
+        <nz-skeleton-element
+          *ngIf="!showCrowdInfo; else crowdPie"
+          nzType="avatar"
+          [nzActive]="loading"
+          nzSize="large"
+        ></nz-skeleton-element>
+        <ng-template #crowdPie>
+          <nz-progress [nzPercent]="response.rate" [nzFormat]="formatRef" nzStrokeWidth="10" nzType="circle" nzWidth="60"></nz-progress>
+        </ng-template>
+      </div>
+      <div class="crowd-info-loading-content" *ngIf="!showCrowdInfo; else crowdInfoRef">
+        <nz-skeleton-element nzType="input" [nzActive]="loading" style="width:120px"></nz-skeleton-element>
+        <nz-skeleton-element nzType="input" [nzActive]="loading" nzSize="small" style="width:400px"></nz-skeleton-element>
+      </div>
+      <ng-template #crowdInfoRef>
+        <div class="crowd-info-loading-content">
+          <p>{{numberFormat(response.crowdNum)}}人</p>
+          <p>{{crowdParam?.begin_date}} 在全部用户 {{numberFormat(response.totalNum)}} 人中占比 {{numberFormat(response.rate)}}%</p>
+         </div>
+      </ng-template>
+    </div>
+  </nz-col>
+  <nz-col nzSpan="12">
+    <div class="crowd-title">
+      <span>对比人群</span>
+      <span class="crowd-name" [class.valid]="!!vsName" (click)="showCrowd(crowdParam?.vs_crowd_id)">{{vsName || '无'}}</span>
+    </div>
+    <div class="crowd-info-loading">
+      <div>
+        <nz-skeleton-element
+          *ngIf="!showVSInfo; else vsPie"
+          nzType="avatar"
+          [nzActive]="loading"
+          nzSize="large"
+        ></nz-skeleton-element>
+        <ng-template #vsPie>
+          <nz-progress [nzPercent]="response.vsRate" [nzFormat]="formatRef" nzStrokeWidth="10" nzType="circle" nzWidth="60"></nz-progress>
+        </ng-template>
+      </div>
+      <div class="crowd-info-loading-content" *ngIf="!showVSInfo; else vsInfoRef">
+        <nz-skeleton-element nzType="input" [nzActive]="loading" style="width:120px"></nz-skeleton-element>
+        <nz-skeleton-element nzType="input" [nzActive]="loading" nzSize="small" style="width:400px"></nz-skeleton-element>
+      </div>
+      <ng-template #vsInfoRef>
+        <div class="crowd-info-loading-content">
+          <p>{{numberFormat(response.vsNumber)}} 人</p>
+          <p>{{crowdParam?.begin_date}} 在全部用户 {{numberFormat(response.totalNum)}} 人中占比 {{numberFormat(response.vsRate)}}%</p>
+         </div>
+      </ng-template>
+    </div>
+  </nz-col>
+
+</nz-row>
+
+<ng-template #formatRef let-num>
+  <span style="font-size: 12px">{{numberFormat(num)}}%</span>
+</ng-template>

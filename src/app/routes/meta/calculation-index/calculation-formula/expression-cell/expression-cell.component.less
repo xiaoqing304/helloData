@@ -1,0 +1,98 @@
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+
+  > nz-tag {
+    height: 24px;
+    margin-top: 4px;
+
+    span {
+      display: inline;
+    }
+
+    .drag {
+      display: none;
+    }
+  }
+  .index {
+    user-select: none;
+  }
+
+  .aggregator-select {
+    flex: 1;
+    display: flex;
+
+    measure-form-group {
+      flex: 1;
+      margin-left: 10px;
+
+      ::ng-deep {
+        nz-form-item {
+          margin: 0;
+        }
+      }
+    }
+  }
+}
+
+.metric-item {
+  position: relative;
+  padding: 10px;
+  border: 1px dashed #ececec;
+  background: #f9fcff;
+
+  .delete-metric {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+  }
+
+  &:hover {
+    .list-item > nz-tag {
+
+      span {
+        display: none;
+      }
+
+      .drag {
+        cursor: move;
+        display: inline;
+        margin: 0 -2px;
+      }
+    }
+  }
+
+  ::ng-deep {
+    .filter-txt {
+      background: #fdfdfe;
+    }
+    .filter-logical-wrap:not(.sub-filter):after {
+      display: none;
+    }
+  }
+}
+
+.operator {
+  background: #fff;
+  nz-select {
+    width: 50px;
+    ::ng-deep .ant-select-selector .ant-select-selection-item {
+      line-height: 20px;
+    }
+  }
+}
+
+.expression-group {
+  border: 1px dotted #9dcae2;
+  background: #fff;
+  padding: 10px;
+  ::ng-deep .expression-group {
+    box-shadow: 0 0 4px -1px #9dcae2;
+  }
+}
+
+.drag-item {
+  background: #fff;
+}

@@ -1,0 +1,76 @@
+:host, nz-layout {
+ height: 100%;
+}
+nz-header {
+  background: #fff;
+}
+nz-content {
+  margin-top: 10px;
+  background: #fff;
+}
+nz-table {
+  height: 100%;
+}
+nz-table ::ng-deep .ant-spin-container {
+  min-height: 400px;
+}
+
+nz-table ::ng-deep td {
+  word-break: break-all;
+}
+nz-table ::ng-deep th {
+  word-break: break-word;
+}
+nz-table ::ng-deep th:first-child, nz-table ::ng-deep td:first-child {
+  vertical-align: middle;
+  text-align: center;
+}
+nz-table ::ng-deep th:nth-child(n+4), nz-table ::ng-deep td:nth-child(n+4) {
+  vertical-align: middle;
+  text-align: center;
+}
+
+.name-cell {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  word-break: break-all;
+}
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+}
+.header-content h2 {
+  margin: 0;
+}
+.action-wrap {
+  display: flex;
+  align-items: center;
+  width: 400px;
+}
+.action-wrap button {
+  margin-right: 20px;
+}
+.modal-form ::ng-deep .ant-form-item {
+  margin-bottom: 12px;
+}
+.code-zone {
+  background: #f7f7f7;
+  border-radius: 4px;
+  border: 1px solid #eee;
+  padding: 0 20px;
+  height: 140px;
+}
+.code-zone code{
+  border: none;
+}
+p {
+  margin: 0;
+  font-size: 12px;
+}
+p:first-child {
+  font-weight: bold;
+  font-size: 14px;
+}

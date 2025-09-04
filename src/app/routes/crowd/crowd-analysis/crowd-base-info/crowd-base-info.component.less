@@ -1,0 +1,55 @@
+@import "src/varible";
+
+:host {
+  display: block;
+  margin-top: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.crowd-title {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.crowd-info-loading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  .crowd-info-loading-content {
+    display: flex;
+    margin-left: 10px;
+    height: 80px;
+    flex-direction: column;
+    justify-content: space-around;
+  }
+  ::ng-deep .ant-skeleton-element .ant-skeleton-avatar-lg {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+.crowd-name {
+  padding-left: 20px;
+  &.valid {
+    cursor: pointer;
+    color: @primary-color;
+    &:hover {
+    }
+  }
+}
+
+p {
+  margin: 0;
+  line-height: 16px;
+  padding-left: 5px;
+  &:first-child {
+    font-weight: bold;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  &:last-child {
+    margin-top: -16px;
+    color: #868686;
+  }
+}

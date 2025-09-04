@@ -1,0 +1,29 @@
+<div class="dashboard-transfer">
+  <div class="transfer-block">
+    <div class="transfer-head">
+      <div>{{list.length}}项</div>
+    </div>
+    <div class="transfer-content">
+      <app-dashboard-transfer-list
+        [items]="list"
+        [disabled]="disabled"
+        (selectChange)="select($event)"
+        (selectAllChange)="selectAll($event)"
+        showGroup></app-dashboard-transfer-list>
+    </div>
+  </div>
+  <div class="transfer-block">
+    <div class="transfer-head">
+      <div>已选 {{checkedList.length}}项</div>
+    </div>
+    <div class="transfer-content">
+      <app-dashboard-transfer-list
+        [items]="checkedList"
+        [disabled]="disabled"
+        (selectChange)="select($event)"
+        (selectAllChange)="selectAll($event)"
+        mode="clear">
+      </app-dashboard-transfer-list>
+    </div>
+  </div>
+</div>

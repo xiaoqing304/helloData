@@ -1,0 +1,118 @@
+<div class="app-info">
+    <section *ngIf="loading">
+      <nz-spin class="center" [nzSpinning]="true"></nz-spin>
+    </section>
+    <section *ngIf="!loading && !emptyApps" [class.is_mobile]="isMobile">
+      <h3>项目信息</h3>
+      <div class="info-row">
+        <label>项目</label>
+        <nz-select [ngModel]="id" (ngModelChange)="changeAPP($event)" [nzShowSearch]="true">
+          <nz-option *ngFor="let item of appList" [nzLabel]="item.projectName"
+                     [nzValue]="item.projectId" nzCustomContent [nzDisabled]="item.role === 'deny'">
+                    <div (click)="showWarning(item)">
+                      <span [class.disabled]="item.role === 'deny'">{{item.projectName}}</span>
+                      <i nz-tooltip nzTooltipTitle="无权限访问，如需查看请联系项目管理员添加" nz-icon nzType="question-circle" style="margin-left:5px;color: #bbb" *ngIf="item.role === 'deny'"></i>
+                    </div>
+                    </nz-option>
+        </nz-select>
+      </div>
+      <div class="info-row">
+        <label>项目数量</label>
+        <span>{{appList.length}}</span>
+      </div>
+      <div class="info-row">
+        <label>项目ID</label>
+        <span>{{currentApp?.projectId || '-'}}</span>
+      </div>
+      <div class="info-row">
+        <label>我的权限</label>
+        <span>{{PermissionName[currentApp?.role] || '-'}}</span>
+      </div>
+      <div class="info-row">
+        <label>Scheme</label>
+        <span>{{currentApp?.projectScheme || '-'}}</span>
+      </div>
+      <div class="info-row">
+        <label>数据源</label>
+        <ng-container *ngIf="tables[currentApp?.factTableId];let tableInfo">
+          <span>{{tables[currentApp.factTableId].alias}}</span>
+          <button nz-button nzType="link" nz-popover nzPopoverTitle="数据源详情" [nzPopoverContent]="datasetRef">
+            <i nz-icon nzType="info-circle" nzTheme="outline"></i>
+          </button>
+          <ng-template #datasetRef>
+            <div style="width: 400px">
+              <div class="info-row">
+                <label>名称</label>
+                <span>{{tableInfo.alias}}</span>
+              </div>
+              <div class="info-row">
+                <label>表名</label>
+                <span>{{tableInfo.name}}</span>
+              </div>
+              <div class="info-row">
+                <label>ID</label>
+                <span>{{tableInfo.id}}</span>
+              </div>
+              <div class="info-row">
+                <label>字段数量</label>
+                <span>{{tableInfo.columns}}</span>
+              </div>
+              <div class="info-row">
+                <label>类型</label>
+                <span>{{tableInfo.type}}</span>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+        <ng-template #er>
+          <span>-</span>
+        </ng-template>
+      </div>
+      <div class="info-row">
+        <label>维度表数量</label>
+        <span>{{currentApp?.lookupTableIds?.length || '0'}}</span>
+        <button nz-button nzType="link" nz-popover nzPopoverTitle="维度表信息" [nzPopoverContent]="tablesRef" *ngIf="currentApp?.lookupTableIds?.length">
+          <i nz-icon nzType="info-circle" nzTheme="outline"></i>
+        </button>
+        <ng-template #tablesRef>
+          <nz-table #middleTable nzSize="small" nzBordered [nzData]="currentApp?.lookupTableIds" style="width: 1000px">
+            <thead>
+            <tr>
+              <th>名称</th>
+              <th>表名</th>
+              <th>ID</th>
+              <th>字段数量</th>
+              <th>类型</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let item of middleTable.data">
+              <td>{{ tables[item]?.alias }}</td>
+              <td>{{ tables[item]?.name }}</td>
+              <td>{{ tables[item]?.id }}</td>
+              <td>{{ tables[item]?.columns }}</td>
+              <td>{{ tables[item]?.type }}</td>
+            </tr>
+            </tbody>
+          </nz-table>
+        </ng-template>
+      </div>
+      <div class="info-row" *ngIf="currentApp?.role === DashboardPermission.maintainer">
+        <label>权限配置</label>
+        <button style="margin-left: auto" nz-button nzType="link" (click)="showPermission()">
+          <i nz-icon nzType="setting" nzTheme="outline"></i>
+        </button>
+      </div>
+      <div class="info-row">
+        <label>看数时区</label>
+        <span>{{currentApp?.defaultTimeZone  || 'Asia/Shanghai'}}</span>
+      </div>
+    </section>
+    <section *ngIf="!loading && emptyApps">
+      <div class="center">
+        <p>您没有可访问的应用</p>
+        <p>请联系管理员添加</p>
+      </div>
+    </section>
+  </div>
+

@@ -1,0 +1,23 @@
+<nz-table
+  #rowSelectionTable
+  [nzLoading]="loading"
+  [nzShowPagination]="false"
+  [nzData]="tableData"
+  [style.width]="width"
+>
+  <thead>
+  <tr>
+    <th *ngFor="let col of columns">{{col.title}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of rowSelectionTable.data">
+    <td *ngFor="let col of columns">
+      <span>
+        {{ col.key === 'group' ? col.format(data[col.key]) :
+          showRate ? percent(data[col.key], data) : formatNumber(data[col.key]) }}
+      </span>
+    </td>
+  </tr>
+  </tbody>
+</nz-table>

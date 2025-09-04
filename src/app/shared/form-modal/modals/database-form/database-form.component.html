@@ -1,0 +1,35 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form [formGroup]="formGroup" class="database-form">
+    <div>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>
+          <span>数据源类型</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-select formControlName="type">
+            <nz-option [nzValue]="TableType.Fact" nzLabel="事件表"></nz-option>
+            <nz-option [nzValue]="TableType.DimDaily" nzLabel="维度表(每天一个版本)"></nz-option>
+            <nz-option [nzValue]="TableType.DimLatest" nzLabel="维度表(仅最新版本)"></nz-option>
+<!--            <nz-option [nzValue]="TableType.DimJoin" nzLabel="维度表(只用最新版本， 数据量小于2G)"></nz-option>-->
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="24" nzRequired>
+          <span>选择数据表</span>
+        </nz-form-label>
+        <nz-form-control [nzSpan]="24">
+          <app-table-select formControlName="table_name"></app-table-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div *ngIf="showDetailForm()" @wShow>
+      <ng-container [ngSwitch]="formGroup.get('type').value">
+        <app-fact-form-group *ngSwitchCase="TableType.Fact" [parentForm]="formGroup"></app-fact-form-group>
+        <app-dim-broadcast-form-group *ngSwitchCase="TableType.DimLatest" [parentForm]="formGroup"></app-dim-broadcast-form-group>
+        <app-dim-daily-form-group *ngSwitchCase="TableType.DimDaily" [parentForm]="formGroup"></app-dim-daily-form-group>
+      </ng-container>
+    </div>
+
+  </form>
+</nz-spin>

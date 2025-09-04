@@ -1,0 +1,7 @@
+<cdk-virtual-scroll-viewport
+  class="scroll-view"
+  itemSize="140" minBufferPx="500" maxBufferPx="800">
+  <ng-container *cdkVirtualFor="let row of renderList;let i = index;">
+    <app-card-row [gridCol]="gridCol" [row]="row"></app-card-row>
+  </ng-container>
+</cdk-virtual-scroll-viewport>

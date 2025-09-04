@@ -1,0 +1,63 @@
+<nz-layout>
+  <nz-header style="background: #fff; height: 60px; padding: 0px;">
+    <div style="display: flex;justify-content: space-between">
+      <h2 ttI18n="menu.Setting">
+        Datasets
+      </h2>
+      <div>
+        <input type="text" nz-input placeholder="搜索" style="width: 200px;margin-right: 10px" [(ngModel)]="searchKey" (ngModelChange)="onSearch()">
+        <button nz-button type="button" nzType="primary" *ngIf="isSuperman" (click)="createDatabase()">新建数据源</button>
+      </div>
+    </div>
+  </nz-header>
+  <nz-content style="background: #fff;">
+    <nz-table #datasetListShowTable [nzData]="datasetList" [nzPageSize]="10">
+      <thead>
+        <tr>
+          <th ttI18n="modal.form.Dataset">Dataset</th>
+          <th ttI18n="meta.table.column.TableName">Table Name</th>
+          <th ttI18n="meta.table.column.Status">Status</th>
+          <th ttI18n="meta.table.column.Type">Type</th>
+          <th ttI18n="meta.table.column.Columns">Columns</th>
+          <th nzWidth="250px" ttI18n="manage.table.column.Actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-template ngFor let-data [ngForOf]="datasetListShowTable.data">
+          <tr>
+            <td>{{ data.alias }}</td>
+            <td>{{ data.name }}</td>
+            <td>{{ data.status }}</td>
+            <td>{{ data.type }}</td>
+            <td>{{ data.columns }}</td>
+            <td>
+              <!-- <i nz-icon nzType="edit" nzTheme="outline" nz-tooltip nzTitle="Edit" (click)="edit(data.id)"></i>
+                <nz-divider nzType="vertical"></nz-divider> -->
+              <a nz-tooltip
+                 [nzTooltipTitle]="i18nText('manage.table.Actions.Edit') || 'Edit'"
+                 [routerLink]="'/analysis/meta/' + data.id">
+                管理字段
+              </a>
+              <nz-divider *ngIf="isSuperman" nzType="vertical"></nz-divider>
+              <ng-container *ngIf="isSuperman && data.type.includes('行为表')">
+                <a (click)="linkLookup(data.id)">
+                  关联维度表
+                </a>
+                <br>
+              </ng-container>
+              <ng-container *ngIf="isSuperman">
+                <a nz-popconfirm [nzPopconfirmTitle]="i18nText('funnel.button.Delete') || 'Sure to delete?'" (nzOnConfirm)="deleteDatabase(data.id)">
+                  删除
+                </a>
+                <nz-divider nzType="vertical"></nz-divider>
+                <a (click)="edit(data)">编辑</a>
+              </ng-container>
+
+            </td>
+          </tr>
+        </ng-template>
+      </tbody>
+    </nz-table>
+  </nz-content>
+</nz-layout>

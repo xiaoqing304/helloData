@@ -1,0 +1,15 @@
+<div>
+  <span ttI18n="explore.modal.share.tipText">Use Cmd/Crtl + C to copy the shortened URL</span>
+  <nz-input-group [nzSuffix]="suffixIconSearch">
+    <input type="text" nz-input [(ngModel)]="shareUrl" />
+    <ng-template #suffixIconSearch>
+      <button nz-button nzType="default" (click)="copyToClipboard()"
+              style="background: transparent; border-style: none; outline: none;"
+              [nzTooltipTitle]="i18nText('explore.modal.share.button.tip') || 'Click to copy URL'"
+              nz-tooltip>
+        <i nz-icon nzType="download"></i>
+        <span ttI18n="explore.modal.share.button">Copy</span>
+      </button>
+    </ng-template>
+  </nz-input-group>
+</div>

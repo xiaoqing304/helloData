@@ -1,0 +1,25 @@
+<nz-spin [nzSpinning]="loading" class="table-select-wrap">
+  <nz-tree [nzData]="nodes" nzShowLine
+           nzShowIcon
+           nzSelectMode
+           nzVirtualHeight="286px"
+           [nzTreeTemplate]="nodeRef"
+           [nzExpandedIcon]="multiExpandedIconTpl"
+           [(nzExpandedKeys)]="expandedKeys"
+           [(nzSelectedKeys)]="selectedKeys"
+           (nzExpandChange)="expandNode($event)"
+           (nzClick)="clickNode($event)"></nz-tree>
+  <ng-template #multiExpandedIconTpl let-node let-origin="origin">
+    <i *ngIf="!origin.isLeaf" nz-icon [nzType]="node.isExpanded ? 'minus-square' : 'plus-square'" class="ant-tree-switcher-line-icon"></i>
+    <label *ngIf="origin.isLeaf" nz-radio style="transform: scale(.85);margin: 0"
+           [nzDisabled]="disabled"
+           [ngModel]="node.isSelected"
+           (click)="$event.stopPropagation();node.isSelected = !node.isSelected;selectChange()"></label>
+  </ng-template>
+  <ng-template #nodeRef let-node let-origin="origin">
+    <i *ngIf="!origin.isLeaf" nz-icon nzType="apartment" class="ant-tree-switcher-line-icon"></i>
+    <i *ngIf="origin.isLeaf" nz-icon nzType="table" class="ant-tree-switcher-line-icon"></i>
+    {{node.key}}
+  </ng-template>
+</nz-spin>
+

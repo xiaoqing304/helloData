@@ -1,0 +1,48 @@
+<div class="main-content">
+    <app-common-table
+    [defaultVisibleKeys]="defaultShowKey"
+    tableKey="eventCombine"
+    [data]="eventsCombineList"
+    [loading]="loading"
+    ownerKey="creator"
+    [columnCfg]="columns"
+    [tdRef]="{create_time:createTimeRef,update_time:updateTimeRef,label:labelRef,action:actionRef}"
+    [extraHeadBeforeRef]="ce"
+
+     bordered></app-common-table>
+
+    <ng-template #ce>
+        <button nz-button nzType="primary" (click)="createEventCombine()">创建合并事件</button>
+    </ng-template>
+
+    <ng-template #createTimeRef let-data>
+        <span>{{data?.create_time | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+    </ng-template>
+
+    <ng-template #updateTimeRef let-data>
+        <span>{{data?.update_time | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+    </ng-template>
+
+    <ng-template #labelRef let-data>
+        <nz-tag *ngFor="let item of data.label" nzMode="closeable" (nzOnClose)="deleteLabel(data,item);">{{item.labelName}}</nz-tag>
+        <app-business-tag-select trigger="hover" [events]="[data]" color="default"   smallSize></app-business-tag-select>
+      </ng-template>
+
+    <ng-template #actionRef let-data>
+        <button nz-button nzType="link" nz-popover nzPopoverTitle="操作"
+                [nzPopoverContent]="contentTemplate" nzPopoverTrigger="hover">
+          <i nz-icon nzType="unordered-list" nzTheme="outline"></i>
+        </button>
+        <ng-template #contentTemplate>
+            <button nz-button nzType="link"(click)="editFn(data)">
+                <i nz-icon nzType="edit" nzTheme="outline"></i>编辑
+            </button>
+            <nz-divider nzType="vertical"></nz-divider>
+            <button nz-button nzType="link"  (click)="deleteFn(data)">
+                <i nz-icon nzType="delete" nzTheme="outline"></i>删除
+            </button>
+
+        </ng-template>
+      </ng-template>
+</div>
+

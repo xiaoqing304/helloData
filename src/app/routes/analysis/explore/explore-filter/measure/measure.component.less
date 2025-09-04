@@ -1,0 +1,33 @@
+@import "src/varible.less";
+
+:host {
+  display: block;
+  margin-top: -4px;
+}
+.func-required ::ng-deep .ant-select-selection--single, .dim-required ::ng-deep .ant-select-selection--single{
+  border-color: #f5222d;
+}
+.edit-metric {
+  font-size: 12px;
+}
+:host ::ng-deep .ant-select-multiple .ant-select-selection-item {
+  height: auto;
+  padding: 4px;
+  line-height: 12px;
+}
+
+.del-icon {
+  margin-left: 10px;
+  cursor: pointer;
+  &:hover {
+    color: @primary-color;
+  }
+}
+.measure-item {
+  display: flex;
+  align-items: center;
+}
+.measure-select-wrap {
+  flex: 1;
+  overflow: hidden
+}

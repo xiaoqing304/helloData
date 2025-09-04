@@ -1,0 +1,62 @@
+<div class="staff-select-wrap">
+  <div>
+    <app-user-select [ngModel]="searchSelect" (ngModelChange)="onSearch($event)" #userSelectComponent></app-user-select>
+    <div class="location">
+      <ng-container *ngFor="let item of location;let i = index">
+        <a (click)="location.splice(i + 1, location.length)">{{item.name}}</a>
+        <span *ngIf="i < location.length - 1" style="padding: 0 3px" nz-icon nzType="right" nzTheme="outline"></span>
+      </ng-container>
+    </div>
+    <div *ngIf="showSelectAll">
+      <button nz-button nzType="link" nzSize="small" (click)="selectAll()">全选</button>
+      <button nz-button nzType="link" nzSize="small" (click)="selectReverse()">反选</button>
+    </div>
+    <div>
+      <cdk-virtual-scroll-viewport itemSize="32" class="dep-list">
+        <div class="dep-item" *cdkVirtualFor="let item of current?.children || []">
+          <div class="ellipsis" (click)="selectItem(item)">
+            <label nz-checkbox [ngModel]="checked(item)" (ngModelChange)="selectItem(item)"></label>
+            <span nz-icon [nzType]="item.type === 'Staff' ? 'user' : 'apartment'" nzTheme="outline"></span>
+            <span class="staff-name">{{item.name}}</span>
+            <span *ngIf="item.description" class="staff-desc">{{item.description}}</span>
+          </div>
+
+          <div *ngIf="item.type !== 'Staff'">
+            <nz-divider nzType="vertical"></nz-divider>
+            <button nz-button nzType="link" (click)="nextDepart(item)">下级<span nz-icon nzType="right" nzTheme="outline"></span></button>
+          </div>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </div>
+  </div>
+  <div>
+    <div class="selected-head">
+      <div>
+        <span>已选中({{value.length}})</span>
+        <button *ngIf="value.length" nz-button nzType="link" (click)="clear()">清空</button>
+      </div>
+      <nz-input-group [nzSuffix]="suffixIconSearch">
+        <input type="text" nz-input  [(ngModel)]="filterString" (ngModelChange)="filter()"/>
+        <ng-template #suffixIconSearch>
+          <span nz-icon nzType="search" style="color: #888"></span>
+        </ng-template>
+      </nz-input-group>
+    </div>
+    <cdk-virtual-scroll-viewport itemSize="32" class="user-list">
+      <div class="user-item ellipsis" *cdkVirtualFor="let item of filterValue">
+        <ng-container *ngIf="userSelectComponent.selectedMap[item];let staffInfo else deStaff">
+          <span class="staff-name">{{staffInfo.name}}</span>
+          <span class="staff-desc">{{staffInfo.email}}</span>
+        </ng-container>
+        <ng-template #deStaff>
+          <span class="staff-name">{{userMap[item]?.name || item}}</span>
+          <span class="staff-desc">{{userMap[item]?.email || ''}}</span>
+        </ng-template>
+        <button nz-button nzType="link" style="margin-left: auto" (click)="remove(item)">
+          <span nz-icon nzType="close" nzTheme="outline"></span>
+        </button>
+      </div>
+      <nz-embed-empty *ngIf="!filterValue?.length" class="empty" nzComponentName="select"></nz-embed-empty>
+    </cdk-virtual-scroll-viewport>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<nz-table #filterTable [nzData]="listOfData"
+          [className]="userNameClass"
+          [nzLoading]="initialLoading"
+          nzSize="small" nzTableLayout="fixed"
+          [(nzPageIndex)]="page"
+          [nzShowTotal]="totalRef"
+          [(nzPageSize)]="pageSize"
+          nzShowSizeChanger
+          nzShowQuickJumper
+          nzShowPagination
+          nzBordered
+          [style.min-width]="listOfColumns.length * 80 + 'px'"
+          (nzPageSizeChange)="pageSizeChange()"
+          [nzPageSizeOptions]="[10, 20, 50, 100, 200]">
+  <thead>
+  <tr>
+    <th
+      *ngFor="let column of listOfColumns"
+      [nzEllipsis]="column.ellipsis"
+      [nzSortOrder]="column.sortOrder"
+      [nzSortFn]="column.sortFn"
+      [nzSortDirections]="column.sortDirections"
+      nzCustomFilter
+    >
+      {{ column.alias || column.name }}
+      <i *ngIf="column.desc" nz-icon nzType="question-circle" nz-tooltip [nzTooltipTitle]="column.desc"></i>
+      <ng-container *ngIf="column.filterFn">
+        <nz-filter-trigger
+          [nzActive]="column.filterValues?.length"
+          [(nzVisible)]="column.filterVisible"
+          [nzDropdownMenu]="menu">
+          <i nz-icon nzType="filter" nzTheme="fill"></i>
+          <nz-dropdown-menu #menu="nzDropdownMenu">
+            <div class="ant-table-filter-dropdown">
+              <div class="search-box">
+                <tt-select [(ngModel)]="column.filterValues" [options]="column.listOfFilter"></tt-select>
+                <div class="search-btns">
+                  <button nz-button nzSize="small" nzType="primary" class="search-button" (click)="filterOk(column)">
+                    确定
+                  </button>
+                  <button nz-button nzSize="small" nzType="link" (click)="filterReset(column)">重置</button>
+                </div>
+              </div>
+            </div>
+          </nz-dropdown-menu>
+        </nz-filter-trigger>
+      </ng-container>
+    </th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of filterTable.data">
+    <td *ngFor="let column of listOfColumns"
+        [nzEllipsis]="column.ellipsis"
+        [style.background-color]="column.isValue ? calcColor(data[column.name]) : null"
+        [attr.title]="column.name === 'percent' ? 'percent' : column.format(data[column.name], 'origin')">
+      <ng-container *ngIf="!dataSource.showTableTooltip;else tooltipContent" >
+        <span *ngIf="!isUserIdColumn(column.name)">{{ column.format(data[column.name], 'table', data) }}</span><span *ngIf="data[column.name + '_percent']">({{data[column.name + '_percent']}})</span>
+        <a *ngIf="isUserIdColumn(column.name)" 
+           routerLink="/crowd/event-flow"
+           [queryParams]="{project: currentAppSchema, user_id: data[column.name]}"
+        >{{ column.format(data[column.name], 'table', data) }}</a>
+      </ng-container>
+      <ng-template #tooltipContent>
+        <div class="tip-content" nz-tooltip [nzTooltipTitle]="column.format(data[column.name], 'tooltip', data)" >
+          <span *ngIf="!isUserIdColumn(column.name)">{{ column.format(data[column.name], 'table', data) }}</span><span *ngIf="data[column.name + '_percent']">({{data[column.name + '_percent']}})</span>
+          <a *ngIf="isUserIdColumn(column.name)"
+             routerLink="/crowd/event-flow"
+             [queryParams]="{project: currentAppSchema, user_id: data[column.name]}"
+          >{{ column.format(data[column.name], 'table', data) }}</a>
+        </div>
+      </ng-template>
+    </td>
+  </tr>
+  </tbody>
+</nz-table>
+<ng-template #totalRef let-total>
+  共{{total}}条
+</ng-template>
+
+<div class="hover-page" [class.show]="pageVisible" *ngIf="size !== 'small'">
+  <nz-pagination nzSize="small" [(nzPageIndex)]="page"
+                 [(nzPageSize)]="pageSize"
+                 (nzPageSizeChange)="pageSizeChange()"
+                 [nzPageSizeOptions]="[10, 20, 50, 100, 200]"
+                 [nzTotal]="listOfData.length"
+                 nzShowQuickJumper
+                 nzShowSizeChanger
+                 [nzShowTotal]="totalRef"></nz-pagination>
+</div>
+
+<div class="back-top" *ngIf="size !== 'small'" [class.show]="pageVisible" [class.at-bottom]="atBottom" (click)="backTop()">
+  <i nz-icon nzType="to-top" nzTheme="outline"></i>
+</div>

@@ -1,0 +1,74 @@
+<ng-container *ngIf="cell">
+  <div *ngIf="cell.isGroup;else noGroup" cdkDropList (cdkDropListDropped)="drop($event)" #parent class="expression-group">
+    <div *ngFor="let item of cell.children;let i = index" cdkDrag class="drag-item" [cdkDragBoundary]="parent">
+      <app-expression-cell (onDeleteGroup)="onDelete($event)"
+                           (onDrop)="onDrop.emit($event)"
+                           (onChangeOperator)="onChangeOperator.emit($event)"
+                           [cell]="item" [dragHandle]="dragH">
+        <ng-template #dragH>
+          <span class="drag" cdkDragHandle nz-icon nzType="drag"></span>
+        </ng-template>
+      </app-expression-cell>
+    </div>
+  </div>
+  <ng-template #noGroup>
+    <ng-container *ngIf="cell.isOperator;else varRef">
+      <div class="operator">
+        <nz-divider [nzText]="op">
+          <ng-template #op>
+            <nz-select [formControl]="cell.control" [nzShowArrow]="false" (ngModelChange)="opChange($event)" nzSize="small">
+              <nz-option nzLabel="+" nzValue="+" nzCustomContent>
+                <div style="text-align: center">+</div>
+              </nz-option>
+              <nz-option nzLabel="-" nzValue="-" nzCustomContent>
+                <div style="text-align: center">-</div>
+              </nz-option>
+              <nz-option nzLabel="*" nzValue="*" nzCustomContent>
+                <div style="text-align: center">*</div>
+              </nz-option>
+              <nz-option nzLabel="÷" nzValue="/" nzCustomContent>
+                <div style="text-align: center">÷</div>
+              </nz-option>
+            </nz-select>
+          </ng-template>
+        </nz-divider>
+      </div>
+    </ng-container>
+    <ng-template #varRef>
+      <div class="metric-item" *ngIf="cell.group">
+        <div class="list-item">
+          <nz-tag [nzColor]="'geekblue'">
+            <span class="index">{{cell.group.get('name').value}}</span>
+            <ng-container [ngTemplateOutlet]="dragHandle"></ng-container>
+          </nz-tag>
+          <div class="aggregator-select">
+            <nz-form-label  style="padding: 0" nzRequired>
+              统计量
+            </nz-form-label>
+            <measure-form-group [formGroup]="cell.group.get('aggregator')" [tableId]="tableId" notPerActor isCalculation></measure-form-group>
+          </div>
+        </div>
+        <div>
+          <app-ultimate-filter [filterForm]="cell.group.get('filter')" [tableId]="tableId"></app-ultimate-filter>
+        </div>
+        <button class="delete-metric" nz-tooltip nzTooltipTitle="删除该组统计指标"
+                type="button" nz-button nzType="link"
+                (click)="onDeleteGroup.emit(cell)"><i nz-icon nzType="delete"></i></button>
+      </div>
+      <div class="metric-item" style="align-items: center" *ngIf="!cell.group">
+        <div class="list-item">
+          <nz-tag [nzColor]="'geekblue'" style="flex: 1;text-align: center">
+            <span class="index">{{cell.str}}</span>
+            <ng-container [ngTemplateOutlet]="dragHandle"></ng-container>
+          </nz-tag>
+          <button nz-tooltip nzTooltipTitle="删除该组统计指标"
+                  type="button" nz-button nzType="link"
+                  (click)="onDeleteGroup.emit(cell)"><i nz-icon nzType="delete"></i></button>
+        </div>
+      </div>
+    </ng-template>
+
+  </ng-template>
+</ng-container>
+
+

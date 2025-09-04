@@ -1,0 +1,158 @@
+<app-fox-loading [nzSpinning]="loading" animationInterval="1">
+  <div class="dashboard-head" (click)="$event.stopPropagation()">
+    <div class="dashboard-title">
+      <h1 class="ellipsis" style="display: flex;">
+<!--        <a [routerLink]="['/analysis/dashboard']">-->
+<!--          <i nz-icon nzType="caret-left" nzTheme="outline"></i>-->
+<!--          <span ttI18n="menu.Dashboard">看板</span>-->
+<!--        </a>-->
+        <ng-template #dashNameRef>
+<!--          <span style="padding: 6px;">/</span>-->
+          <span>{{info?.name}}</span>
+
+          <ul nz-menu nzMode="horizontal" *ngIf="isMobile">
+            <li nz-submenu nzTitle="切换看板">
+              <ul>
+                <li nz-menu-group [nzTitle]="menu.label" (click)="changeDashboard(menu.value)" *ngFor="let menu of dashboardMenu">
+                  <ul *ngFor="let m of menu.children">
+                    <li nz-menu-item (click)="changeDashboard(m.value)">{{m.label}}</li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </ng-template>
+        <ng-container *ngIf="inSplitChart; else dashNameRef">
+<!--          <span style="padding: 6px;">/</span>-->
+          <a [routerLink]="['/analysis/dashboard/' + this.currentID]">
+            <span>{{info?.name}}</span>
+          </a>
+          <span style="padding: 6px;">/</span>
+          <span>{{charts[0].title}}</span>
+        </ng-container>
+      </h1>
+      <button nz-button class="dashboard-btn" nz-tooltip nzTooltipTitle="看板查询历史" (click)="historyVisible = true">
+        <i nz-icon nzType="history" nzTheme="outline"></i>
+      </button>
+      <button *ngIf="hasPermission" nz-button class="dashboard-btn"
+              nz-tooltip nzTooltipTitle="权限设置" (click)="showPermission()">
+        <i nz-icon nzType="safety-certificate" nzTheme="outline"></i>
+      </button>
+      <button nz-button class="dashboard-btn"
+              nz-tooltip [nzTooltipTitle]="isDefaultDashboard ? '取消默认看板' : '设为默认看板'"
+              (click)="toggleDefault()">
+        <i nz-icon nzType="star"
+           *ngIf="!isDefaultDashboard; else defaultRef"
+           nz-tooltip nzTooltipTitle=""></i>
+        <ng-template #defaultRef>
+          <i nz-icon nzType="star"
+             nzTheme="fill"
+             style="color: #ff6427"></i>
+        </ng-template>
+      </button>
+      <button nz-button class="dashboard-btn"
+              [class.active]="globalFilter"
+              nz-tooltip [nzTooltipTitle]="globalFilter ? '当前图表查询结果包含全局的过滤条件' : '进行全局的时间或条件过滤'"
+              (click)="showForm = !showForm">
+        <i nz-icon nzIconfont="icon-filter"></i>
+      </button>
+      <button nz-button class="dashboard-btn" nz-dropdown nzTrigger="hover" [nzDropdownMenu]="menu">
+        <i nz-icon nzType="more" nzTheme="outline"></i>
+      </button>
+      <nz-dropdown-menu #menu="nzDropdownMenu">
+        <ul nz-menu>
+          <li nz-menu-item (click)="refresh()">
+            <i nz-icon nzType="sync"></i>
+            <span ttI18n="dashboard.controls.Refresh Dashboard">Refresh Dashboard</span>
+          </li>
+          <li nz-menu-item (click)="edit()">
+            <i nz-icon nzType="edit"></i>
+            <span ttI18n="dashboard.controls.Edit Dashboard">Edit Dashboard</span>
+          </li>
+          <li nz-menu-item (click)="copy()">
+            <i nz-icon nzType="copy"></i>
+            <span ttI18n="dashboard.controls.Copy Dashboard">Copy Dashboard</span>
+          </li>
+          <li nz-menu-item (click)="pushReport()">
+            <span nz-icon nzType="container" nzTheme="outline"></span>
+            <span ttI18n="dashboard.controls.pushReporter">推送报告</span>
+          </li>
+          <li nz-menu-item>
+            <span nz-icon nzType="download" nzTheme="outline"></span>
+            <span><a [href]="exportImg" target="_blank" style="color: rgba(0, 0, 0, .65)">导出图片</a></span>
+          </li>
+          <li nz-menu-item (click)="downloadXLSX()">
+            <span nz-icon nzType="download" nzTheme="outline"></span>
+            <span>导出XLSX文档</span>
+          </li>
+          <li nz-menu-item nz-popconfirm
+              *ngIf="allowEdit"
+              nzPopconfirmTitle="确认删除吗？"
+              (nzOnConfirm)="delete()">
+            <i nz-icon nzType="delete"></i>
+            <span ttI18n="dashboard.controls.Delete Dashboard">Delete Dashboard</span>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </div>
+    <nz-collapse class="collapse" [nzBordered]="false">
+      <nz-collapse-panel [(nzActive)]="showForm" [nzShowArrow]="false">
+        <app-dashboard-form [datasetIds]="tableIds" (onSubmit)="onSubmit($event)"></app-dashboard-form>
+        <div class="collapse-bottom">
+          <button nz-button class="dashboard-btn" (click)="showForm = false">
+            <i nz-icon nzType="caret-up" nzTheme="outline"></i>
+          </button>
+        </div>
+      </nz-collapse-panel>
+    </nz-collapse>
+  </div>
+
+  <app-charts-list  [info]="info" [charts]="charts" [allowEdit]="allowEdit" [notInSplit]="!inSplitChart"></app-charts-list>
+
+</app-fox-loading>
+
+
+<nz-drawer [nzClosable]="false" [nzWidth]="isMobile ? 300 : 400" [nzVisible]="historyVisible" nzPlacement="right" [nzTitle]="drawTitle" (nzOnClose)="close()">
+  <nz-collapse class="history-list">
+    <nz-collapse-panel *ngFor="let history of dashboardHistory" [nzHeader]="h" nzActive="false">
+      <nz-list nzBordered nzSize="small">
+        <nz-list-item *ngFor="let item of history.charts" class="history-chart-record">
+          <ng-container [ngSwitch]="item.status">
+            <i nz-icon nzType="check-circle" nzTheme="outline" style="color:green" *ngSwitchCase="'SUCCESS'" nz-tooltip nzTooltipTitle="查询成功"></i>
+            <i nz-icon nzType="close-circle" nzTheme="outline" style="color:red" *ngSwitchCase="'ERROR'" nz-tooltip nzTooltipTitle="等待中"></i>
+            <i nz-icon nzType="info-circle" nzTheme="outline" style="color:orange" *ngSwitchDefault nz-tooltip nzTooltipTitle="查询失败"></i>
+          </ng-container>
+          <strong>{{item.name}}</strong>
+          <span>开始时间：{{item.start | date:  'yyyy-MM-dd hh:mm:ss'}}</span>
+          <span>结束时间：{{item.end | date: 'yyyy-MM-dd hh:mm:ss'}}</span>
+        </nz-list-item>
+      </nz-list>
+      <ng-template #h>
+        <div style="display: flex;justify-content: space-between" [style.color]="activeTime === history.time ? '#1b74da' : null">
+          <span>{{history.time | date:'yyyy-MM-dd hh:mm:ss'}} [{{timeDiff(history.time)}}] {{successCount(history)}}
+          </span>
+          <div>
+            <button nz-button nzType="link" nzSize="small" (click)="historyVisible = false;switchHistory(history)">
+              <i nz-icon nzType="eye" nzTheme="outline"></i>查看
+            </button>
+            <nz-divider nzType="vertical"></nz-divider>
+            <button nz-button nzType="link" nzSize="small" (click)="removeHistory(history)">
+              <i nz-icon nzType="clear" nzTheme="outline"></i>
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </nz-collapse-panel>
+  </nz-collapse>
+</nz-drawer>
+
+<ng-template #drawTitle>
+  <div style="display: flex;justify-content: space-between">
+    <span>当前看板查询历史</span>
+    <button nz-button nzType="link" nzSize="small" (click)="clearHistory()">
+      <i nz-icon nzType="clear" nzTheme="outline"></i>
+    </button>
+  </div>
+  <div >
+  </div>
+</ng-template>

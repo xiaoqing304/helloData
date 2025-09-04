@@ -1,0 +1,16 @@
+<nz-radio-group [(ngModel)]="type" (ngModelChange)="valueChange()" nzButtonStyle="solid">
+  <label nz-radio-button nzValue="number">数值</label>
+  <label nz-radio-button nzValue="rate">百分比</label>
+  <label nz-radio-button nzValue="custom">自定义</label>
+</nz-radio-group>
+<ng-container *ngIf="type === 'custom'">
+  <nz-input-group class="input-custom-format">
+    <input type="text" nz-input placeholder="表达式,例:$/2"
+           [class.err]="invalidExp"
+           nz-tooltip nzTooltipTitle="表达式，支持+、-、*、/及()，使用'$'表示数值变量，示例：$*100"
+           [(ngModel)]="expression" (ngModelChange)="inputChange()">
+    <input type="text" nz-input placeholder="单位"
+           nz-tooltip nzTooltipTitle="单位，示例：%" [(ngModel)]="unit" (ngModelChange)="inputChange()">
+  </nz-input-group>
+  <span class="preview" *ngIf="type === 'custom' && !invalidExp">预览($=10)：{{preview}}</span>
+</ng-container>

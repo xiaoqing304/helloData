@@ -1,0 +1,35 @@
+<div class="tt-list-wrap">
+  <cdk-virtual-scroll-viewport
+    *ngIf="filteredList.length;else empty"
+    class="tt-list-column"
+    [style.max-height]="filteredList.length && filteredList.length < 10 ? (isMobile ? filteredList.length * 32 + 51 + 'px' : filteredList.length * 32 + 'px') : null"
+    [style.width]="inputWidth"
+    [style.min-width]="inputWidth"
+    [ngStyle]="columnStyles"
+    itemSize="32" minBufferPx="200" maxBufferPx="400">
+    <ng-template [ngTemplateOutlet]="optionInputTemplate" [ngOutletContext]=""></ng-template>
+    <ng-container *cdkVirtualFor="let opt of filteredList;let i = index;">
+      <div *ngIf="!opt.hide"
+           (click)="clickSearchItem(opt)"
+           [style.width]="columnStyles?.width || inputWidth"
+           [class.focus]="compareSearch(focusSearchItem, opt)"
+           [class.active]="isChecked(opt)"
+           [class.disabled]="opt.disabled"
+           [class.is-input]="opt.isInput"
+           class="tt-option-item">
+        <div class="tt-option-content" [class.ellipsis]="ellipsis">
+          <span *ngIf="!optionTemplate; else optEl">{{opt.label}}</span>
+          <ng-template #optEl [ngTemplateOutlet]="optionTemplate" [ngTemplateOutletContext]="{$implicit:opt, index:i}"></ng-template>
+        </div>
+        <i class="tt-option-item-checked-icon" nz-icon nzType="check"></i>
+      </div>
+    </ng-container>
+  </cdk-virtual-scroll-viewport>
+  <ng-template #empty>
+    <div class="empty-wrap" [style.width]="inputWidth">
+      <nz-embed-empty
+        class="empty" nzComponentName="select"
+        *ngIf="!filteredList.length"></nz-embed-empty>
+    </div>
+  </ng-template>
+</div>

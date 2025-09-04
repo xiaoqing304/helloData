@@ -1,0 +1,8 @@
+<div class="override-pick" [class.disabled]="disabled" #elRef (click)="showPicker()">
+  <span *ngIf="valueText" style="text-overflow:hidden ;width: 200px;">{{valueText}}</span>
+  <span *ngIf="!valueText" class="placeholder">{{placeholder}}</span>
+  <i *ngIf="value" class="clear-btn" nz-icon nzType="close-circle" (click)="clearValue($event)"></i>
+</div>
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <app-date-pick-overlay class="pick-overlay" [(ngModel)]="value" (ngModelChange)="valueChange()"></app-date-pick-overlay>
+</ng-template>

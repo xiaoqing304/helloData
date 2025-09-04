@@ -1,0 +1,47 @@
+<div class="dashboard-row" [style.grid-template-columns]="gridCol">
+  <div class="dashboard-item app-animation-rotate-inout" *ngFor="let item of row" [style.border-bottom]="isMyDashboard(item) ? '2px solid #a6c703' : ''">
+    <div class="dashboard-item-container" [routerLink]="['/analysis/dashboard/' + item.dashboard_id]">
+      <div class="card-head">
+        <h3 class="ellipsis">{{item.name}}</h3>
+        <i nz-icon nzType="star"
+           *ngIf="!isDefaultDashboard(item); else defaultRef"
+           (click)="toggleDefault($event, item)"
+           nz-tooltip nzTooltipTitle="设为默认看板"></i>
+        <ng-template #defaultRef>
+          <i nz-icon nzType="star"
+             nzTheme="fill"
+             style="color: #ff6427"
+             (click)="toggleDefault($event, item)"
+             nz-tooltip nzTooltipTitle="取消默认看板"></i>
+        </ng-template>
+      </div>
+      <div class="card-middle">
+        <div>
+          <span>图表数量：</span>
+          <span class="chart-count">{{item.chart_count}}</span>
+        </div>
+        <!--            <div>-->
+        <!--              <span>更新时间: </span>-->
+        <!--              <span>{{item.update_time | date:'yyyy-MM-dd HH:mm:ss'}}</span>-->
+        <!--            </div>-->
+        <!--            <div>-->
+        <!--              <span>创建人：</span>-->
+        <!--              <span>{{item.creator}}</span>-->
+        <!--            </div>-->
+      </div>
+      <div class="card-footer">
+        <span *ngIf="isMyDashboard(item);else creatorRef" style="font-weight: bolder;color: #a6c703">我的</span>
+        <ng-template #creatorRef>
+          <span>{{item.creator}}</span>
+        </ng-template>
+        <div class="actions" (click)="$event.stopPropagation();">
+          <i nz-icon
+             nzType="edit"
+             nz-tooltip
+             nzTooltipTitle="编辑"
+             (click)="edit(item)"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

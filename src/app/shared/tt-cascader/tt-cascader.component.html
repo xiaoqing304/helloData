@@ -1,0 +1,78 @@
+<div class="value-content-wrap"
+     #trigger="cdkOverlayOrigin"
+     [class.disabled]="disabled"
+     [class.focus]="open"
+     [class.is-single]="!multiple"
+     cdk-overlay-origin
+     [style.width]="width"
+     [style.min-width]="width"
+     [style.max-width]="width"
+     (click)="clickHandler($event)">
+  <div class="value-content-inner" [class.on-input]="onInput">
+    <ng-container *ngIf="!multiple; else multipleRef">
+      <div class="value-text ellipsis" *ngIf="!inputValue">
+        <span *ngIf="!contentTemplate; else contentEl">{{valueText}}</span>
+        <ng-template #contentEl
+                     [ngTemplateOutlet]="contentTemplate"
+                     [ngTemplateOutletContext]="{$implicit:values, checkedOptions: checkedOptions}"></ng-template>
+      </div>
+      <ng-template [ngTemplateOutlet]="inputRef"></ng-template>
+    </ng-container>
+    <ng-template #multipleRef>
+      <div class="value-text-multiple">
+        <span class="value-item-label" *ngFor="let item of checkedOptions;let i = index">
+          <ng-container *ngIf="!contentTemplate; else contentEl">
+            {{getValueText(item)}}
+          </ng-container>
+          <ng-template
+            #contentEl
+            [ngTemplateOutlet]="contentTemplate"
+            [ngTemplateOutletContext]="{$implicit: getOptVal(item), index: i}"></ng-template>
+          <i nz-icon nzType="close" (click)="removeVal($event, i)"></i>
+        </span>
+        <ng-template [ngTemplateOutlet]="inputRef"></ng-template>
+      </div>
+    </ng-template>
+    <ng-template #inputRef>
+      <input #inputEl
+             type="text" nz-input
+             [class.search-input-multiple]="multiple"
+             [class.search-input]="!multiple"
+             [style.pointer-events]="!open ? 'none' : 'default'"
+             [(ngModel)]="inputValue"
+             [disabled]="disabled"
+             (focus)="focusHandler($event)"
+             (blur)="blurHandler()"
+             (ngModelChange)="inputChange()"
+             [placeholder]="!values || !values.length ? placeHolder : ''"/>
+    </ng-template>
+  </div>
+  <i class="tt-icon" [class.open]="open" nz-icon nzType="down"></i>
+  <i *ngIf="showClear && values?.length" class="tt-clear"
+     nz-icon nzType="close-circle"
+     nzTheme="fill" (click)="clearValue($event)"></i>
+</div>
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <tt-option-list
+    [class.is-mobile]="isMobile"
+    (click)="clickMenu($event)"
+    [multiple]="multiple"
+    [maxCount]="maxCount"
+    [values]="values"
+    [disabled]="disabled"
+    [options]="options"
+    [openFirst]="openFirst"
+    [inputWidth]="isMobile ? '100%' : inputWidth + 'px'"
+    [compareWith]="compareWith"
+    [searchText]="inputValue"
+    [allowChecked]="allowChecked"
+    [columnStyles]="columnStyles"
+    [matchProperties]="matchProperties"
+    [searchColumnStyles]="searchColumnStyles"
+    [searchFilterString]="searchFilterString"
+    [searchOptionTemplate]="searchOptionTemplate"
+    [cascaderOptionTemplate]="optionTemplate"
+    (valueChange)="checkedChange($event)">
+  </tt-option-list>
+</ng-template>
+

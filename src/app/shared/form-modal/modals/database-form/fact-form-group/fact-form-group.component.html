@@ -1,0 +1,105 @@
+<div [formGroup]="formGroup">
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>数据源名称</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <input nz-input formControlName="alias" placeholder="不超过20个字" [maxLength]="20"/>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>时间分区列</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="dt_column"></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>行为主体</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="actor_columns" isMulti></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24">
+      <span>时间戳字段</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="timestamp_column"></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>排序字段</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="sort_columns" isMulti></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>JSON列</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="json_columns" isMulti></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>事件列</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <app-column-select [tableName]="parentForm.get('table_name').value" formControlName="event_column"></app-column-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>文件数量</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <nz-input-number formControlName="file_num" [nzStep]="1" [nzMin]="1"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>分桶数量</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <nz-input-number formControlName="bucket_num" [nzStep]="formGroup.get('file_num').value" [nzMin]="formGroup.get('file_num').value"></nz-input-number>
+      <span style="font-size: 12px;margin-left: 10px;color: #888;">文件数量的整数倍</span>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>Wiki</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <input nz-input formControlName="wiki_url" placeholder="请输入Wiki地址"/>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+      <span>描述</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="18" [nzXs]="24">
+      <textarea nz-input formControlName="comment" placeholder="请输入"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+</div>

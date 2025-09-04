@@ -1,0 +1,94 @@
+<!-- 弹窗 -->
+<nz-modal [nzContent]="modalContentTpl"
+          [nzVisible]="visible"
+          [nzTitle]="i18nText('funnel.modal.title.' + mode) || (mode + 'Funnel')"
+          (nzOnCancel)="handleCancel()"
+          [nzOkLoading]="requestLoading"
+          [nzOkDisabled]="mode === 'Edit' && !allowEdit"
+          (nzOnOk)="handleOk()"
+          nzWidth="960px" >
+  <ng-template #modalContentTpl>
+    <nz-spin class="spin-wrap" [nzSpinning]="infoLoading" *ngIf="form">
+      <form nz-form [formGroup]="form">
+        <nz-form-item style="margin-bottom: 4px;">
+          <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+            <span ttI18n="funnel.modal.form.Name">Name</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="7" [nzXs]="24" nzHasFeedback>
+            <input nz-input formControlName="name" placeholder="funnel 名称不能有重复"
+                   ttI18n ttI18nPlaceholder="funnel.modal.form.Name.placeholder"
+                   [disabled]="namePlaceControl"
+                   [readOnly]="namePlaceControl">
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item style="margin-bottom: 4px;">
+          <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+            <span ttI18n="funnel.modal.form.Dataset">Dataset</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="7" [nzXs]="24">
+            <nz-select formControlName="table" [compareWith]="tableCompare"
+                       [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                       [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true">
+              <nz-option *ngFor="let x of (dataset|async)" [nzLabel]="x.alias" [nzValue]="x"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item style="margin-bottom: 4px;">
+          <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+            <span ttI18n="funnel.modal.form.For Each">For Each</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="7" [nzXs]="24">
+            <nz-select formControlName="actor" [compareWith]="compareFn"
+                       [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                       [nzDropdownMatchSelectWidth]="false" [nzShowSearch]="true"
+                       [nzAllowClear]="true">
+              <nz-option *ngFor="let x of form.get('actor_key').value" [nzLabel]="x.alias" [nzValue]="x">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item style="margin-bottom: 4px;">
+          <nz-form-control [nzSm]="24" [nzXs]="24">
+            <app-funnel-filter [group]="form" name="steps" [isFilterGroup]="true" [show]="true" [filterGroup]="form.get('steps')">
+            </app-funnel-filter>
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- global filter -->
+        <nz-form-item style="background:#f9fcff;margin-bottom: 0;">
+          <div style="width:100%">
+            <div style="font-size: 20px; margin: 10px;" ttI18n="funnel.modal.form.Funnel Settings">Funnel Settings</div>
+            <nz-divider style="margin: 10px 0 16px;"></nz-divider>
+            <nz-row nzType="flex" style="align-items: center">
+              <nz-col style="margin: 0 10px;">
+                <span ttI18n="funnel.modal.form.All events happen within">All events happen within</span>
+              </nz-col>
+              <nz-col [class.ant-form-item-has-error]="form.get('time_window').hasError('required')">
+                <nz-cascader style="width: 100%" formControlName="time_window" [nzShowSearch]="true" [nzOptions]="timeWindow"
+                             [nzLabelRender]="cascaderTpl"
+                             [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'">
+                </nz-cascader>
+                <ng-template #cascaderTpl let-labels="labels">
+                  <ng-container>
+                    <span *ngIf="labels.length==2">{{labels[1]}}&nbsp;</span>
+                    <span style="color: #00a0e9;">{{labels[0]}}</span>
+                  </ng-container>
+                </ng-template>
+              </nz-col>
+            </nz-row>
+            <label nz-checkbox formControlName="restart_on_first_state" style="margin: 10px;">
+              <span ttI18n="funnel.modal.form.Reset funnel if event matches Step 1">Reset funnel if event matches Step 1.</span>
+            </label>
+            <nz-divider style="margin: 2px;"></nz-divider>
+            <div style="font-size: 16px; margin: 10px;" ttI18n="funnel.modal.form.Global Filters">Global Filters</div>
+            <label nz-checkbox formControlName="filter_need" style="margin: 10px;">
+              <span ttI18n="funnel.modal.form.Basic">Basic</span>
+            </label>
+            <app-funnel-filter [group]="form" name="funnel_filter" [isFilterGroup]="false" [filterGroup]="form.get('funnel_filter')"
+                               [show]="form.get('filter_need').value"></app-funnel-filter>
+          </div>
+        </nz-form-item>
+      </form>
+    </nz-spin>
+  </ng-template>
+</nz-modal>

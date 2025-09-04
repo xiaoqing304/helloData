@@ -1,0 +1,9 @@
+<div cdkDropList class="drag-tab-list" (cdkDropListDropped)="drop($event)" cdkDropListOrientation="horizontal">
+  <div class="drag-tab-item" *ngFor="let tab of tabList;let i=index"
+       [class.drag-tab-active]="current === tab"
+       (click)="clickHandler(tab)"
+       cdkDrag>
+    <span *ngIf="!titleTemplate">{{tab}}</span>
+    <template [ngTemplateOutlet]="titleTemplate" [ngTemplateOutletContext]="{$implicit:tab, index: i}"></template>
+  </div>
+</div>

@@ -1,0 +1,197 @@
+@import "src/varible.less";
+
+:host {
+  display: block;
+  padding: 8px;
+  height: 100%;
+}
+:host > nz-layout {
+  min-height: 100%;
+}
+
+.slider {
+  background: #fff;
+  border-radius: 4px;
+  &:not(.expand-form) {
+    ::ng-deep .logical-operator {
+      flex: 0 0 30px;
+      .logical-operator-btn {
+        transform: scale(.8);
+      }
+    }
+  }
+}
+.dynamic-delete-button {
+  cursor: pointer;
+  position: relative;
+  top: 4px;
+  font-size: 24px;
+  color: #999;
+  transition: all 0.3s;
+}
+
+.dynamic-delete-button:hover {
+  color: #777;
+}
+
+.gutter-box {
+  background: #1b74da;
+  padding: 5px 0;
+}
+
+.filter-group {
+  padding: 2px;
+  margin: 2px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+}
+
+[nz-dropdown] {
+  margin: 0;
+}
+
+.layout-container {
+  position: sticky;
+  top: 8px;
+  left: 0;
+  margin-left: 8px;
+  height: calc(100vh - 60px);
+  background: #fff;
+  overflow: visible;
+  nz-content {
+    flex: 1;
+  }
+  .explore-tabs {
+    position: sticky;
+    top: 0;
+    flex-basis: 54px;
+    z-index: 99;
+    width: 100%;
+  }
+}
+
+.layout-container ::ng-deep .ant-tabs-bar {
+  background: #f0f2f5;
+  border-bottom-color: #fff;
+}
+
+.layout-container ::ng-deep .ant-tabs-card .ant-tabs-bar .ant-tabs-tab {
+  border-color: transparent;
+  background: transparent;
+  padding-right: 0;
+}
+
+.layout-container ::ng-deep .ant-tabs-card .ant-tabs-bar .ant-tabs-tab-active {
+  border-color: #fff;
+  background: #fff;
+}
+
+.tab-content-wrap {
+  padding: 0 16px;
+}
+
+.tab-btn-container {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tab-charts-container {
+  position: relative;
+  padding-top: 10px;
+}
+
+.tip-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tab-charts-container ::ng-deep .ant-progress-bg {
+  background-image: linear-gradient(to right, rgb(16, 142, 233) 0%, rgb(135, 208, 104) 100%);
+}
+.tab-charts-container ::ng-deep .ant-skeleton-header {
+  padding: 0;
+}
+.tab-charts-container ::ng-deep .ant-table-rep__title.ng-star-inserted {
+  display: none;
+}
+
+.layout-container ::ng-deep .ant-tabs-tab.ng-star-inserted:not(:first-child):not(.ant-tabs-tab-active):after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 16px;
+  width: 1px;
+  background: #cecece;
+  transform: translateY(-50%);
+}
+.layout-container ::ng-deep .ant-tabs-tab-active+.ant-tabs-tab:after {
+  display: none;
+}
+.path-download {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+
+.download-drop-menu li {
+  font-size: 12px;
+  padding: 2px 10px;
+}
+
+button + button {
+  margin-left: 10px;
+}
+.explore-btn {
+  height: 32px;
+  width: 32px;
+  border-radius: 0;
+  border-color: @normal-color;
+  margin: 0;
+  & + .explore-btn {
+    margin-left: 0;
+    border-left-width: 0;
+  }
+}
+
+.percent-picker {
+  label {
+    border-radius: 0;
+    border-color: @normal-color;
+  }
+  span {
+    font-size: 12px;
+  }
+}
+
+::ng-deep .percent-picker.ant-radio-group-solid .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  border-color: @primary-color;
+}
+
+.slider-toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  &:hover {
+    box-shadow: 1px 0 2px 0 @primary-color;
+    .slider-toggle-icon {
+      box-shadow: 1px 0 2px 0 @primary-color;
+    }
+  }
+  .slider-toggle-icon {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: @primary-color;
+  }
+}

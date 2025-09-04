@@ -1,0 +1,21 @@
+<div class="measure-item" *ngFor="let control of aggregators.controls; let i = index">
+  <div class="measure-select-wrap">
+    <app-measure-select
+      [group]="group"
+      [formGroup]="control"
+      [tableId]="group.get('table').value"
+      [filterRules]="filterRules"
+      [disableDim]="disableDim"
+      [measureList]="measureFunc"
+    ></app-measure-select>
+  </div>
+  <i *ngIf="aggregators?.length > 1" nz-icon nzType="minus-circle-o" class="del-icon" (click)="removeMeasureForm(i)"></i>
+</div>
+<div style="height: 22px;" *ngIf="!disableAddMeasure && !isCompoundMetric">
+  <button nz-button
+          nzType="link" class="gray-link-btn" (click)="addMeasureForm(aggregators)">
+    <i nz-icon nzType="plus-circle"></i>
+    <span ttI18n="explore.form.button.AddMeasure">Add Measure</span>
+  </button>
+</div>
+

@@ -1,0 +1,157 @@
+<div class="title-content">
+  <span>字段</span>
+  <div class="filter-content">
+    <nz-radio-group *ngIf="isEntityCate; else tagR" [(ngModel)]="isOwner" (ngModelChange)="filterList()" nzSize="small" nzButtonStyle="solid"  style="min-width: 80px">
+      <label nz-radio-button [nzValue]="true">我的</label>
+      <label nz-radio-button [nzValue]="false">全部</label>
+    </nz-radio-group>
+    <ng-template #tagR>
+      <nz-select nzPlaceHolder="筛选标签" nzSize="small" nzMode="multiple" [nzDropdownMatchSelectWidth]="false" style="min-width: 120px"
+                 [(ngModel)]="filterParam.type" (ngModelChange)="filterList()">
+        <nz-option [nzLabel]="i18nText('meta.table.column.Shard Key')" nzValue="actor_key"></nz-option>
+        <nz-option [nzLabel]="i18nText('meta.table.column.Aggregable')" nzValue="aggregable"></nz-option>
+        <nz-option [nzLabel]="i18nText('meta.table.column.Time Key')" nzValue="time_key"></nz-option>
+        <nz-option [nzLabel]="i18nText('meta.table.column.Groupable')" nzValue="groupable"></nz-option>
+      </nz-select>
+    </ng-template>
+    <nz-input-group [nzSuffix]="suffixIconSearch" nzSize="small" style="min-width: 120px">
+      <input type="text" nz-input placeholder="筛选名称"
+             [(ngModel)]="filterParam.keyword" (ngModelChange)="filterList()"/>
+    </nz-input-group>
+    <ng-template #suffixIconSearch>
+      <i nz-icon nzType="search"></i>
+    </ng-template>
+    <button nz-button nzType="primary" nzSize="small" (click)="editField()">
+      <span ttI18n="meta.dataset.button.Add Derived Column"></span>
+    </button>
+  </div>
+</div>
+
+
+<nz-spin class="main-list-content" [nzSpinning]="loading">
+  <div class="example-list" #element>
+    <div class="top-list" cdkDropList [cdkDropListSortingDisabled]="disableSort" (cdkDropListDropped)="drop($event)">
+      <div class="example-box"
+           *ngFor="let item of topList"
+           [style.width]="element.offsetWidth + 'px'"
+           [class.top]="item.sort"
+           [class.checked]="item.checked"
+           (cdkDragStarted)="inDrag = item.field"
+           (cdkDragReleased)="dragReleased(item.field)"
+           (cdkDragEnded)="inDrag = null"
+           [cdkDragDisabled]="!isSuperman || isMulti && !item.checked"
+           (click)="isMulti && checkItem(item)"
+           cdkDragPreviewClass="field-drag-preview"
+           cdkDrag>
+        <div class="fields-info">
+          <label nz-checkbox *ngIf="isMulti" [nzDisabled]="!isRealColumn(item.field.field_type)" [ngModel]="item.checked" (nzCheckedChange)="checkItem(item)"></label>
+          <ng-container [ngTemplateOutlet]="itemInfo" [ngTemplateOutletContext]="{$implicit: item.field}"></ng-container>
+        </div>
+        <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item, topList: true}"></ng-container>
+        <ng-template cdkDragPreview [matchSize]="!isMulti">
+          <div>
+            <nz-badge *ngIf="isMulti" [nzCount]="checkedCount" [nzOverflowCount]="99999">
+              <i nz-icon nzType="switcher" nzTheme="outline" style="font-size: 28px"></i>
+            </nz-badge>
+
+            <div *ngIf="!isMulti" class="example-box drag-preview" [style.transform]="overCategory ? 'scale(.6)' : null">
+              <ng-container [ngTemplateOutlet]="itemInfo" [ngTemplateOutletContext]="{$implicit: item.field}"></ng-container>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+    <cdk-virtual-scroll-viewport
+      class="scroll-viewport" itemSize="43"
+      cdkDropList [cdkDropListSortingDisabled]="true">
+      <div class="example-box"
+           *cdkVirtualFor="let item of others"
+           [style.width]="element.offsetWidth + 'px'"
+           [class.top]="item.sort"
+           [class.checked]="item.checked"
+           (cdkDragStarted)="inDrag = item.field"
+           (cdkDragReleased)="dragReleased(item.field)"
+           (cdkDragEnded)="inDrag = null"
+           [cdkDragDisabled]="!isSuperman || !isRealColumn(item.field.field_type) || isMulti && !item.checked"
+           (click)="isMulti && checkItem(item)"
+           cdkDragPreviewClass="field-drag-preview"
+           cdkDrag>
+        <div class="fields-info">
+          <label nz-checkbox *ngIf="isMulti" [nzDisabled]="!isRealColumn(item.field.field_type)" [ngModel]="item.checked" (nzCheckedChange)="checkItem(item)"></label>
+          <ng-container [ngTemplateOutlet]="itemInfo" [ngTemplateOutletContext]="{$implicit: item.field}"></ng-container>
+        </div>
+        <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item}"></ng-container>
+        <ng-template cdkDragPreview [matchSize]="!isMulti">
+          <div style="pointer-events: none">
+            <nz-badge *ngIf="isMulti" [nzCount]="checkedCount" [nzOverflowCount]="99999">
+              <i nz-icon nzType="switcher" nzTheme="outline" style="font-size: 28px"></i>
+            </nz-badge>
+
+            <div *ngIf="!isMulti" class="example-box drag-preview" [style.transform]="overCategory ? 'scale(.6)' : null">
+              <ng-container [ngTemplateOutlet]="itemInfo" [ngTemplateOutletContext]="{$implicit: item.field}"></ng-container>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+      <div class="example-box empty" *ngIf="!topList.length && !others.length">
+        <div class="fields-info">暂无数据</div>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </div>
+</nz-spin>
+
+
+<div class="list-footer">
+  <button nz-button nzSize="small"
+          *ngIf="isSuperman"
+          [nzType]="isMulti ? 'primary' : 'link'"
+          style="margin-right: 16px;"
+          (click)="toggleCheckMulti()">
+    {{isMulti ? '取消' : ''}}多选
+  </button>
+  <ng-container *ngIf="isMulti">
+    <label nz-checkbox [ngModel]="checkedAll" [nzIndeterminate]="indeterminate" (nzCheckedChange)="toggleCHeckAll()">
+      <button nz-button nzType="link" nzSize="small" style="padding: 0;">全选</button>
+    </label>
+    <button nz-button nzType="link" nzSize="small" (click)="checkReverse()">反选</button>
+  </ng-container>
+</div>
+<ng-template #itemInfo let-data>
+  <div class="fields-info">
+    <span class="field-name" (mousedown)="$event.stopPropagation();">{{data.alias}}</span>
+    <app-official-tag *ngIf="data.official"></app-official-tag>
+    <nz-tag *ngIf="data.actor_key" nzColor="gold"><span ttI18n="meta.table.column.Shard Key">Shard Key</span></nz-tag>
+    <nz-tag *ngIf="data.aggregable" nzColor="blue"><span ttI18n="meta.table.column.Aggregable">Aggregable</span></nz-tag>
+    <nz-tag *ngIf="data.time_key" nzColor="geekblue"><span ttI18n="meta.table.column.Time Key">Time Key</span></nz-tag>
+    <nz-tag *ngIf="data.groupable" nzColor="purple"><span ttI18n="meta.table.column.Groupable">Groupable</span></nz-tag>
+    <nz-tag *ngIf="data.isOwner" nzColor="#a6c703"><span>我的</span></nz-tag>
+<!--    <nz-tag *ngIf="data.field_type === 'derived_column'" nzColor="magenta">衍生字段</nz-tag>-->
+    <span class="desc">{{data.description}}</span>
+  </div>
+</ng-template>
+
+<ng-template #actions let-item let-topList="topList">
+  <div class="fields-actions">
+    <button *ngIf="!topList && isSuperman && !item.entityInfo && !isBlank(categoryId) && !isMulti"
+            nz-button nzType="link" nzSize="small"
+            nz-tooltip nzTooltipTitle="置顶"
+            (click)="tooltip.hide();setTop(item)" #tooltip="nzTooltip">
+      <i nz-icon nzType="vertical-align-top" nzTheme="outline"></i>
+    </button>
+    <button *ngIf="topList && isSuperman && !isBlank(categoryId) && !isMulti" nz-button nzType="link" nzSize="small"
+            nz-tooltip nzTooltipTitle="取消置顶" style="position: relative"
+            (click)="tooltip.hide();cancelTop(item)" #tooltip="nzTooltip">
+      <i nz-icon nzType="vertical-align-top" nzTheme="outline"></i>
+      <i nz-icon nzType="stop" nzTheme="outline" class="cancel-top"></i>
+    </button>
+    <button *ngIf="item.field.field_type !== 'composite_metric'" nz-button nzType="link" nzSize="small" (click)="editField(item.field)"><i nz-icon nzType="edit"></i></button>
+    <button *ngIf="item.entityInfo" nz-button nzType="link" nzSize="small" (click)="editField(item.field, true)"><i nz-icon nzType="copy"></i></button>
+    <button *ngIf="(item.entityInfo?.creator === username || isSuperman) && allowDelete(item.field)"
+            nz-button nzType="link" nzSize="small"
+            nz-popconfirm nzPopconfirmTitle="确认删除吗？"
+            (nzOnConfirm)="deleteField(item.field)"
+            (click)="$event.stopPropagation()">
+      <i nz-icon nzType="delete"></i>
+    </button>
+  </div>
+</ng-template>

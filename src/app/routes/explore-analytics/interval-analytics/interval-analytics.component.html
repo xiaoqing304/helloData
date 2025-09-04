@@ -1,0 +1,144 @@
+
+<app-common-container pageName="新建间隔分析"
+                      [dashboardChart]="dashboardChart"
+                      (onClickQuery)="query()"
+                      (onClickSave)="pin($event.saveAs)"
+                      [showSave]="curTab.chartOriginData"
+                      [leftTemplate]="leftForm"
+                      [chartResult]="chartResult">
+
+  <ng-container *ngIf="!isHorizontal" [ngTemplateOutlet]="topControlRef"></ng-container>
+  <div class="chart-container" >
+    <div *ngIf="(state === LoadState.Initial || state === LoadState.Canceled) && (!isMobile || isHorizontal)" class="help-tip">
+      <ol>
+        <li>选择分布属性或事件</li>
+        <li>通过「维度对比」和 「人群对比」来进行比较</li>
+        <li>通过「全局过滤条件」来缩小分析范围</li>
+        <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+      </ol>
+    </div>
+
+    <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+      <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                         (stateChange)="chartStateChange($event)"
+                         disableViewSwitch disableAutoSize showDownload #chartComponent>
+      </app-explore-chart>
+      <app-interval-table [dataSource]="chartComponent.sourceData" [formData]="curTab.formData" (stateChange)="checkedChange($event)"></app-interval-table>
+    </nz-spin>
+
+    <ng-container *ngIf="state === LoadState.Running">
+      <!-- 排队提示信息 -->
+      <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+      <!-- 进度条 -->
+      <app-custom-progress
+        *ngIf="!curTab.wait_message"
+        [percent]="curTab.task_percent"
+        (change)="curTab.task_percent = $event"
+        style="height: 30px;"
+        strokeWidth="12"></app-custom-progress>
+
+      <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+    </ng-container>
+
+    <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+    <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+            (click)="cancelQuery()" >
+      <span>取消</span>
+    </button>
+    <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+  </div>
+</app-common-container>
+
+<ng-template #leftForm>
+  <ng-container *ngIf="isHorizontal" [ngTemplateOutlet]="topControlRef" [ngTemplateOutletContext]="{inDraw: true}"></ng-container>
+  <div class="left-form">
+    <app-interval-form></app-interval-form>
+  </div>
+
+</ng-template>
+<ng-template #topControlRef let-inDraw="inDraw">
+  <div class="top-control" [formGroup]="form" [class.in-draw]="inDraw" [class.is-horizontal]="isMobile && isHorizontal && !inDraw">
+
+    <nz-form-item>
+      <nz-form-label *ngIf="isMobile">视图类型</nz-form-label>
+      <nz-form-control>
+        <i *ngIf="isMobile && form.get('view').value !== ViewStyle.time" class="d-setting-control" style="float: right;margin: 5px 10px 0;" nz-icon nzType="setting" nz-popover nzTrigger="click" [nzContent]="setting"></i>
+      </nz-form-control>
+    </nz-form-item>
+    <div style="display: flex;">
+        <i *ngIf="!isMobile && form.get('view').value !== ViewStyle.time" class="d-setting-control" nz-icon nzType="setting" nz-popover nzTrigger="click" [nzContent]="setting" class="setting"></i>
+        <ng-template #setting>
+          <ng-container *ngIf="form.get('view').value === ViewStyle.box">
+            <nz-row class="flex_c1 children_gap_10">
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>最小值</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number formControlName="min"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>最大值</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number formControlName="max"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+            </nz-row>
+            <nz-row class="flex_c1 children_gap_10">
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>低位</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number formControlName="low"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>高位</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number formControlName="high"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+            </nz-row>
+            <nz-row class="flex_c1 children_gap_10">
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>中位</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number formControlName="middle"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col>
+                <nz-form-item>
+                  <nz-form-label>平均</nz-form-label>
+                  <nz-form-control>
+                    <nz-switch formControlName="avg"></nz-switch>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+            </nz-row>
+          </ng-container>
+        </ng-template>
+        <nz-form-item>
+          <nz-form-label >时间</nz-form-label>
+          <nz-form-control>
+            <app-time-override-picker formControlName="time"></app-time-override-picker>
+          </nz-form-control>
+        </nz-form-item>
+    </div>
+
+    <nz-badge *ngIf="state === LoadState.Success" nzDot [nzShowDot]="hitCache" nz-tooltip class="refresh-btn" [nzTooltipTitle]="timeStamp">
+      <button type="button" nz-button nzType="link" (click)="refresh()">
+        <i nz-icon nzType="sync"></i>
+      </button>
+    </nz-badge>
+  </div>
+</ng-template>
+

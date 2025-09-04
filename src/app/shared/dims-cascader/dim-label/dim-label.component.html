@@ -1,0 +1,52 @@
+<span *ngIf="needGroupTag && !showPoint"
+      class="select-group-tag"
+      [style.background]="background" [ttI18n]="'fields.category.' + groupTag">{{groupTag}}</span>
+<i *ngIf="showPoint" class="color-pointer" style="transform: translateY(0)" [style.background]="background"></i>
+<ng-container *ngIf="!needDesc; else descRef">
+  <span *ngIf="data.deleted" [style.font-size]="size + 'px'">[已弃用]</span>
+  <span [style.text-decoration]="data.deleted ? 'line-through' : ''" [style.font-size]="size + 'px'"
+        nz-tooltip [nzTooltipTitle]="tip">{{alias || ''}}</span>
+  <ng-template #tip>
+    <span *ngIf="!showPoint && !needGroupTag; else defaultPoint"
+          class="select-group-tag"
+          [style.background]="background"
+          [ttI18n]="'fields.category.' + groupTag">{{groupTag}}</span>
+    <ng-template #defaultPoint>
+      <i class="color-pointer" style="transform: translateY(0)" [style.background]="background"></i>
+    </ng-template>
+    <span class="select-field-name">{{alias}}</span>
+    <app-official-tag *ngIf="isOfficial"></app-official-tag>
+    <span *ngIf="derivedCol" class="derived-col">[衍生字段]</span>
+    <span *ngIf="data.field_type === 'crowd'" class="select-field-desc">人数: {{data.crowd_size}}</span>
+    <button nz-button nzType="link" nzSize="small"
+            *ngIf="canEdit"
+            (click)="showDetailInfo($event)">
+      <i nz-icon nzType="edit" nzTheme="outline"></i>
+    </button>
+    <button *ngIf="showInfo" (click)="onClickInfo.emit($event)" nz-button type="button" nzType="link" nzSize="small">
+      <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+    </button>
+    <ng-container *ngIf="data.description">
+      <br>
+      <span class="select-field-desc" style="color: rgba(0, 0, 0, .65)">{{data.description}}</span>
+    </ng-container>
+  </ng-template>
+</ng-container>
+<ng-template #descRef>
+  <span class="select-field-name">{{alias}}</span>
+  <app-official-tag *ngIf="isOfficial"></app-official-tag>
+  <span *ngIf="derivedCol" class="derived-col">[衍生字段]</span>
+  <span *ngIf="data.field_type === 'crowd'" class="select-field-desc">人数: {{data.crowd_size}}</span>
+  <button
+    *ngIf="canEdit"
+    nz-button nzType="link" nzSize="small"
+    (click)="showDetailInfo($event)">
+    <i nz-icon nzType="edit" nzTheme="outline"></i>
+  </button>
+  <button *ngIf="showInfo" (click)="onClickInfo.emit($event)" nz-button type="button" nzType="link" nzSize="small">
+    <span nz-icon nzType="info-circle" nzTheme="outline"></span>
+  </button>
+  <span *ngIf="data.description"
+        nz-tooltip nzTooltipTitle="{{data.description}}"
+        class="select-field-desc">{{ data.description }}</span>
+</ng-template>

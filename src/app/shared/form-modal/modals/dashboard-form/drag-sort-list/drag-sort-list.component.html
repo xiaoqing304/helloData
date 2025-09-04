@@ -1,0 +1,19 @@
+<div cdkDropList class="drag-sort-list" (cdkDropListDropped)="drop($event)">
+  <div class="drag-box" *ngFor="let item of list;let i = index;" cdkDrag>
+    <div class="drag-box-content ellipsis">
+      <i class="drag-pointer" nz-icon nzType="drag" nzTheme="outline" cdkDragHandle></i>
+      <ng-container [ngTemplateOutlet]="itemRef" [ngTemplateOutletContext]="{$implicit: item, index: i}"></ng-container>
+    </div>
+    <div class="btn">
+      <button nz-button nzSize="small" nzType="link" (click)="onEdit(item)">
+        <i nz-icon nzType="edit"></i>
+      </button>
+      <button nz-button nzSize="small" nzType="link"
+              nz-popconfirm
+              nzPopconfirmTitle="确认删除吗？"
+              (nzOnConfirm)="onClose(item)">
+        <i nz-icon nzType="close"></i>
+      </button>
+    </div>
+  </div>
+</div>

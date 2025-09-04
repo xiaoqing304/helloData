@@ -1,0 +1,10 @@
+.values-select {
+  display:flex;
+  flex: 1;
+  margin-left: 20px
+}
+.flex-center {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}

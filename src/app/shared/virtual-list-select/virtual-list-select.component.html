@@ -1,0 +1,47 @@
+<nz-select
+  class="virtual-select-wrap"
+  style="width: 100%"
+  nzNoAnimation
+  [nzMode]="nzMode"
+  [ngModel]="value"
+  [nzCustomTemplate]="nzCustomTemplate"
+  [nzDropdownRender]="dropEl"
+  [nzSize]="nzSize"
+  [nzOpen]="open"
+  [nzDropdownClassName]="dropClass"
+  [nzDropdownMatchSelectWidth]="nzDropdownMatchSelectWidth"
+  [nzDropdownStyle]="nzDropdownStyle"
+  [nzAllowClear]="nzAllowClear"
+  [nzShowSearch]="nzShowSearch"
+  [nzAutoFocus]="nzAutoFocus"
+  [nzPlaceHolder]="nzPlaceHolder"
+  [nzMaxTagCount]="nzMaxTagCount"
+  [nzSuffixIcon]="nzSuffixIcon"
+  [nzClearIcon]="nzClearIcon"
+  [nzRemoveIcon]="nzRemoveIcon"
+  [nzShowArrow]="nzShowArrow"
+  [compareWith]="compareWith"
+  [nzServerSearch]="true"
+  [nzDisabled]="nzDisabled"
+  [nzMaxTagPlaceholder]="nzMaxTagPlaceholder"
+  (ngModelChange)="modalChange($event)"
+  (nzOpenChange)="openChange($event)"
+  (nzOnSearch)="onSearch($event)"
+  (nzBlur)="onBlur($event)"
+  (nzFocus)="onFocus($event)"
+>
+  <nz-option *ngFor="let item of selectedList" [nzValue]="item.nzValue" [nzLabel]="item.nzLabel" nzHide></nz-option>
+</nz-select>
+<ng-template #dropEl>
+  <cdk-virtual-scroll-viewport
+    (scrolledIndexChange)="onScroll($event)" itemSize="32" minBufferPx="200" maxBufferPx="400"
+    class="scroll-viewport" [style.maxHeight]="viewHeight + 'px'" [style.minWidth]="contentMinWidth + 'px'">
+    <ng-container *cdkVirtualFor="let item of filterOption;let i = index;">
+      <ng-template [ngTemplateOutlet]="optionTemplate" [ngTemplateOutletContext]="{$implicit:item, index:i}"></ng-template>
+    </ng-container>
+    <ng-content *ngIf="!(filterSub | async)"></ng-content>
+    <nz-embed-empty
+      class="empty" nzComponentName="select"
+      *ngIf="nzMode !== 'tags' && !filterOption.length"></nz-embed-empty>
+  </cdk-virtual-scroll-viewport>
+</ng-template>

@@ -1,0 +1,30 @@
+<nz-input-group class="input-group" nzSize="small" [nzSuffix]="suffixIconSearch">
+  <input class="search-input" nzSize="small" type="text" nz-input [disabled]="disabled" [(ngModel)]="text" (ngModelChange)="searchChange()"/>
+</nz-input-group>
+<ng-template #suffixIconSearch>
+  <i nz-icon nzType="search" *ngIf="!text"></i>
+  <i nz-icon class="ant-input-clear-icon" nzTheme="fill" nzType="close-circle" *ngIf="text" (click)="text = ''"></i>
+</ng-template>
+<ng-container *ngIf="showGroup && !text; else singleRef">
+  <nz-radio-group nzSize="small" nzButtonStyle="solid" [(ngModel)]="isMy">
+    <label nz-radio-button [nzValue]="true">我的</label>
+    <label nz-radio-button [nzValue]="false">公共</label>
+  </nz-radio-group>
+  <app-transfer-list-view
+    [mode]="mode"
+    [disabled]="disabled"
+    [dataList]="isMy ? my : others"
+    [showCate]="!showGroup || !!text"
+    (checkAllChange)="checkAllChange($event)"
+    (checkItem)="checkedChange($event)"></app-transfer-list-view>
+</ng-container>
+<ng-template #singleRef>
+  <app-transfer-list-view
+    [mode]="mode"
+    [dataList]="all"
+    [disabled]="disabled"
+    [showCate]="!showGroup || !!text"
+    (checkAllChange)="checkAllChange($event)"
+    (checkItem)="checkedChange($event)"></app-transfer-list-view>
+</ng-template>
+

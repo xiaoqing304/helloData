@@ -1,0 +1,103 @@
+.filter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+  .filter-item {
+    min-width: 160px;
+    margin: 0 8px;
+    align-items: center;
+  }
+  .owner-filter {
+    margin: 0 8px;
+    ::ng-deep {
+      label {
+        transition: 0s;
+      }
+    }
+  }
+  .head-right{
+    position: absolute;
+    right: 10px
+  }
+}
+.common-table {
+  position: relative;
+  &.normal {
+    td {
+      padding: 6px 10px;
+      min-width: 60px;
+      word-break:break-all;
+      word-wrap:break-word;
+      white-space:normal; 
+    }
+    th{
+      padding: 8px 10px;
+      min-width: 60px;
+    }
+    ::ng-deep .ant-table-column-sorters {
+      padding: 0;
+    }
+  }
+}
+
+::ng-deep .dropContainer cdk-virtual-scroll-viewport {
+  max-height: 288px!important;
+}
+
+.sticky-wrap {
+  position: sticky;
+  left: 10px;
+  width: 1px;
+}
+.checked-head-info {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  font-size: 12px;
+  color: #888;
+  width: 90vw;
+}
+:host::ng-deep {
+  .ant-table-ping-left {
+    .cell-fix-left-first{
+      z-index: 9;
+      &::after{
+        box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .15);
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: -1px;
+        width: 30px;
+        transform: translateX(100%);
+        transition: box-shadow 0.3s;
+        content: '';
+        pointer-events: none;
+      }
+    }
+  }
+
+  .ant-table-cell-fix-right-first:after,
+  .ant-table-cell-fix-left-last:after {
+    display: none;
+  }
+
+
+  .ant-table-ping-right {
+    .cell-fix-right-first::after{
+      box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .15);
+      position: absolute;
+      top: 0;
+      bottom: -1px;
+      left: 0;
+      width: 30px;
+      transform: translateX(-100%);
+      transition: box-shadow 0.3s;
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+}
+

@@ -1,0 +1,66 @@
+<div cdkDropList *ngIf="show" class="step-list" (cdkDropListDropped)="drop($event)">
+    <div *ngFor="let x of filterGroup.controls; let i = index"
+         [formGroup]="filterGroup.controls[i]"
+         cdkDrag [cdkDragDisabled]="!isFilterGroup"
+         class="step-box">
+        <div class="step-content">
+          <div class="step-index" *ngIf="isFilterGroup">{{i + 1}}</div>
+            <!-- name -->
+<!--            <nz-row [style.display]="isFilterGroup ? 'flex' : 'none'">-->
+<!--                <nz-col [nzSpan]="2" cdkDragHandle>-->
+<!--                  <i nz-icon nzType="drag" nzTheme="outline"></i>-->
+<!--                </nz-col>-->
+<!--              <nz-col nzSpan="8"  [class.ant-form-item-has-error]="x.get('step_title').hasError('required')">-->
+<!--                <input formControlName="step_title" nz-input placeholder="Step Name">-->
+<!--              </nz-col>-->
+<!--            </nz-row>-->
+
+          <nz-form-item *ngIf="isFilterGroup" style="margin-bottom: 10px">
+            <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+              <span ttI18n="funnel.modal.form.Step Name">Step Name</span>
+            </nz-form-label>
+            <nz-form-control [nzSm]="7" [nzXs]="24">
+              <input formControlName="step_title" nz-input placeholder="Please input step name"
+                     ttI18n ttI18nPlaceholder="funnel.modal.form.Step.placeholder"
+                     style="width: 234px;">
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item  style="margin-bottom: 6px">
+            <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+              <span ttI18n="funnel.modal.form.Filters">Filters</span>
+            </nz-form-label>
+            <nz-form-control [nzSm]="21" [nzXs]="24">
+              <nz-row nzType="flex" nzAlign="middle" *ngFor="let y of transformType(x.get('filter.child_filters')).controls; let j = index">
+                <nz-col [nzSpan]="22">
+                  <transform-filter-select [filterGroup]="y" [filterMode]="FilterMode.Funnel" [actorKey]="group.get('actor_key').value" [tableId]="group.get('table').value?.id" direction="horizontal"></transform-filter-select>
+                </nz-col>
+                <nz-col [nzSpan]="2">
+                  <button *ngIf="transformType(x.get('filter.child_filters')).controls.length > 1" class="remove-btn" nz-button nzSize="small" nzType="link" (click)="removeFilterForm(x.get('filter.child_filters'),j)"
+                          [nzTooltipTitle]="i18nText('funnel.modal.form.Filters.delete') || '删除此条件'" nz-tooltip>
+                    <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+                  </button>
+                </nz-col>
+              </nz-row>
+              <div class="step-filter-operate">
+                <button nz-button nzType="link" nzSize="small" (click)="addFilterForm(x.get('filter.child_filters'))">
+                  <i nz-icon nzType="plus-circle"></i>
+                  <span ttI18n="funnel.modal.form.Filters.Add condition">Add condition</span>
+                </button>
+                <button *ngIf="filterGroup.controls.length > 2" nz-button nzType="link"
+                        (click)="removeFilterGroupForm(i)">
+                  <i nz-icon nzType="close-circle"></i>
+                  <span ttI18n="funnel.modal.form.Filters.Remove step">Remove step</span>
+                </button>
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="line" *ngIf="isFilterGroup"></div>
+    </div>
+    <!-- add step button -->
+    <button *ngIf="isFilterGroup" type="button" nz-button nzType="link" style="display: block; margin: 0 auto;"
+        (click)="addFilterGroupForm(filterGroup)">
+        <i nz-icon nzType="plus-circle"></i>
+      <span ttI18n="funnel.modal.form.Filters.Add step">Add step</span>
+    </button>
+</div>

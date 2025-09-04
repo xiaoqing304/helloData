@@ -1,0 +1,46 @@
+export const LOG_INFO = '/javapoints/m/activity/background/logInfo';
+export const SAVE_USER = '/javapoints/m/point/background/user/saveUser';
+export const GET_USER = '/javapoints/m/point/background/user/getUserInfo';
+export const REPORT_QUERY = '/javapoints/m/point/report/query';
+export const REPORT_EVENTS = '/javapoints/m/point/background/event-info/get-event-by-element-id';
+// export const APP_LIST = '/javapoints/m/point/background/app/get';
+export const BUSINESS_LABEL_LIST = '/javapoints/m/point/background/label/get';
+export const BATCH_RELATION_BUSINESS = '/javapoints/m/point/background/label/save-label-ref';
+export const DELETE_LABEL = '/javapoints/m/point/background/label/delete';
+export const CRATE_TRACK_EVENT = '/javapoints/m/point/background/event-info/save';
+export const UPDATE_TRACK_EVENT = '/javapoints/m/point/background/event-info/save-event-ref-variable';
+export const UPLOAD_IMAGE = '/javapoints/m/point/background/file/upload';
+export const UPLOAD_FILE = '/javapoints/m/point/background/excel/batch';
+export const EVENTS_LIST = '/javapoints/m/point/background/event-info/list';
+export const VALIDATION_QUERY = '/javapoints/validation/query';
+export const DELETE_EVENTS = '/javapoints/m/point/background/event-info/delete';
+export const DEVICE_ID='/javapoints/validation/queryDeviceId'
+export const VALIDATION_REGISTER = '/javapoints/validation/register ';
+export const DELETE_BUSINESS = '/javapoints/m/point/background/event-info/delete';
+export const EVENT_DETAIL_BY_ID = '/javapoints/m/point/background/event-info/getEventDetailById';
+export const SAVE_EVENT_STATUS = '/javapoints/m/point/background/event-info/update-status';
+export const VARIABLE_LIST = '/javapoints/m/point/background/variable/list';
+export const CREATE_VARIABLE = '/javapoints/m/point/background/variable/save';
+export const UPDATE_VARIABLE = '/javapoints/m/point/background/variable/save-variable-ref';
+export const DELETE_VARIABLE = '/javapoints/m/point/background/variable/delete';
+export const CREATE_UPDATE_LABEL='/javapoints/m/point/background/label/save';
+export const EVENTS_COMBINE_LIST = '/javapoints/thor/thor/filter/list';
+export const EVENTS_COMBINE_CREATE = '/javapoints/thor/thor/filter/create';
+export const EVENTS_COMBINE_DELETE = '/javapoints/thor/thor/filter/delete';
+export const EVENTS_COMBINE_DETAIL = '/javapoints/thor/thor/filter/detail';
+export const EVENTS_COMBINE_UPDATE = '/javapoints/thor/thor/filter/update';
+export const DOWNLOAD_EXCEL = '/javapoints/m/point/background/excel/download';
+export const CREATE_ENUM = '/javapoints/m/point/background/event-info/variable-enum/create';
+export const UPDATE_ENUM = '/javapoints/m/point/background/event-info/variable-enum/update';
+export const DELETE_ENUM_BY_ID = '/javapoints/m/point/background/event-info/variable-enum/delete';
+export const VARIABLE_ENUM_LIST = '/javapoints/m/point/background/event-info/variable-enum/list';
+export const EVENT_VERSION_BY_ID = '/javapoints/m/point/background/event-info/history';
+// thor
+export const APP_LIST = '/hellodata/apps'
+export const TABLE_FIELDS = '/hellodata/table_fields'
+export const TABLE_PARAMS = '/hellodata/params '
+export const CROWDS_LIST = '/hellodata/crowds'
+export const EVENT_PV_TREND ='/hellodata/eventPV'
+
+
+export const ERROR_SILENT = 'ERROR_SILENT'

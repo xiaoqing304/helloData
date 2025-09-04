@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  padding: 8px 0;
+}
+.content-ul{
+  margin: 0px;
+  padding: 0px;
+  .content-li{
+    line-height: 30px;
+    padding: 0 10px;
+    display: flex;
+    .title{
+      width: 80px;
+      font-weight: 500;
+    }
+    .info{
+      flex: 1;
+      word-break: break-all;
+      &.filter {
+        background: #fafbff;
+        border-radius: 4px;
+        padding: 10px 0;
+      }
+      app-filter-edit::ng-deep app-ultimate-filter .btn{
+        display: none;
+      }
+    }
+  }
+}
+
+.image{
+  width: 100px;
+  height: 100%;
+  padding: 10px;
+  margin-right: 10px;
+}
+.table-td{
+  min-width: 70px;
+  max-width: 100px;
+}

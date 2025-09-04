@@ -1,0 +1,29 @@
+<div style="margin-bottom: 4px">
+  <nz-form-item>
+    <nz-form-control [nzErrorTip]="errorT">
+      <app-dims-cascader
+        *ngIf="groupBy"
+        multiple onlyShowPoint
+        [placeholder]="placeholder"
+        [formControl]="groupBy"
+        [maxCount]="maxCount"
+        [dimsFilterFunctions]="funcs"
+        [tableId]="group.get('table').value"></app-dims-cascader>
+      <ng-template #errorT let-control>
+        <ng-container *ngIf="control.hasError('typeError')">
+          <span ttI18n="explore.form.GroupBy.typeError">错误的类型, 请重新选择</span>
+        </ng-container>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item [formGroup]="displayForm" *ngIf="showTopN">
+    <nz-form-control>
+      <div class="top-input">
+        <span ttI18n="explore.form.groupBy.topN">维度值过多时，图表展示TOP</span>
+        <nz-input-number formControlName="combine_after_top" nzSize="small" nzMin="1" nzStep="1" nzPrecision="0" nzMax="100"></nz-input-number>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+<!--  <app-dimension name="group_by" [filterMode]="filterMode" [dimensionModel]="dimensionModel" [group]="group" placeholder="分组字段"></app-dimension>-->
+</div>

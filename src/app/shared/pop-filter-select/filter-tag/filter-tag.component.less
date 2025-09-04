@@ -1,0 +1,166 @@
+@import 'src/varible.less';
+
+:host {
+  display: flex;
+  position: relative;
+  width: 100%;
+  .filter-children {
+    flex: 1;
+  }
+  .filter-item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    position: relative;
+    &:last-child:not(:first-child) {
+      ::ng-deep .filter-select-wrap.horizontal {
+        align-items: flex-end;
+      }
+    }
+    .filter-item-btn-wrap {
+      margin-left: 6px;
+    }
+    .filter-item-btn {
+      opacity: 0;
+      transition: opacity .1s linear;
+      pointer-events: none;
+    }
+  }
+
+  .float-btn-wrap {
+    float: right
+  }
+  .filter-text:hover .float-btn-wrap > .filter-item-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .logical-operator {
+    position: relative;
+    width: 30px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin: 20px 0 22px;
+    &.or {
+      .line {
+        border-color: @warning-color!important;
+        background: linear-gradient(90deg, #fffaed, #ffffff);
+      }
+      .logical-operator-btn.only-text {
+        color: @warning-color;
+      }
+    }
+    .line {
+      flex: 1;
+      transform: translateX(50%);
+      width: 100%;
+      border-left: 1px solid @primary-color;
+      border-top: 1px solid @primary-color;
+      border-bottom: 1px solid @primary-color;
+      background: linear-gradient(90deg, #f1f8ff, #ffffff);
+    }
+    .logical-operator-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      ::ng-deep button {
+        height: 20px;
+        padding: 0.5px 4px;
+        line-height: 18px;
+      }
+      &.only-text {
+        font-size: 12px;
+        color: @primary-color;
+        border: 1px solid currentColor;
+        background: #fff;
+        height: 20px;
+        padding: 0.5px 4px;
+        line-height: 18px;
+        border-radius: 2px;
+      }
+    }
+  }
+
+  .line-add-btn {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    border: none;
+    background: transparent;
+    transform: translate(-50%, 14px) scale(0.9);
+    z-index: 1;
+    ::ng-deep i{
+      background: #fff;
+      border-radius: 50%;
+    }
+  }
+  &:hover {
+    .line-add-btn {
+      display: block;
+    }
+  }
+}
+
+.filter-text {
+  border: 1px dashed #ececec;
+  background: #f9fcff;
+  padding: 6px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 100%;
+  max-height: 300px;
+  overflow: auto;
+  margin: 4px 10px 4px 0;
+
+  span {
+    opacity: 0;
+    line-height: 22px;
+    margin-right: 5px;
+    word-break: break-all;
+    animation: linear .3s showEase forwards;
+  }
+
+  .operator-text {
+    padding: 0 5px;
+    line-height: 12px;
+    border-radius: 4px;
+    color: #13c2c2;
+    background: #e6fffb;
+    box-shadow: 0 0 2px 0 #87e8de;
+    word-break: break-word;
+    &.not {
+      color: #fa8c16;
+      background: #fff7e6;
+      box-shadow: 0 0 2px 0 #ffd591;
+    }
+  }
+  .values-text {
+    margin-right: 10px;
+  }
+
+  &:hover {
+    background: #e6f7ff;
+  }
+}
+
+.edit-tip-icon {
+  //position: absolute;
+  //bottom: 10px;
+  //right: 10px;
+  float: right;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #aaa;
+  background: #f7f8f9;
+}
+
+@keyframes showEase {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

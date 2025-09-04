@@ -1,0 +1,2 @@
+<input #input *ngIf="isEdit" nz-input placeholder="Compare Group Name" (blur)="onBlur()" (focus)="onFocus()" [(ngModel)]="value">
+<div class="transform-text-wrap" *ngIf="!isEdit" (click)="onClick()">{{value}}</div>

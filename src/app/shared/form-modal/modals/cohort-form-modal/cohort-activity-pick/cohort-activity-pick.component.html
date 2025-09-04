@@ -1,0 +1,48 @@
+<div class="activity-wrap" *ngIf="cohort?.form" [formGroup]="cohort.form">
+  <div class="activity-form-item" formGroupName="activity">
+    <span>在</span>
+    <nz-form-item>
+      <nz-form-control>
+        <nz-date-picker formControlName="end" nzShowTime></nz-date-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <span>前</span>
+    <nz-form-item>
+      <nz-form-control>
+        <nz-input-number formControlName="range" style="margin-right: 10px;"></nz-input-number>
+        <nz-select class="activity-select" formControlName="rangeUnit">
+          <nz-option nzLabel="Days" [nzValue]="CohortTimeUnit.Days"></nz-option>
+          <nz-option nzLabel="Weeks" [nzValue]="CohortTimeUnit.Weeks"></nz-option>
+          <nz-option nzLabel="Hours" [nzValue]="CohortTimeUnit.Hours"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <span>时间范围内，</span>
+  </div>
+  <div class="activity-form-item">
+    <div class="activity-form-item" formGroupName="condition">
+      <span>活跃时长</span>
+      <nz-form-item>
+        <nz-form-control>
+          <nz-select class="activity-select" formControlName="operator">
+            <nz-option nzLabel="=" nzValue="eq"></nz-option>
+            <nz-option nzLabel=">=" nzValue="gteq"></nz-option>
+            <nz-option nzLabel="<=" nzValue="lteq"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item style="width: 80px;">
+        <nz-form-control>
+          <app-multi-number-input formControlName="values" [multi]="false"></app-multi-number-input>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div class="activity-form-item" formGroupName="activity">
+      <nz-select class="activity-select" formControlName="aggregateUnit">
+        <nz-option nzLabel="Days" [nzValue]="CohortTimeUnit.Days"></nz-option>
+        <nz-option nzLabel="Weeks" [nzValue]="CohortTimeUnit.Weeks"></nz-option>
+        <nz-option nzLabel="Hours" [nzValue]="CohortTimeUnit.Hours"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+</div>

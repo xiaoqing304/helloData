@@ -1,0 +1,145 @@
+<nz-content style="margin: 10px;">
+  <nz-radio-group [(ngModel)]="flieType" style="margin-bottom: 10px;">
+    <label nz-radio-button [nzValue]="'local'">
+      <span ttI18n="crowd.management.upload.button.localFile">本地文件</span>
+    </label>
+  </nz-radio-group>
+
+  <nz-upload
+    nzType="drag"
+    nzAccept=".txt"
+    [nzBeforeUpload]="beforeUpload"
+    [nzRemove]="removeFile"
+    nzLimit="1"
+    [nzMultiple]="true"
+    [nzAction]="uploadUrl"
+    (nzChange)="handleChange($event)"
+  >
+    <p class="ant-upload-drag-icon">
+      <i nz-icon nzType="inbox"></i>
+    </p>
+    <p class="ant-upload-text" >点击或将文件拖拽到这里上传</p>
+    <p class="ant-upload-hint">
+      <span >支持扩展名：.txt</span> <br />
+      <span >请选择 user_id 列表文件（最大支持 100M，约 1000W userId），</span><br />
+      <span >文件名不能带有空格及百分号（%）</span>
+    </p>
+  </nz-upload>
+
+  <form nz-form [formGroup]="group" [nzLayout]="'inline'" style="margin: 20px;">
+    <!-- 基本信息 -->
+    <!-- 人群名称 -->
+    <nz-form-item>
+      <nz-form-label nzRequired>
+        <span >人群名称</span>
+      </nz-form-label>
+      <nz-form-control nzHasFeedback>
+        <input
+          nz-input
+          style="width: 300px;"
+          formControlName="name"
+          placeholder="请输入人群名称"
+          (blur)="nameChange($event)"
+           ttI18nPlaceholder="crowd.management.upload.name.tip"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    <!-- 人群描述 -->
+    <nz-form-item>
+      <nz-form-label nzRequired>
+        <span >人群描述</span>
+      </nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          style="width: 300px;"
+          formControlName="description"
+          placeholder="请输入人群描述"
+           ttI18nPlaceholder="crowd.management.upload.description.tip"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    <!-- 负责人 -->
+    <nz-form-item>
+      <nz-form-label nzRequired>
+        <span ttI18n="crowd.management.upload.managers">负责人</span>
+      </nz-form-label>
+      <div style="width: 300px">
+        <nz-form-control>
+          <!-- <nz-select
+            formControlName="managers"
+            nzMode="multiple"
+            style="width: 300px;"
+          >
+            <nz-option
+              *ngFor="let employee of allEmployees"
+              [nzValue]="employee.employeeLdapName"
+              [nzLabel]="employee.employeeLdapName"
+            ></nz-option>
+          </nz-select> -->
+          <app-user-select formControlName="managers" mode="multiple" ></app-user-select>
+        </nz-form-control>
+      </div>
+    </nz-form-item>
+
+    <!-- 服务信息 -->
+    <div style="width: 100%;" nz-row>
+      <!-- 人群目的 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>
+          <span ttI18n="crowd.management.upload.purpose">人群目的</span>
+        </nz-form-label>
+        <nz-form-control>
+          <label nz-checkbox nzDisabled formControlName="analysis_enable">
+            <span ttI18n="crowd.management.upload.purpose.analysis">分析</span>
+          </label>
+          <label nz-checkbox formControlName="api_enable">
+            <span >通过API拉取用户清单</span>
+          </label>
+        </nz-form-control>
+      </nz-form-item>
+      <!-- 服务在线时间 -->
+      <nz-form-item *ngIf="group.get('api_enable').value == true">
+        <nz-form-label nzRequired>
+          <span ttI18n="crowd.management.actions.服务在线时间">服务在线时间</span>
+        </nz-form-label>
+        <nz-form-control>
+          <span style="margin: 0 8px;" ttI18n="crowd.management.actions.服务在线时间.from">从</span>
+          <nz-date-picker
+            [nzDisabled]="timeEditDisable"
+            formControlName="api_duration_start"
+            nzFormat="yyyy-MM-dd HH:mm"
+            [nzShowTime]="{ nzFormat: 'HH:mm' }"
+          ></nz-date-picker>
+          <span style="margin: 0 8px;" ttI18n="crowd.management.actions.服务在线时间.to">到</span>
+          <nz-select
+            [nzDisabled]="timeEditDisable"
+            formControlName="api_duration_days"
+            style="width: 100px;"
+          >
+            <nz-option [nzValue]="7" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 7) || '7天后'"></nz-option>
+            <nz-option [nzValue]="14" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 14) || '14天后'"></nz-option>
+            <nz-option [nzValue]="30" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 30) || '30天后'"></nz-option>
+            <nz-option [nzValue]="90" [nzLabel]="i18nText('crowd.management.actions.服务在线时间.month', 3) || '3个月后'"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 业务方 -->
+    <nz-form-item *ngIf="group.get('api_enable').value == true">
+      <nz-form-label nzRequired>
+        <span ttI18n="crowd.management.upload.业务方">业务方</span>
+      </nz-form-label>
+      <nz-form-control>
+        <nz-select formControlName="api_namespace" style="width: 200px;">
+          <nz-option
+            *ngFor="let type of allBusinessType"
+            [nzLabel]="type.alias"
+            [nzValue]="type.name"
+          ></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+</nz-content>

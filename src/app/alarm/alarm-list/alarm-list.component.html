@@ -1,0 +1,94 @@
+<div class="search-inputs">
+  <nz-select class="search-input"
+             [(ngModel)]="searchParams.status"
+             (ngModelChange)="filterData()"
+             [nzPlaceHolder]="i18nText('alarm.rules.search.status.placeholder') || '全部状态'">
+    <nz-option [nzLabel]="i18nText('alarm.rules.search.status.all') || '全部'" [nzValue]=""></nz-option>
+    <nz-option [nzLabel]="i18nText('alarm.rules.search.status.close') || '关闭'" [nzValue]="0"></nz-option>
+    <nz-option [nzLabel]="i18nText('alarm.rules.search.status.open') || '打开'" [nzValue]="1"></nz-option>
+  </nz-select>
+  <nz-select class="search-input"
+             [(ngModel)]="searchParams.owner"
+             (ngModelChange)="filterData()"
+             [nzPlaceHolder]="i18nText('alarm.rules.search.owner.placeholder') || '全部监控'">
+    <nz-option [nzLabel]="i18nText('alarm.rules.search.owner.all') || '全部'" nzValue="total"></nz-option>
+    <nz-option [nzLabel]="i18nText('alarm.rules.search.owner.may') || '我的'" nzValue="my"></nz-option>
+  </nz-select>
+  <nz-input-group class="search-input" [nzSuffix]="suffixIconSearch">
+    <input nz-input type="text"
+           [(ngModel)]="searchParams.keywords"
+           (ngModelChange)="filterData()"
+           placeholder="搜索报警名称/监控图表/报警接收人"
+           ttI18n ttI18nPlaceholder="alarm.rules.search.keyword.placeholder">
+    <ng-template #suffixIconSearch>
+      <i style="color: #bfbfbf;" nz-icon nzType="search"></i>
+    </ng-template>
+  </nz-input-group>
+</div>
+
+<nz-table #basicTable [nzData]="alarmList" [nzLoading]="loading" nzShowPagination nzShowSizeChanger nzLoadingDelay="300">
+  <thead>
+  <tr>
+    <th ttI18n="alarm.rules.table.column.name">报警名称</th>
+    <th ttI18n="alarm.rules.table.column.chart">监控图表</th>
+    <th ttI18n="alarm.rules.table.column.dashboard">Dashboard名称</th>
+    <th ttI18n="alarm.rules.table.column.rule">报警规则</th>
+    <th ttI18n="alarm.rules.table.column.administrator">管理员</th>
+    <th ttI18n="alarm.rules.table.column.recipient">报警接收人</th>
+    <th ttI18n="alarm.rules.table.column.status">报警状态</th>
+    <th style="min-width: 110px" ttI18n="alarm.rules.table.column.actions">操作</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of basicTable.data">
+    <td>{{ data.name }}</td>
+    <td>
+      <a target="_blank" [attr.href]="getExplorePath(data)">{{ data.metrics_name }}</a>
+    </td>
+    <td>
+      <a target="_blank" [attr.href]="decodeURIComponent(data.metrics_dashboard_uri)">
+        {{ getLocationName(data.metrics_dashboard_uri) }}
+      </a>
+    </td>
+    <td>{{ data.description || getRuleDesc(data) }}</td>
+    <td>{{ data.administrator }}</td>
+    <td>{{ data.recipient?.toString() }}</td>
+    <td>
+      <app-status-switch [alarm]="data"></app-status-switch>
+    </td>
+    <td>
+      <a (click)="showRecords(data)">
+        <span ttI18n="alarm.tab.records">报警记录</span>
+      </a>
+      <ng-container *ngIf="data.administrator === username || isSuper">
+        <nz-divider nzType="vertical"></nz-divider>
+        <a (click)="edit(data)" ttI18n="manage.table.Actions.Edit">编辑</a>
+<!--      </ng-container>-->
+<!--      <ng-container>-->
+        <nz-divider nzType="vertical"></nz-divider>
+        <a
+          nz-popconfirm
+          nzPopconfirmPlacement="bottom"
+          [nzPopconfirmTitle]="i18nText('alarm.rules.table.column.actions.deleteTip') || '确认删除该报警规则吗?'"
+          [nzCancelText]="i18nText('modal.form.ok') || '确认'"
+          [nzOkText]="i18nText('modal.form.cancel') || '取消'"
+          (nzOnCancel)="delete(data)"
+          ttI18n="manage.table.Actions.Delete"
+        >删除</a>
+      </ng-container>
+      <ng-container *ngIf="data.metrics_type !== 'thor-kanban' && data.administrator !== username">
+        <ng-container *ngIf="!data.recipient?.includes(username)">
+          <nz-divider nzType="vertical"></nz-divider>
+          <a (click)="subscribeAlarm(data.id)"
+             ttI18n="alarm.rules.table.column.actions.subscribe">订阅</a>
+        </ng-container>
+        <ng-container *ngIf="data.recipient?.includes(username)">
+          <nz-divider nzType="vertical"></nz-divider>
+          <a  (click)="unSubscribeAlarm(data.id)"
+              ttI18n="alarm.rules.table.column.actions.unsubscribe">取消订阅</a>
+        </ng-container>
+      </ng-container>
+    </td>
+  </tr>
+  </tbody>
+</nz-table>

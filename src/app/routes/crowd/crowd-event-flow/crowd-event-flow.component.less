@@ -1,0 +1,251 @@
+:host{
+    &.is_mobile{
+        nz-form-item {
+            .ant-form-item-label {
+              margin-left: 10px;
+              flex: 0.3;
+              min-width: 40px;
+            }
+    
+            .ant-form-item-control {
+              max-width: 250px;
+            }
+        }
+        .main{
+            margin:0;
+            .top{
+                .event-count{
+                    width: 100%;
+                }
+            }
+            .bottom{
+                .event-list{
+                    width: 100%;
+                    .content{
+                        .main-content{
+                            padding: 20px 0;
+                            .flow{
+                                .event-type{
+                                    .title{
+                                        .icon{
+                                            margin-left: 10px;
+              
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+
+    }
+}
+.main{
+    background: #fff;
+    margin: 10px;
+    padding:  20px 10px;
+    height: 100%;
+    position: relative;
+    overflow: scroll;
+    .top{
+        display: flex;
+        width: 100%;
+        height: auto;
+        max-height: 475px;
+        margin-bottom: 10px;
+        .event-count{
+            display: flex;
+            flex-direction: column;
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #dbe0ee;
+            overflow: scroll;
+            .title{
+                font-size: 16px; 
+                font-weight: 700;
+                margin-bottom: 10px;
+            }
+            .search{
+                display: flex;
+                flex-direction: column;
+                .step-item{
+                    margin-left:10px;
+                    .filter-item{
+                        width: 320px;
+                        display: flex;
+                        padding: 4px 10px;
+                        border: 1px solid #d9d9d9;
+                        .field-item{
+                            margin-right: 10px;
+                        }
+                    }
+                }
+            }
+        }
+        .user-info{
+            flex:1;
+            padding: 10px 0;
+            margin-left:15px;
+            border: 1px solid #dbe0ee;
+            overflow: scroll;
+            .icon{
+               font-size: 30px;
+               color: rgb(239, 164, 83); 
+               margin:0 20px;
+               margin-right: 5px;
+            }
+            .title{
+                font-size: 16px; 
+                font-weight: 700;
+
+            }
+            .info{
+                margin:5px 20px;
+                .user-item{
+                   padding: 10px;
+                   border-bottom: 1px solid #dbe0ee; 
+                }
+            }
+        }
+
+    }
+    .bottom{
+        display: flex;
+        width: 100%;
+        min-height: 60%;
+        max-height: 80%;
+        .event-list{
+            width: 65%;
+            border: 1px solid #dbe0ee;
+            overflow: scroll;
+            .date{
+                width: 100%;
+                padding: 18px;
+                background-color: #f1f1f1;
+            }
+            .content{
+                .main-content{
+                    padding: 20px;
+                    .flow{
+                        display: flex;
+                        justify-content: space-between;
+                        height: 60px;
+                        cursor: pointer;
+                        // &:hover{
+                        //     background-color: #f0f6fd;
+                        // }
+                        .event-type{
+                            display: flex;
+                            flex-direction: column;
+                            margin-right: 30px;
+                            .title{
+                                display: flex; 
+                                .icon{
+                                    width: 30px;
+                                    height: 30px;
+                                    background-color: #1b74da;
+                                    color: #fff;
+                                    border-radius: 50%;
+                                    margin-left:30px;
+                                    .i{
+                                       font-size: 18px;
+                                       line-height: 30px;
+                                       padding-top: 3px;
+                                       padding-left: 6px;
+                                    }
+
+                                } 
+                                .content{
+                                    background-color: #f1f1f1;
+                                    padding:0 8px;
+                                    padding-top: 5px;
+                                    text-wrap:nowrap
+                                } 
+                            }
+                        }
+                    }
+                    
+                 }
+
+            }
+        }
+        .event-detail{
+            flex:1;
+            margin-left:15px;
+            border: 1px solid #dbe0ee;
+            overflow: scroll;
+            padding-bottom: 20px;
+            .content{ 
+                width: 100%;
+                padding: 0 15px;
+                .list{
+                    cursor: pointer;
+                    padding: 15px;
+                    padding-bottom: 10px;
+                    border-bottom: 1px solid #dbe0ee;
+                    width: 100%;
+                }
+            }
+        }
+
+    }
+    .back{
+        margin-top:20px;
+        position: relative;
+        width: 100%;
+        height: 5%;
+        .button{
+            position: absolute;
+            right: 3%;
+            bottom: 6%;
+        }
+    }
+}
+.line{
+    border-left: 2px solid #eee;
+    height: 25px;
+    margin:5px 45px;
+}
+.display{
+    width: 135px!important;
+}
+
+.search-input{
+    width: 30%;
+    margin:18px
+}
+.search-user{
+    width: 20%;
+    margin-bottom: 20px;
+    min-width: 150px;
+}
+
+.add-btn{
+    cursor: pointer;
+    margin-left: 10px;
+    color: #fff;
+    padding: 5px 10px;
+    background-color: #1b74da;
+    border: 0.5px solid #1b74da
+}
+
+::ng-deep .ant-btn{
+    border-radius: 0;
+}
+.active{
+    background-color: orange!important;
+}
+
+.mobile-query-btn {
+    position: fixed;
+    z-index: 99;
+    bottom: 5%;
+    width: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+

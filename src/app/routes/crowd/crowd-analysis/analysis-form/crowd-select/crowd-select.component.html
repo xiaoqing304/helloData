@@ -1,0 +1,48 @@
+<tt-cascader
+  [options]="options"
+  [width]="width"
+  [placeHolder]="placeholder"
+  [compareWith]="compareFn"
+  [allowChecked]="allowCheck"
+  [columnStyles]="columnStyles"
+  [contentTemplate]="content"
+  [optionTemplate]="cOpt"
+  [searchOptionTemplate]="searchOpt"
+  [searchColumnStyles]="{width: '600px'}"
+  [(ngModel)]="values"
+  (ngModelChange)="valueChange()"
+></tt-cascader>
+<ng-template #content let-checkedOptions="checkedOptions">
+  <span *ngIf="checkedOptions && checkedOptions[1]" nz-tooltip [nzTooltipTitle]="funnelInfo">
+    <app-category-tag cate="画像人群" point></app-category-tag>
+    {{checkedOptions[1].label}}
+  </span>
+  <ng-template #funnelInfo>
+    <app-category-tag cate="画像人群"></app-category-tag>
+    <span>{{checkedOptions[1].label}}</span>
+    <app-official-tag *ngIf="isOfficial(checkedOptions[1].value)"></app-official-tag>
+    <button nz-button nzType="link"  (click)="showCrowdDetail(checkedOptions[1].value)">
+      <i nz-icon nzType="edit"></i>
+    </button>
+  </ng-template>
+</ng-template>
+<ng-template #cOpt let-option>
+  <span class="select-field-name">{{option.label}}</span>
+  <ng-container *ngIf="isCrowd(option.value)">
+    <app-official-tag *ngIf="isOfficial(option.value)"></app-official-tag>
+    <button nz-button nzType="link"  (click)="showCrowdDetail(option.value)">
+      <i nz-icon nzType="edit"></i>
+    </button>
+  </ng-container>
+</ng-template>
+<ng-template #searchOpt let-opts>
+  <ng-container *ngFor="let item of opts">
+    <ng-container *ngIf="isCrowd(item.value)">
+      <span class="select-field-name">{{item.label}}</span>
+      <app-official-tag *ngIf="isOfficial(item.value)"></app-official-tag>
+      <button nz-button nzType="link"  (click)="showCrowdDetail(item.value)">
+        <i nz-icon nzType="edit"></i>
+      </button>
+    </ng-container>
+  </ng-container>
+</ng-template>

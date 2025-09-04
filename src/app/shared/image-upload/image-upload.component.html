@@ -1,0 +1,29 @@
+<nz-upload
+  class="uploader"
+  nzName="fileName"
+  nzType="drag"
+  nzMultiple
+  nzFileType="image/png,image/jpeg,image/gif,image/bmp"
+  [nzFileList]="imgFileList"
+  [nzBeforeUpload]="beforeUpload"
+  *ngIf="!isDiff"
+>
+  <button nz-button nzType="link">
+    <span nz-icon nzType="upload"></span>
+    粘贴、点击选择或者拖拽图片到此处
+  </button>
+</nz-upload>
+<div class="image-list" *ngIf="imgFileList.length">
+  <div *ngFor="let item of imgFileList" class="img-item">
+    <app-image [src]="item.url" class="image" #img></app-image>
+    <div class="img-btns">
+      <button nz-button type="button" nzSize="small" nzType="link" (click)="img.show()">
+        <span nz-icon nzType="eye" nzTheme="outline"></span>
+      </button>
+      <button nz-button type="button" nzSize="small" nzType="link" (click)="removeImage(item)">
+        <i nz-icon nzType="delete" class="imageIcon"></i>
+      </button>
+
+    </div>
+  </div>
+</div>

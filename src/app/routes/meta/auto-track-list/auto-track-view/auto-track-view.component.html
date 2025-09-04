@@ -1,0 +1,34 @@
+<div class="start-track-tip" *ngIf="!startedSelect">
+
+  <div class="step-item">
+    <nz-steps>
+      <nz-step nzTitle="扫描二维码" nzDescription="请使用安装有此应用的手机进行扫码"></nz-step>
+    </nz-steps>
+    <div class="step-item-content">
+      <app-qr-code *ngIf="trackUrl" [text]="trackUrl"></app-qr-code>
+    </div>
+  </div>
+
+  <div class="step-item">
+    <nz-steps [nzStartIndex]="1">
+      <nz-step nzStatus="process" nzTitle='微信扫描请点击右上角，选择在"在浏览器打开"' nzDescription="建议使用手机自带浏览器"></nz-step>
+    </nz-steps>
+    <div class="step-item-content">
+      <img src="/assets/open-in-wchat.png" alt="" style="width: 300px">
+    </div>
+
+  </div>
+
+  <div class="step-item">
+    <nz-steps [nzStartIndex]="2" [nzCurrent]="2">
+      <nz-step nzTitle="点击【打开APP】开始圈选"></nz-step>
+    </nz-steps>
+
+    <div class="step-item-content">
+      <img src="/assets/open-app.png" alt="" style="width: 300px">
+    </div>
+
+  </div>
+</div>
+
+<app-auto-track-selector *ngIf="startedSelect" [snapshot]="snapshot" [page]="page | async" [elements]="elements | async"></app-auto-track-selector>

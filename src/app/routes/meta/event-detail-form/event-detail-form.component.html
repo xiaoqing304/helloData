@@ -1,0 +1,210 @@
+<form nz-form [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label [nzSm]="3" [nzXs]="24"  nzRequired>
+            名称
+      </nz-form-label>
+      <nz-form-control  [nzSm]="17" [nzXs]="24">
+          <input type="text" nz-input formControlName="eventDesc" placeholder="请输入中文名称" *ngIf="!isDiff"/>
+          <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('eventDesc')">{{form.get('eventDesc').value}}</span>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+        标识符
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24">
+        <input nz-input formControlName="eventName" placeholder="请输入标记" *ngIf="!isDiff && !isSnail" (ngModelChange)="removeResult()" style="width: 95%;"/>
+        <div *ngIf="!isDiff && isSnail">
+          <span>snail-</span>
+          <nz-select  nzPlaceHolder="请选择类型" style="width: 100px;" formControlName="snailEventType">
+            <nz-option *ngFor="let item of snailEventTypeList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>-
+          <input nz-input placeholder="请输入" style="width: 185px;" formControlName="snailPageId"/>
+          <span style="width: 195px;" *ngIf="form.get('snailEventType').value !== 'pv'">-
+            <input nz-input  placeholder="请输入" style="width: 190px;" formControlName="snailEventId"/>
+          </span>
+          <span nz-icon nzType="copy" nzTheme="outline" (click)="copyEventName()"   style="cursor: pointer;"></span>
+        </div>
+        <span nz-icon nzType="copy" nzTheme="outline" (click)="copyEventName()" *ngIf="!isDiff && !isSnail"  style="cursor: pointer;"></span>
+        <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('eventName')">{{form.get('eventName').value}}</span>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item >
+      <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+        平台
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24">
+        <div [class.isDifferent] = "isDifferent('clientSource')">
+          <nz-select formControlName="clientSource"  nzPlaceHolder="请选择类型" nzMode="multiple" [nzDisabled]="isDiff" (ngModelChange)="clientChange(form.get('clientSource').value)" >
+            <nz-option *ngFor="let item of clientSourceList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+          </nz-select>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item >
+      <nz-form-label [nzSm]="3" [nzXs]="24" nzRequired>
+        类型
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24" >
+        <div [class.isDifferent] = "isDifferent('eventType')">
+          <nz-select (ngModelChange)="requiredChange($event)"  formControlName="eventType"  nzPlaceHolder="请选择类型" [nzDisabled]="isDiff" >
+            <nz-option *ngFor="let item of eventTypeList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+          </nz-select>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item  style="display:flex;margin-bottom:0">
+      <nz-form-item style="flex:47%">
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          项目经理
+        </nz-form-label>
+        <nz-form-control  [nzSm]="14" [nzXs]="24">
+            <app-user-select formControlName="pm" *ngIf="!isDiff" [useName]="true"></app-user-select>
+            <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('pm')">{{form.get('pm').value}}</span>
+        </nz-form-control>
+      </nz-form-item>
+  
+      <nz-form-item style="flex:47%">
+        <nz-form-label [nzSm]="3" [nzXs]="24">
+          产品
+        </nz-form-label>
+        <nz-form-control  [nzSm]="13" [nzXs]="24">
+          <app-user-select formControlName="product" *ngIf="!isDiff" [useName]="true"></app-user-select>
+            <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('product')">{{form.get('product').value}}</span>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-form-item>
+
+   <nz-form-item style="display:flex;margin-bottom:0">
+    <nz-form-item *ngIf="iosClient" style="flex:25%">
+      <nz-form-label [nzSm]="12" [nzXs]="24">
+        iOS开发人员
+      </nz-form-label>
+      <nz-form-control  [nzSm]="10" [nzXs]="24">
+        <app-user-select formControlName="ios_developer" *ngIf="!isDiff" [useName]="true"></app-user-select>
+          <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('ios_developer')">{{form.get('ios_developer').value}}</span>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngIf="iosClient && !isDiff" style="flex:25%">
+      <nz-form-label [nzSm]="12" [nzXs]="24">
+        iOS开发进度
+      </nz-form-label>
+      <nz-form-control [nzSm]="10" [nzXs]="24">
+        <nz-select formControlName="ios_develop_result"  nzPlaceHolder="请选择"  *ngIf="!isDiff">
+          <nz-option  nzValue="true" nzLabel="完成"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngIf="iosClient" style="flex:25%">
+      <nz-form-label [nzSm]="10" [nzXs]="24">
+        iOS测试人员
+      </nz-form-label>
+      <nz-form-control  [nzSm]="10" [nzXs]="24">
+        <app-user-select formControlName="ios_tester" *ngIf="!isDiff" [useName]="true"></app-user-select>
+          <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('ios_tester')">{{form.get('ios_tester').value}}</span>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngIf="iosClient" style="flex:25%">
+      <nz-form-label [nzSm]="10" [nzXs]="24">
+        iOS测试结果
+      </nz-form-label>
+      <nz-form-control  [nzSm]="10" [nzXs]="24">
+        <nz-select formControlName="ios_test_result"  nzPlaceHolder="原因填写在描述中"  [nzDisabled]="isDiff" *ngIf="!isDiff">
+          <nz-option *ngFor="let item of testResultList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+          <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('ios_test_result')">{{testResultValue('ios_test_result')}}</span>
+      </nz-form-control>
+    </nz-form-item>
+   </nz-form-item>
+
+    <nz-form-item style="display:flex;margin-bottom:0">
+      <nz-form-item *ngIf="androidClient" style="flex:25%">
+        <nz-form-label [nzSm]="12" [nzXs]="24">
+         安卓开发人员
+        </nz-form-label>
+        <nz-form-control  [nzSm]="10" [nzXs]="24">
+          <app-user-select formControlName="android_developer" *ngIf="!isDiff" [useName]="true"></app-user-select>
+            <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('android_developer')">{{form.get('android_developer').value}}</span>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item *ngIf="androidClient && !isDiff" style="flex:25%">
+        <nz-form-label [nzSm]="12" [nzXs]="24">
+          安卓开发进度
+        </nz-form-label>
+        <nz-form-control [nzSm]="10" [nzXs]="24">
+          <nz-select formControlName="android_develop_result"  nzPlaceHolder="请选择"  *ngIf="!isDiff">
+            <nz-option  nzValue="true" nzLabel="完成"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+  
+      <nz-form-item *ngIf="androidClient" style="flex:25%">
+        <nz-form-label [nzSm]="10" [nzXs]="24">
+          安卓测试人员
+        </nz-form-label>
+        <nz-form-control  [nzSm]="10" [nzXs]="24">
+          <app-user-select formControlName="android_tester" *ngIf="!isDiff" [useName]="true"></app-user-select>
+            <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('android_tester')">{{form.get('android_tester').value}}</span>
+        </nz-form-control>
+      </nz-form-item>
+  
+      <nz-form-item *ngIf="androidClient" style="flex:25%">
+        <nz-form-label [nzSm]="10" [nzXs]="24">
+          安卓测试结果
+        </nz-form-label>
+        <nz-form-control  [nzSm]="10" [nzXs]="24">
+          <nz-select formControlName="android_test_result"  nzPlaceHolder="原因填写在描述中"  [nzDisabled]="isDiff" *ngIf="!isDiff">
+            <nz-option *ngFor="let item of testResultList" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+          </nz-select>
+          <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('android_test_result')">{{testResultValue('android_test_result')}}</span>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="3" [nzXs]="24">
+          描述
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24">
+        <textarea rows="3" nz-input formControlName="eventRemark" *ngIf="!isDiff"></textarea>
+        <span *ngIf="isDiff" [class.isDifferent] = "isDifferent('eventRemark')">{{form.get('eventRemark').value}}</span>
+      </nz-form-control>
+    </nz-form-item>
+
+    <ng-content></ng-content>
+    <nz-form-item>
+      <nz-form-label [nzSm]="3" [nzXs]="24">
+        业务
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24">
+        
+        <ng-container *ngIf="!isDiff">
+          <nz-tag *ngFor="let item of eInfo?.label" nzMode="closeable" (nzOnClose)="deleteTag(item)">{{item.labelName}}</nz-tag>
+        </ng-container>
+        <div [class.isDifferent] = "isDifferent('label')" *ngIf="isDiff">
+          <nz-tag *ngFor="let item of eInfo?.label">{{item.labelName}}</nz-tag>
+        </div>
+        <app-business-tag-select [events]="[eInfo]" (changed)="saveTag()" *ngIf="!isDiff" (saveTag)="saveTagEmit($event)"></app-business-tag-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="3" [nzXs]="24" [nzRequired]="!notCheckImg.includes(form.get('eventType').value)">
+       埋点图片
+      </nz-form-label>
+      <nz-form-control [nzSm]="17" [nzXs]="24">
+        <div [class.isDifferent] = "isDifferent('imgUrl')">
+          <app-image-upload formControlName="imgUrl"></app-image-upload>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+

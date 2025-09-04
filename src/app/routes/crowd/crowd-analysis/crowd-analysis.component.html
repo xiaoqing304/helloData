@@ -1,0 +1,10 @@
+<div class="crowd-head">
+  <h3 ttI18n="menu.Crowd analysis">人群构成</h3>
+  <app-analysis-form (chartsChange)="chartListChange($event)" #formComp></app-analysis-form>
+</div>
+<app-crowd-base-info *ngIf="!formComp?.form?.get('trend').value" [params]="params"></app-crowd-base-info>
+<div class="crowd-chart-list">
+  <div class="crowd-chart-item" [class.has-two]="chartList.length === 2" *ngFor="let item of chartList">
+    <app-chart-item [chartParam]="item"></app-chart-item>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<form nz-form *ngIf="cohort && cohort.form" [formGroup]="cohort.form">
+  <div class="common-condition">
+    <ng-content></ng-content>
+    <nz-select formControlName="trigger" (ngModelChange)="triggerChange()">
+      <nz-option nzLabel="触发过" [nzValue]="CohortTrigger.Yes"></nz-option>
+      <nz-option nzLabel="未触发过" [nzValue]="CohortTrigger.No"></nz-option>
+    </nz-select>
+    <div formGroupName="event">
+      <div style="display: flex;align-items: flex-start">
+        <app-filter-values-select
+          *ngIf="cohort.form.get('dataset').value?.id === 10;else trackFitlerRef"
+          formControlName="eventId"
+          [dims]="cohort.eventDim"
+          [tableId]="cohort.form.get('dataset').value?.id"
+          operator="in"
+          multi needNullValue
+          [placeholder]="i18nText('crowd.form.rule.trigger.anyEvent') || '任意事件'"
+        >
+        </app-filter-values-select>
+        <ng-template #trackFitlerRef>
+          <app-preview-filter-select [filterForm]="trackFilters" [filedFilterFunc]="filterFun" style="margin: 0" placeholder="搜索事件" hideActiveStyle disAddEmptyChildFilter>
+            <div class="track-filter-select-content">
+              <nz-tag *ngFor="let item of trackFilters.controls;let i = index" nzMode="closeable" (nzOnClose)="trackFilters.removeAt(i)">
+                {{item.get('child_filters.0.dim').value?.alias}}
+              </nz-tag>
+              <span class="placeholder" *ngIf="!trackFilters.length">请选择</span>
+            </div>
+          </app-preview-filter-select>
+        </ng-template>
+        <button nz-button nzType="link"
+                (keydown.enter)="$event.preventDefault()"
+                (click)="logicalFilter.addFilter()">
+          <i nz-icon nzType="plus" ></i>添加筛选
+        </button>
+      </div>
+    </div>
+  </div>
+  <p *ngIf="cohort.form.get('filter.child_filters')?.length" style="margin: 2px 0 0;padding-left: 6px;font-weight: bold;">且满足:</p>
+  <app-filter-logical-group
+    [filterForm]="cohort.form.get('filter')"
+    [actorKey]="cohort.form.get('actor').value"
+    [tableId]="cohort.form.get('dataset').value?.id"
+    [filterMode]="FilterMode.Cohort"
+    disabledSwitch
+    #logicalFilter
+  ></app-filter-logical-group>
+  <app-cohort-measure-form
+    *ngIf="cohort.form.get('trigger').value === CohortTrigger.Yes"
+    [conditionForm]="cohort.form.get('condition')"
+    [disableActivity]="cohort.anonymous"
+    [tableId]="cohort.form.get('dataset').value?.id"
+  ></app-cohort-measure-form>
+
+  <app-cohort-activity-pick
+    *ngIf="cohort.form.get('condition.func').value === Func.Activity"
+    [cohort]="cohort"
+  ></app-cohort-activity-pick>
+</form>
+

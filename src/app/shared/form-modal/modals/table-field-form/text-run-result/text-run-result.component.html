@@ -1,0 +1,35 @@
+<ng-container *ngIf="!isStr;else strRef">
+  <p>代码</p>
+  <p>
+    {{res?.code || ''}}
+  </p>
+  <p>输出</p>
+  <ng-container *ngIf="res?.output?.status === 'ok';else empty">
+    <nz-table *ngIf="res.output.data?.jsonData;else text" #filterTable [nzShowPagination]="false" nzSize="small" nzBordered [nzData]="res.output.data?.jsonData?.data || []" nzTableLayout="fixed">
+      <thead>
+      <tr>
+        <ng-container *ngFor="let column of res.output.data?.jsonData?.schema?.fields || []">
+          <th>
+            <span>{{ column.name }}</span>
+          </th>
+        </ng-container>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let row of filterTable.data">
+        <td *ngFor="let v of row">{{v}}</td>
+      </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #text>
+      <p>{{res.output.data?.textData}}</p>
+    </ng-template>
+  </ng-container>
+  <ng-template #empty>
+    <p>无结果</p>
+  </ng-template>
+</ng-container>
+
+<ng-template #strRef>
+  <p>{{res || ''}}</p>
+</ng-template>

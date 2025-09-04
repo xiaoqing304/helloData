@@ -1,0 +1,5 @@
+<input nz-input [(ngModel)]="value" (blur)="onBlur()" [nzAutocomplete]="auto" />
+
+<nz-autocomplete #auto>
+  <nz-auto-option *ngFor="let option of options" [nzValue]="option">{{ option }}分位</nz-auto-option>
+</nz-autocomplete>

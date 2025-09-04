@@ -1,0 +1,79 @@
+@import "./varible.less";
+
+html {
+  overflow: hidden;
+  --view-width: 100vw;
+  --view-height: 100vh;
+}
+html.app_in_mobile {
+  overflow: hidden;
+  transition: transform ease-out .2s;
+  .cdk-overlay-container, .cdk-global-overlay-wrapper {
+    height: 100%;
+    transform: translateZ(11px);
+  }
+  .cdk-overlay-backdrop {
+    background: rgba(0, 0, 0, .4);
+    transform: translateZ(11px);
+  }
+  .app-overlay-pane {
+    overflow: auto;
+    flex-direction: column;
+    padding-bottom: 44px;
+    animation: appSlideDownIn .2s ease-out;
+    &:after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 44px;
+      background: #fff;
+    }
+  }
+  &.horizontal {
+    .app-overlay-pane {
+      width: calc(100% - 400px)!important;
+      margin-left: 400px!important;
+      max-height: 80%!important;
+      padding-bottom: 10px;
+      &:after {
+        height: 10px;
+      }
+    }
+    .chart-wrap {
+      min-height: calc(var(--view-height) - 114px);
+    }
+  }
+}
+@keyframes appSlideDownIn {
+  0% {
+    transform: translateY(50%);
+    opacity: .5;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media screen and  (orientation:  portrait){
+  html.app_in_mobile.horizontal:not(.in-screenshot) {
+    transform-origin: left top;
+    transform: translateX(100vw) rotate(90deg);
+    width: 100vh!important;
+    height: 100vw!important;
+    --view-width: 100vh;
+    --view-height: 100vw;
+  }
+}
+@media screen and  (orientation:  landscape){
+  html.app_in_mobile:not(.horizontal):not(.in-screenshot) {
+    transform-origin: left top;
+    transform: translateY(100vh) rotate(-90deg);
+    width: 100vh!important;
+    height: 100vw!important;
+    --view-width: 100vh;
+    --view-height: 100vw;
+  }
+}

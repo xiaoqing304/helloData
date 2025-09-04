@@ -1,0 +1,11 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+    <nz-collapse-panel [nzHeader]="measureCollapseTpl" [nzActive]="true">
+        <app-measure [group]="group" [disableAddMeasure]="true"></app-measure>
+        <ng-template #measureCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.MEASURE">MEASURE</span></ng-template>
+    </nz-collapse-panel>
+
+    <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+        <app-filter [group]="group" [disableFilterCompare]="true"></app-filter>
+        <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+    </nz-collapse-panel>
+</nz-collapse>

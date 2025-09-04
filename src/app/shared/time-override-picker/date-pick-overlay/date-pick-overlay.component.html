@@ -1,0 +1,246 @@
+<div class="date-pick-overlay">
+  <div class="button-content" *ngIf="!isMobile;else mobileBtnRef">
+    <p ttI18n="timeOverride.quick">快速选择</p>
+    <div class="button-list-item absolute">
+      <span class="btn-tip" ttI18n="timeOverride.button.具体时间">具体时间</span>
+      <ng-container *ngFor="let item of absoluteBtns">
+        <div class="date-btn"
+             [style.width]="item.width + 'px'"
+             [class.active]="activeBtn === item.name"
+             (click)="clickButton(item)">
+          <span [ttI18n]="'timeOverride.button.' + item.name">{{item.name}}</span>
+        </div>
+      </ng-container>
+    </div>
+    <div class="button-list-item relative">
+      <span class="btn-tip" ttI18n="timeOverride.button.相对时间">相对时间</span>
+      <ng-container *ngFor="let item of relativeBtns">
+        <div class="date-btn"
+             [style.width]="item.width + 'px'"
+             [class.active]="activeBtn === item.name"
+             (click)="clickButton(item)">
+          <span [ttI18n]="'timeOverride.button.' + item.name">{{item.name}}</span>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  <ng-template #mobileBtnRef>
+    <div class="mobile-button-list">
+      <ng-container *ngFor="let item of relativeBtns.concat(absoluteBtns)">
+        <div class="date-btn"
+             [class.active]="activeBtn === item.name"
+             (click)="clickButton(item)">
+          <span [ttI18n]="'timeOverride.button.' + item.name">{{item.name}}</span>
+        </div>
+      </ng-container>
+    </div>
+  </ng-template>
+  <div class="date-pick-overlay-main">
+    <!-- <nz-tabset [(nzSelectedIndex)]="activeIndex">
+      <nz-tab [nzTitle]="i18nText('timeOverride.button.具体时间') || '具体时间'">
+        <div class="date-content" *ngIf="!showTimePick;else timePickRef">
+          <app-date-pick-control
+            (ngModelChange)="dateRangeChange()"
+            [(ngModel)]="dateRange" isRange></app-date-pick-control>
+        </div>
+        <ng-template #timePickRef>
+          <div class="date-content">
+            <div class="time-pick-wrap">
+              <div>
+                <app-time-pick-control [(ngModel)]="dateRange[0]" (ngModelChange)="dateRangeChange()"></app-time-pick-control>
+              </div>
+              <div>
+                <app-time-pick-control [(ngModel)]="dateRange[1]" (ngModelChange)="dateRangeChange()"></app-time-pick-control>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </nz-tab>
+      <nz-tab [nzTitle]="i18nText('timeOverride.button.相对时间') || '相对时间'">
+        <div class="relative-date-pick">
+          <div>
+            <p><span ttI18n="timeOverride.start">开始时间</span>：</p>
+            <div class="input-group">
+              <nz-input-number [nzMin]="startOffsetDirect === 'after' ? 1 : 0" [(ngModel)]="startOffset" (ngModelChange)="relativeValueChange()"></nz-input-number>
+              <nz-select [(ngModel)]="startUnit" [nzCustomTemplate]="customText"  (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="day" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.day">天</span>
+                </nz-option>
+                <nz-option nzValue="hour" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.hour">小时</span>
+                </nz-option>
+              </nz-select>
+              <nz-select [(ngModel)]="startOffsetDirect" [nzCustomTemplate]="customText" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="before" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.before">前</span>
+                </nz-option>
+                <nz-option nzValue="after" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.after">后</span>
+                </nz-option>
+              </nz-select>
+            </div>
+          </div>
+          <div>
+            <p><span ttI18n="timeOverride.end">结束时间</span>：</p>
+            <div class="input-group">
+              <nz-input-number [nzMin]="endOffsetDirect === 'after' ? 1 : 0" [(ngModel)]="endOffset" (ngModelChange)="relativeValueChange()"></nz-input-number>
+              <nz-select [(ngModel)]="endUnit" [nzCustomTemplate]="customText" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="day" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.day">天</span>
+                </nz-option>
+                <nz-option nzValue="hour" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.hour">小时</span>
+                </nz-option>
+              </nz-select>
+              <nz-select [(ngModel)]="endOffsetDirect" [nzCustomTemplate]="customText" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="before" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.before">前</span>
+                </nz-option>
+                <nz-option nzValue="after" nzCustomContent>
+                  <span ttI18n="timeOverride.unit.after">后</span>
+                </nz-option>
+              </nz-select>
+            </div>
+          </div>
+          <ng-template #customText let-selected>
+            <span [ttI18n]="'timeOverride.unit.' + selected.nzValue">{{selected.nzValue}}</span>
+          </ng-template>
+        </div>
+      </nz-tab>
+    </nz-tabset> -->
+     <!-- <div class="date-pick-overlay-header">
+      {{valueText}}
+    </div> -->
+    <div class="data-pick-main">
+      <div *ngIf="!isMobile || inSelectStart">
+        <div class="data-pick-main-header">
+          <span>开始时间</span>
+          <div>
+            <ng-container *ngIf="isMobile">
+              <button *ngIf="!showTimePick" [disabled]="startType === TimeOverrideType.Relative" nz-button nzType="link" nzSize="small" (click)="showTimePick = true">
+                <span nz-icon nzType="clock-circle" nzTheme="outline"></span>
+              </button>
+              <button *ngIf="showTimePick" [disabled]="startType === TimeOverrideType.Relative" nz-button nzType="link" nzSize="small" (click)="showTimePick = false">
+                <span nz-icon nzType="calendar" nzTheme="outline"></span>
+              </button>
+            </ng-container>
+            <nz-radio-group [(ngModel)]="startType" nzSize="small" nzButtonStyle="solid" (ngModelChange)="changeType()">
+              <label nz-radio-button [nzValue]="TimeOverrideType.Absolute">具体 <span *ngIf="!isMobile">时间</span></label>
+              <label nz-radio-button [nzValue]="TimeOverrideType.Relative">相对 <span *ngIf="!isMobile">时间</span></label>
+            </nz-radio-group>
+          </div>
+          <button *ngIf="isMobile" nz-button nzType="link" nzSize="small" (click)="inSelectStart = false" style="font-weight: bolder">选择结束</button>
+        </div>
+        <nz-container *ngIf="startType === TimeOverrideType.Absolute">
+          <div class="date-content" *ngIf="!showTimePick;else timePickRef">
+            <app-date-pick-control
+              (ngModelChange)="dateRangeChange()"
+              [(ngModel)]="dateRange[0]" [isRange]="false"></app-date-pick-control>
+          </div>
+          <ng-template #timePickRef>
+            <div class="date-content">
+              <div class="time-pick-wrap">
+                <div>
+                  <app-time-pick-control [(ngModel)]="dateRange[0]" (ngModelChange)="dateRangeChange()"></app-time-pick-control>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </nz-container>
+        <div *ngIf="startType === TimeOverrideType.Relative">
+          <div class="relative-date-pick">
+            <div class="input-group">
+              <nz-input-number [nzMin]="startOffsetDirect === 'after' ? 1 : 0" [(ngModel)]="startOffset" (ngModelChange)="relativeValueChange()"></nz-input-number>
+              <nz-select [(ngModel)]="startUnit"  (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="day" nzLabel="天"></nz-option>
+                <nz-option nzValue="hour" nzLabel="小时"></nz-option>
+                <nz-option nzValue="minute" nzLabel="分钟"></nz-option>
+              </nz-select>
+              <nz-select [(ngModel)]="startOffsetDirect" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="before" nzLabel="前">
+                  <span ttI18n="timeOverride.unit.before">前</span>
+                </nz-option>
+                <nz-option nzValue="after" nzLabel="后">
+                  <span ttI18n="timeOverride.unit.after">后</span>
+                </nz-option>
+              </nz-select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!isMobile || !inSelectStart">
+        <div class="data-pick-main-header">
+          <span *ngIf="!isMobile">结束时间</span>
+          <button *ngIf="isMobile" nz-button nzType="link" nzSize="small" (click)="inSelectStart = true" style="font-weight: bolder">选择开始</button>
+          <div>
+            <ng-container *ngIf="isMobile">
+              <button *ngIf="!showTimePick" [disabled]="endType === TimeOverrideType.Relative" nz-button nzType="link" nzSize="small" (click)="showTimePick = true">
+                <span nz-icon nzType="clock-circle" nzTheme="outline"></span>
+              </button>
+              <button *ngIf="showTimePick" [disabled]="endType === TimeOverrideType.Relative" nz-button nzType="link" nzSize="small" (click)="showTimePick = false">
+                <span nz-icon nzType="calendar" nzTheme="outline"></span>
+              </button>
+            </ng-container>
+            <nz-radio-group [(ngModel)]="endType" nzSize="small" nzButtonStyle="solid" (ngModelChange)="changeType()">
+              <label nz-radio-button [nzValue]="TimeOverrideType.Absolute">具体 <span *ngIf="!isMobile">时间</span></label>
+              <label nz-radio-button [nzValue]="TimeOverrideType.Relative">相对 <span *ngIf="!isMobile">时间</span></label>
+            </nz-radio-group>
+          </div>
+          <span *ngIf="isMobile">结束时间</span>
+        </div>
+        <nz-container *ngIf="endType === TimeOverrideType.Absolute">
+          <div class="date-content" *ngIf="!showTimePick;else timePickRef">
+            <app-date-pick-control
+              (ngModelChange)="dateRangeChange()"
+              [(ngModel)]="dateRange[1]" [isRange]="false"></app-date-pick-control>
+          </div>
+          <ng-template #timePickRef>
+            <div class="date-content">
+              <div class="time-pick-wrap">
+                <div>
+                  <app-time-pick-control [(ngModel)]="dateRange[1]" (ngModelChange)="dateRangeChange()" ></app-time-pick-control>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </nz-container>
+        <div *ngIf="endType === TimeOverrideType.Relative">
+          <div class="relative-date-pick">
+            <div class="input-group">
+              <nz-input-number [nzMin]="endOffsetDirect === 'after' ? 1 : 0" [(ngModel)]="endOffset" (ngModelChange)="relativeValueChange()"></nz-input-number>
+              <nz-select [(ngModel)]="endUnit" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="day" nzLabel="天"></nz-option>
+                <nz-option nzValue="hour" nzLabel="小时"></nz-option>
+                <nz-option nzValue="minute" nzLabel="分钟"></nz-option>
+              </nz-select>
+              <nz-select [(ngModel)]="endOffsetDirect" (ngModelChange)="relativeValueChange()">
+                <nz-option nzValue="before" nzLabel="前">
+                  <span ttI18n="timeOverride.unit.before">前</span>
+                </nz-option>
+                <nz-option nzValue="after" nzLabel="后">
+                  <span ttI18n="timeOverride.unit.after">后</span>
+                </nz-option>
+              </nz-select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+
+  </div>
+</div>
+<div class="date-pick-overlay-footer">
+  <div class="date-pick-overlay-header">
+    {{valueText}}
+  </div>
+  <div>
+    <ng-container *ngIf="!isMobile && activeIndex === 0">
+      <button *ngIf="dateRange.length === 2 && !showTimePick" nz-button nzType="link" nzSize="small" (click)="showTimePick = true">选择时间</button>
+      <button *ngIf="showTimePick" nz-button nzType="link" nzSize="small" (click)="showTimePick = false">选择日期</button>
+    </ng-container>
+    <button nz-button nzType="primary" ttI18n="modal.form.ok" nzSize="small" (click)="submit()">确认</button>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  height: 100%;
+  & > * {
+    flex: 1;
+  }
+}
+.start-track-tip {
+  display: flex;
+  margin: 10px;
+  background: #fff;
+  max-height: 800px;
+
+  .step-item {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+
+    &:not(:last-child) {
+      border-right: 1px solid #ececec;
+    }
+
+    .step-item-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 10px;
+    }
+    ::ng-deep .ant-steps-horizontal:not(.ant-steps-label-vertical) .ant-steps-item-description {
+      max-width: none;
+    }
+  }
+}

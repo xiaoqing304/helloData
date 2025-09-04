@@ -1,0 +1,27 @@
+version: v1
+
+service_name: frontend-v2.thor.dm         # 服务名
+service_type: daemon               # 服务部署类型 daemon cron static,默认daemon
+#user: tantan                      # 可选配置，默认是tantan，用于服务启动用户和部署目录属主
+
+prestop:                           # 可选配置，停止服务前置操作
+  rest:                            # REST API方式，默认启用common库中的无损发布功能
+    method: DELETE
+    path: /debug/health            # 停止服务接入API
+    wait: 4                        # 停止服务接入等待时间(秒)
+
+#stop:                             # 可选配置，停止服务时的操作。
+#  timeout: 10                     # 停止服务超时时间(秒)，给服务发送SIGTERM信号之后graceful退出的等待时间，默认10秒
+
+start:                             # 启动配置
+#  timeout: 60                     # 启动服务超时时间(秒)，默认60秒
+  machine:                         # 物理机or虚拟机
+    systemd:
+#      env:                        # systemd环境变量, 用于配置Environment
+#        - OMP_NUM_THREADS: 4
+      execStart: ${service_root}/bin/server
+  container:                       # 容器
+    supervisor:
+#      env:                        # supervisor环境变量, 用于配置environment
+#        - OMP_NUM_THREADS: 4
+      command: ${service_root}/bin/server

@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  nz-radio-group {
+    margin-right: 10px;
+  }
+  .input-custom-format {
+    width: 200px;
+    display: flex;
+    input {
+      flex: 1;
+      &:last-child {
+        flex: 0 0 60px;
+      }
+    }
+    .err {
+      border-color: #f5222d;
+      box-shadow: 0 0 0 2px rgba(245, 34, 45, 0.2);
+    }
+  }
+  .preview {
+    background: #f9fcff;
+    padding: 4px 8px;
+    border-radius: 2px;
+    margin-left: 10px;
+    border: 1px solid #f7f8f9;
+  }
+}

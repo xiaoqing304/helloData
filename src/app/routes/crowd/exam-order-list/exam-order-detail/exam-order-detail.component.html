@@ -1,0 +1,73 @@
+<div class="header">
+  <a [routerLink]="['/crowd/exam-order']">审批列表</a>
+  <span>/</span>
+  <a>审批详情</a>
+</div>
+<nz-spin [nzSpinning]="loading">
+  <nz-card nzTitle="审批日志">
+
+    <ng-container *ngIf="detail">
+      <nz-timeline>
+        <nz-timeline-item *ngFor="let item of detail.steps" [nzColor]="getColor(item)">
+          <div [class.current-step]="item.operation === '审批中'">
+            <p>
+              <span>{{getRole(item)}}</span>
+              <span>{{getCandidatesNames(item)}}</span>
+            </p>
+            <p>
+              <span>操作</span>
+              <span>{{item.operation}}</span>
+            </p>
+            <p *ngIf="item.comment">
+              <span>备注</span>
+              <span>{{item.comment}}</span>
+            </p>
+            <p *ngIf="item.timestamp">
+              <span>时间</span>
+              <span>{{item.timestamp | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+            </p>
+          </div>
+        </nz-timeline-item>
+      </nz-timeline>
+    </ng-container>
+  </nz-card>
+
+  <nz-card nzTitle="审批信息">
+    <ng-container *ngIf="detail">
+      <p>
+        <span>名称</span>
+        <span>{{detail.name}}</span>
+      </p>
+      <p>
+        <span>Jira</span>
+        <span><a [href]="detail.jira_link" target="_blank">{{detail.jira_link}}</a></span>
+      </p>
+      <p>
+        <span>人群信息</span>
+        <span><a (click)="showCrowd()">查看</a></span>
+      </p>
+      <p>
+        <span>Suggest</span>
+        <span></span>
+      </p>
+      <div class="suggest-item" *ngFor="let item of detail.suggest || []">
+        <div>{{item.type}}</div>
+        <div><pre>{{item.detail}}</pre></div>
+      </div>
+    </ng-container>
+  </nz-card>
+
+  <nz-card nzTitle="审批操作" *ngIf="allow">
+    <container *ngIf="detail">
+      <p>
+        <span>备注</span>
+        <span><textarea [(ngModel)]="reply" rows="2" nz-input></textarea></span>
+      </p>
+      <div>
+        <button nz-button nzType="primary" style="margin-right: 20px" (click)="action(true)">通过</button>
+        <button nz-button nzType="danger" (click)="action(false)">驳回</button>
+      </div>
+    </container>
+  </nz-card>
+
+</nz-spin>

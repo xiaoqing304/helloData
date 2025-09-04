@@ -1,0 +1,93 @@
+<div class="page-wrap">
+  <nz-tabset [nzType]="'card'" [nzSelectedIndex]="currentSelectedMetricOwnerIndex"
+             (nzSelectChange)="onSelectedMetricOwnerChange($event)">
+    <nz-tab *ngFor="let ownerTab of metricOwnerTabs;let i=index;" [nzTitle]="titleTpl">
+      <div style="min-height: 100%;">
+        <div class="filter-input">
+          <button nz-button nzType="primary" (click)="add($event)" ttI18n="metric.button.new">
+            New Metric
+          </button>
+          <input type="text" nz-input placeholder="search by name"
+                 ttI18n ttI18nPlaceholder="funnel.search.placeholder"
+                 (keyup)="onKeyup($event, i)" />
+        </div>
+        <div *ngFor="let metric of filteredMetrics[i];let j=index;">
+          <div class="page-control">
+            <h2 [ttI18n]="'metric.title.' + metricTypeTabs[j]">{{ metricTypeTabs[j] }}</h2>
+          </div>
+
+          <nz-table #metricTable [nzData]="metric" [nzPageSize]="10">
+            <thead>
+            <tr>
+              <th ttI18n="manage.table.column.Name">Name</th>
+              <th ttI18n="manage.table.column.Last Modified(By)">Last Modified(By)</th>
+              <th *ngIf="j===0" ttI18n="manage.table.column.Measure">Measure</th>
+              <th *ngIf="j!==2" ttI18n="manage.table.column.Dataset">Dataset</th>
+              <th *ngIf="j===0" ttI18n="manage.table.column.Actor">Actor</th>
+              <th ttI18n="manage.table.column.Creator">Creator</th>
+              <th nzWidth="250px" ttI18n="manage.table.column.Actions">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let data of metricTable.data">
+              <td>
+                {{ data.name }}
+                <app-official-tag *ngIf="data.official"></app-official-tag>
+              </td>
+              <td>{{ data.update_time | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+              <td *ngIf="j===0">{{ data.aggregator }}</td>
+              <td *ngIf="j!==2">{{ data.table }}</td>
+              <td *ngIf="j===0">{{ data.actor_field }}</td>
+              <td>{{ data.creator }}</td>
+              <td>
+                <i nz-icon nzType="edit" nzTheme="outline" nz-tooltip
+                   [nzTooltipTitle]="i18nText('manage.table.Actions.Edit') || 'Edit'"
+                   (click)="edit(data.id, j)"></i>
+                <nz-divider nzType="vertical"></nz-divider>
+                <i nz-icon nzType="copy" nzTheme="outline" nz-tooltip
+                   [nzTooltipTitle]="i18nText('manage.table.Actions.Copy') || 'Copy'"
+                   (click)="copy(data.id, j)"></i>
+                <nz-divider nzType="vertical"></nz-divider>
+                <i nz-icon nzType="bulb" nzTheme="outline" nz-tooltip
+                   [nzTooltipTitle]="i18nText('manage.table.Actions.Explore') || 'Explore'"
+                   (click)="explore(data.id, j)"></i>
+                <nz-divider nzType="vertical"></nz-divider>
+                <i nz-icon nzType="share-alt" nzTheme="outline" nz-tooltip
+                   [nzTooltipTitle]="i18nText('manage.table.Actions.Share') || 'Share'"
+                   (click)="share(data.id, j)"></i>
+                <ng-container *ngIf="isSuperman() || data.creator === username">
+                  <nz-divider nzType="vertical"></nz-divider>
+                  <i nz-icon nzType="delete" nzTheme="outline" title="Delete" nz-popconfirm
+                     [nzPopconfirmTitle]="i18nText('manage.table.Actions.Delete.tip') || 'Sure to delete?'"
+                     (nzOnConfirm)="delete(i,j,data.id)"></i>
+                </ng-container>
+              </td>
+            </tr>
+            </tbody>
+          </nz-table>
+        </div>
+      </div>
+      <ng-template #titleTpl>
+        <div [ttI18n]="'metric.tab.' + ownerTab">{{ ownerTab }}</div>
+      </ng-template>
+    </nz-tab>
+  </nz-tabset>
+</div>
+<nz-modal [nzTitle]="i18nText('metric.modal.share.title') || 'Share Metric'" [nzContent]="shareTpl" [nzFooter]="null" [nzVisible]="isShareModalVisible"
+          nzWidth="50%" (nzOnCancel)="handleCancel()">
+  <ng-template #shareTpl>
+    <span ttI18n="explore.modal.share.tipText">Use Cmd/Crtl + C to copy the shortened URL</span>
+    <nz-input-group [nzSuffix]="suffixIconSearch">
+      <input type="text" nz-input [(ngModel)]="shareUrl" />
+      <ng-template #suffixIconSearch>
+        <button nz-button nzType="default" (click)="copyToClipboard()"
+                style="background: transparent; border-style: none; outline: none;"
+                [nzTooltipTitle]="i18nText('explore.modal.share.button.tip') || 'Click to copy URL'"
+                nz-tooltip>
+          <i nz-icon nzType="download"></i>
+          <span ttI18n="explore.modal.share.button">Copy</span>
+        </button>
+      </ng-template>
+    </nz-input-group>
+  </ng-template>
+</nz-modal>

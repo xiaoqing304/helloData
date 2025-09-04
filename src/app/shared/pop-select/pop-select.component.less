@@ -1,0 +1,86 @@
+@import "../../../varible.less";
+
+:host {
+  display: block;
+  margin: 2px 0;
+  &.is-mobile {
+    .e-picker-wrap {
+      width: 100%;
+    }
+  }
+}
+
+.search-input {
+  width: 100%;
+  button {
+    height: 31px;
+    line-height: 22px;
+  }
+}
+
+tt-option-list {
+  display: block;
+  ::ng-deep {
+    .tt-list-wrap, .search-list {
+      box-shadow: none;
+      border: none;
+    }
+    .hover-extend-wrap {
+      box-shadow: none;
+      border: 1px solid #ececec;
+    }
+
+  }
+}
+.e-picker-wrap {
+  position: relative;
+  background: #fff;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, .2));
+  &:before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 8px solid #fff;
+  }
+}
+.popover-title {
+  padding: 10px 10px 0;
+  border-bottom: none;
+}
+
+::ng-deep {
+
+  .pop-select-show {
+    background: #f7f8f9;
+    box-shadow: 0 0 6px -1px @primary-color;
+    border-radius: 4px;
+    padding: 0 6px;
+    margin: 0 -6px;
+  }
+  .e-picker-top-plane {
+    transform: translate(10px, -16px);
+    .e-picker-wrap:before {
+      top: 10px;
+    }
+  }
+  .e-picker-bottom-plane {
+    transform: translate(10px, 16px);
+    .e-picker-wrap:before {
+      bottom: 10px;
+    }
+  }
+  .e-picker-center-plane {
+    transform: translate(10px, 0);
+    .e-picker-wrap:before {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+  .e-p-extend-wrap {
+    margin-top: -78px;
+  }
+}
+
+

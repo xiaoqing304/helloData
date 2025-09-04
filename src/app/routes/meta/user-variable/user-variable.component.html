@@ -1,0 +1,47 @@
+<div style="margin:10px">
+  <app-common-table
+    tableKey="variableList"
+    [loading]="loading"
+    [columnCfg]="columns"
+    [data]="variableList"
+  [extraHeadAfterRef]="af"
+    [ownerKey]="false"
+    [thRef]="{field_type: byRef}"
+    [extraHeadRef]="t"
+    bordered
+  ></app-common-table>
+  <ng-template #t>
+    <i nz-tooltip nzTooltipTitle="新增用户变量请联系系统管理员" nz-icon nzType="info-circle"></i>
+  </ng-template>
+  <ng-template #byRef>
+    <span>归因方式 <i nz-icon nzType="question-circle" nz-tooltip [nzTooltipTitle]="tip"></i></span>
+  </ng-template>
+  <ng-template #af>
+    <app-download-table title="用户变量" [list]="variableList" [columns]="columns">
+    </app-download-table>
+  </ng-template>
+
+  <ng-template #tip>
+    <div>
+      <p>用户变量会随时间变化</p>
+      <ul style="padding-left: 20px">
+        <li>归因方式为 <strong>最近</strong> 时，表示事件发生时的用户变量值。</li>
+        <li>归因方式为 <strong>最终</strong> 时，表示触发查询时的用户变量值。</li>
+      </ul>
+
+      <p style="font-style: italic;color: rgba(0, 0, 0, .45);font-size: 13px">
+        如果用户A于2023-05-02 00:00:00开通会员，在2023-05-07这天查询2023-05-01～2023-05-07的会员日活 <br>
+        若用户变量&lt;是否开通会员&gt;归因方式为最近，则只有2023-05-01为「否」，后续为「是」 <br>
+        若用户变量&lt;是否开通会员&gt;归因方式为最终，则全部为「是」，显然不合理
+      </p>
+      <div style="font-size: 13px">
+        <p>因此，请优先使用「最近」归因，除非：</p>
+        <ol style="padding-left: 20px">
+          <li>要分析的事件总是在注册前或注册几分钟内，用户变量值未成功取到</li>
+          <li>关注用户变量最终状态的情况，如&lt;用户是否被封禁&gt;，就需要考虑当时未封禁，但后续被封禁的情况</li>
+        </ol>
+      </div>
+    </div>
+  </ng-template>
+</div>
+

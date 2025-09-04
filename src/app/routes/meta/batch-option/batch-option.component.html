@@ -1,0 +1,47 @@
+<div class="batch-content">
+  <!-- part1 -->
+  <nz-card >
+    <div *ngIf="!currentFile; else file">
+      <h3>批量新建埋点事件</h3>
+      <p>下载模板，填写要上传的内容后上传文件即可批量导入埋点的事件</p>
+
+      <div class="option">
+        <nz-upload
+          class="uploader"
+          nzName="file"
+          [nzBeforeUpload]="beforeUpload"
+        >
+        <button nz-button nzType="primary"><i nz-icon nzType="search"></i>上传文件</button>
+        </nz-upload>
+        <!-- <button nz-button nzType="primary"><i nz-icon nzType="search"></i>上传文件</button> -->
+        <a href="/assets/批量导入埋点事件模板.xlsx" download="批量导入埋点事件模板.xlsx">
+          <button class="right-btn" nz-button nzType="primary" nzGhost><i nz-icon nzType="download"></i>下载模板</button>
+        </a>
+      </div>
+    </div>
+    <ng-template #file>
+      <div class="file">
+        <span>
+          <i style="margin-left: 20px;font-size: 20px;" [nzTheme]="'twotone'" [nzTwotoneColor]="'#52c41a'" nz-icon nzType="file-excel" nzTheme="outline"></i>
+          {{ fileName }}
+        </span>
+        <nz-upload
+          class="uploader"
+          style="width: 88px;"
+          nzName="file"
+          [nzBeforeUpload]="beforeUpload"
+        >
+        <a nz-button nzType="link">重新上传</a>
+        </nz-upload>
+      </div>
+      <div class="btn-div">
+        <button (click)="cancelFn()" nz-button nzType="primary" nzGhost>取消</button>
+        <button (click)="create()" class="right-btn"  nz-button nzType="primary">批量创建</button>
+      </div>
+
+    </ng-template>
+
+  </nz-card>
+
+
+</div>

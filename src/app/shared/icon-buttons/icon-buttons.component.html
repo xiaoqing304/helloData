@@ -1,0 +1,55 @@
+<div>
+  <ng-container *ngIf="needEllipsis; else rowRef">
+    <ng-container *ngFor="let btn of buttons.slice(0, showCountWhenEllipsis); let idx = index" [ngTemplateOutlet]="itemRef" [ngTemplateOutletContext]="{$implicit: btn, index: idx}"></ng-container>
+    <ng-container *ngIf="buttons.slice(showCountWhenEllipsis).length">
+      <nz-divider nzType="vertical"></nz-divider>
+      <i nz-icon  nzType="ellipsis" nz-dropdown [nzDropdownMenu]="menu"></i>
+      <nz-dropdown-menu #menu="nzDropdownMenu">
+        <ul nz-menu>
+          <ng-container *ngFor="let item of buttons.slice(showCountWhenEllipsis)">
+            <li nz-menu-item
+                *ngIf="!item.confirm;else confirmItem"
+                (click)="clickCellButton(item)">
+              <i nz-icon [nzType]="item.icon"></i>
+              <span>{{item.title}}</span>
+            </li>
+            <ng-template #confirmItem>
+              <li nz-menu-item
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="item.confirm"
+                  (nzOnConfirm)="clickCellButton(item)">
+                <i nz-icon [nzType]="item.icon"></i>
+                <span>{{item.title}}</span>
+              </li>
+            </ng-template>
+          </ng-container>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-container>
+  </ng-container>
+  <ng-template #rowRef>
+    <ng-container *ngFor="let item of buttons;let i = index">
+      <ng-container [ngTemplateOutlet]="itemRef" [ngTemplateOutletContext]="{$implicit: item, index: i}"></ng-container>
+    </ng-container>
+  </ng-template>
+
+
+  <ng-template #itemRef let-item let-i="index">
+    <nz-divider nzType="vertical" *ngIf="i > 0"></nz-divider>
+    <i *ngIf="!item.confirm;else confirmRef"
+       nz-icon
+       [nzType]="item.icon"
+       nz-tooltip
+       [nzTooltipTitle]="item.title"
+       (click)="clickCellButton(item)"></i>
+    <ng-template #confirmRef>
+      <i nz-icon
+         [nzType]="item.icon"
+         nz-tooltip
+         [nzTooltipTitle]="item.title"
+         nz-popconfirm
+         [nzPopconfirmTitle]="item.confirm"
+         (nzOnConfirm)="clickCellButton(item)"></i>
+    </ng-template>
+  </ng-template>
+</div>

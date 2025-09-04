@@ -1,0 +1,162 @@
+<nz-spin [nzSpinning]="loading" [attr.data-view]="view">
+  <div class="control-wrap" [ngClass]="size">
+    <div class="extra-title">
+      <ng-content></ng-content>
+    </div>
+    <div class="actions-controls" *ngIf="showControl">
+      <div class="control-history" *ngIf="hasHistory">
+        <div class="control-item"
+             nz-tooltip
+             nzTooltipPlacement="bottom"
+             nzTooltipTitle="重置"
+             (click)="reset()">
+          <i nz-icon nzType="rollback" nzTheme="outline"></i>
+        </div>
+      </div>
+      <div class="funnel-rate-btn" *ngIf="view === ViewStyle.funnel_trend && !sliceActive && controlType === 'line'"
+           style="margin-right: 20px;">
+        <nz-radio-group [(ngModel)]="funnelRateTrend" nzButtonStyle="solid" (ngModelChange)="funnelTrendChange()">
+          <label nz-radio-button [nzValue]="false">人数</label>
+          <label nz-radio-button [nzValue]="true">转化率</label>
+        </nz-radio-group>
+      </div>
+      <div class="slice-control" *ngIf="sliceActive && !notRange">
+        <i nz-icon nzType="caret-left" nzTheme="outline"
+           [class.disabled]="activeSliceIndex <= 0"
+           (click)="sliceMove(-1)"></i>
+        <tt-single-select [(ngModel)]="sliceValue"
+                          [options]="sliceOptions"
+                          [columnStyles]="{width: '190px'}"
+                          (ngModelChange)="sliceChange()"
+                          width="190px" disabledClear></tt-single-select>
+        <i nz-icon nzType="caret-right" nzTheme="outline"
+           [class.disabled]="activeSliceIndex >= sliceOptions.length - 1"
+           (click)="sliceMove(1)"></i>
+      </div>
+      <div class="control-item"
+           *ngIf="hasControl('brush') && !isMobile"
+           nz-tooltip
+           nzTooltipPlacement="bottom"
+           nzTooltipTitle="框选"
+           [class.active]="useBrush"
+           (click)="toggleBrush()">
+        <span class="brush"></span>
+      </div>
+      <div class="control-item"
+           *ngIf="hasControl('slider') && !isMobile"
+           nz-tooltip
+           nzTooltipPlacement="bottom"
+           nzTooltipTitle="缩略轴"
+           nz-popover
+           nzPopoverTrigger="click"
+           nzPopoverTitle="展示缩略轴"
+           [nzPopoverContent]="sliderPop"
+           [class.active]="useSlider">
+        <i nz-icon nzType="control"></i>
+        <ng-template #sliderPop>
+          <div>
+            <span>X轴：</span>
+            <nz-switch [ngModel]="slider?.x?.show" (ngModelChange)="sliderVisibleChange($event, 'x')"></nz-switch>
+          </div>
+          <div>
+            <span>Y轴：</span>
+            <nz-switch [ngModel]="slider?.y?.show" (ngModelChange)="sliderVisibleChange($event, 'y')"></nz-switch>
+          </div>
+        </ng-template>
+      </div>
+      <ng-container *ngFor="let item of controls">
+        <div class="control-item"
+             *ngIf="item.icon && (!disableViewSwitch || item.cate !== 'chart') && !(isMobile && (item.type == 'facet' || item.type == 'slice'))"
+             [ngClass]="item.cate"
+             [class.active]="item.state.active"
+             [class.disabled]="item.state.disabled"
+             nz-tooltip
+             nzTooltipPlacement="bottom"
+             [nzTooltipTitle]="item.tooltipTitle"
+             (click)="onControlClick(item)">
+          <i nz-icon [nzType]="item.icon" nzTheme="outline"></i>
+        </div>
+      </ng-container>
+      <div nz-dropdown
+        class="control-item"
+        *ngIf="tableData && controlType === 'table' && !isMobile"
+        nzTooltipPlacement="bottom"
+        [nzDropdownMenu]="menu">
+        <i nz-icon nzType="copy" nzTheme="outline"></i>
+      </div>
+      <nz-dropdown-menu #menu="nzDropdownMenu">
+        <ul nz-menu nzSelectable>
+          <li nz-menu-item (click)="copy('text')">复制成文本数据</li>
+          <li nz-menu-item (click)="copy('table')">复制成表格数据</li>
+        </ul>
+      </nz-dropdown-menu>
+      <div class="control-item" *ngIf="showDownload && !isMobile">
+        <i nz-icon nzType="download" nzTheme="outline" nz-dropdown [nzDropdownMenu]="menu"></i>
+        <nz-dropdown-menu #menu="nzDropdownMenu">
+          <ul nz-menu nzSelectable>
+            <li *ngIf="view !== ViewStyle.retention_matrix && controlType !== 'table'" nz-menu-item (click)="download('image')">导出图片</li>
+            <li nz-menu-item (click)="download('csv')">导出CSV文档</li>
+            <li nz-menu-item (click)="download('xlsx')">导出XLSX文档</li>
+            <li nz-menu-item (click)="download('xls')">导出XLS文档</li>
+            <li nz-menu-item (click)="download('origin')">导出原始值</li>
+          </ul>
+        </nz-dropdown-menu>
+      </div>
+
+      <div class="control-item"
+           nz-tooltip
+           nzTooltipPlacement="bottom"
+           nzTooltipTitle="图表展示设置"
+           nz-popover
+           nzPopoverTrigger="click"
+           nzPopoverTitle="图表展示设置"
+           [(nzPopoverVisible)]="chartStyleSettingVisible"
+           [nzPopoverContent]="chartStyleRef" *ngIf="hasControl('setting') && !isMobile">
+        <i nz-icon nzType="setting"></i>
+        <ng-template #chartStyleRef>
+          <app-chart-style-setting [view]="view" [data]="chartStyle" (onOk)="onChartStyleOk($event)"></app-chart-style-setting>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <ng-container [ngSwitch]="view">
+      <ng-container *ngSwitchCase="ViewStyle.number">
+        <app-number-card [ngClass]="['size-' + size, usernameClassName]" *ngIf="tableData"
+                         [dataSource]="tableData"></app-number-card>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="ViewStyle.retention_matrix">
+        <app-retention-matrix [dataSource]="chartData"
+                              [state]="tab.formData?.EAP?.state"
+                              [chartStyle]="chartStyle"
+                              [allowCheck]="allowCheckRetention"
+                              (stateChange)="stateChange.emit($event)"
+                              [endTime]="tab?.queryParam?.drill_state?.end?.time"
+                              [ngStyle]="matrixStyles"></app-retention-matrix>
+      </ng-container>
+      <ng-container *ngSwitchDefault>
+        <tt-chart *ngIf="controlType !== 'table'"
+                  [chartOptions]="chartOptions"
+                  [userName]="username"
+                  [disableAutoSize]="disableAutoSize || size === 'small'"
+                  (typeChange)="onTypeChange($event)"
+                  noHistoryTransform #chartComponent>
+          <app-top-path-list
+            *ngIf="view === ViewStyle.path && pathTopLinks"
+            [chart]="chartComponent.chart"
+            [links]="pathTopLinks">
+          </app-top-path-list>
+        </tt-chart>
+        <app-chart-table *ngIf="tableData && controlType === 'table'"
+                         [class.samples]="view === ViewStyle.samples"
+                         [ngClass]="size"
+                         [size]="size"
+                         [dataSource]="tableData"
+                         [isRetentionTimeStr]="view === ViewStyle.retention_tendency"></app-chart-table>
+      </ng-container>
+    </ng-container>
+
+  </ng-container>
+</nz-spin>

@@ -1,0 +1,15 @@
+:host {
+  margin: 8px;
+  flex: 1;
+}
+
+.page-wrap .filter-input {
+  float: right;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.page-wrap .filter-input input {
+  width: 200px;
+  margin-left: 16px;
+}

@@ -1,0 +1,9 @@
+<div class="title"><a [routerLink]="['/analysis/meta']">数据源管理</a> / {{c?.tableInfo?.alias}}</div>
+<div class="fields-m-wrap">
+  <div class="categories">
+    <app-table-categories-list class="drag-list" [(activeId)]="activeCate" (fieldUpdated)="r.updateRenderList()" [inDragField]="r.inDrag" [tableId]="tableId" #c></app-table-categories-list>
+  </div>
+  <div class="fields">
+    <app-table-fields-list class="drag-list" [categoryId]="activeCate" [overCategory]="c.overItem" [tableId]="tableId" [tableName]="c?.tableInfo?.alias" #r></app-table-fields-list>
+  </div>
+</div>

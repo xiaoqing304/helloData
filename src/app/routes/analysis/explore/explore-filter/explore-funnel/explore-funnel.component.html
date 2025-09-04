@@ -1,0 +1,26 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+
+
+  <nz-collapse-panel [nzHeader]="funnelTitle" [nzActive]="true">
+    <nz-form-item [formGroup]="funnelForm">
+      <nz-form-control>
+        <app-funnel-select [table]="group.get('table').value" formControlName="funnel_id"></app-funnel-select>
+      </nz-form-control>
+    </nz-form-item>
+    <button nz-button nzType="link" style="display: block;margin: 4px auto;" (click)="createFunnel()">
+      <i nz-icon nzType="appstore-add" nzTheme="outline"></i>
+      <span ttI18n="funnel.button.new">New Funnel</span>
+    </button>
+    <ng-template #funnelTitle><span style="color:#1b74da;" ttI18n="explore.form.block.Funnel">FUNNEL</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="groupbyCollapseTpl" [nzActive]="true">
+    <app-groupby [group]="group"></app-groupby>
+    <ng-template #groupbyCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.GROUP BY">GROUP BY</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+    <app-filter [group]="group"></app-filter>
+    <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+  </nz-collapse-panel>
+</nz-collapse>

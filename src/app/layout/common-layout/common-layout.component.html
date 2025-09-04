@@ -1,0 +1,45 @@
+<nz-layout class="main-layout">
+  <nz-header *ngIf="showHeader" [class.mobile-show-head]="mobileShowHead">
+    <div style="padding:0 20px;" *ngIf="isMobile" (click)="showMenuDrawer()">
+      <span nz-icon nzType="unordered-list" nzTheme="outline" ></span>
+    </div>
+
+    <button *ngIf="isMobile"  nz-button nzType="link" (click)="fullScreen()">
+      <i nz-icon [nzType]="isHorizontal ? 'rotate-left' : 'rotate-right'" nzTheme="outline" [style.transform]="isHorizontal ? 'rotateZ(90deg)' : null" style="color: rgba(0, 0, 0, .65)"></i>
+    </button>
+    <div class="logo">
+      <a routerLink="/" (click)="onClickLogo.emit($event)">
+        <img src="/assets/logo.png" alt=""/>
+        <h2>挚数</h2>
+      </a>
+    </div>
+    <div style="margin-left: auto;margin-right: 10px" *ngIf="isMobile && isHome" (click)="showAppInfo()">
+      <span nz-icon nzType="appstore" nzTheme="outline" ></span>
+    </div>
+
+    <ng-container [ngTemplateOutlet]="headerTemplate"></ng-container>
+  </nz-header>
+
+  <nz-layout class="content-layout" (scroll)="onScroll($event)">
+    <ng-content></ng-content>
+  </nz-layout>
+</nz-layout>
+
+
+<div class="mobile-tip" [class.show]="!tipHide" *ngIf="!isMobile && !forbidTip">
+  <div class="tip-content">
+    <div *ngIf="!isMobile">
+      <p ttI18n="layout.ding">用户群(钉钉扫码)</p>
+      <img class="ding-code" src="/assets/thor-ding-11-10.png" alt="">
+    </div>
+    <div *ngIf="isMobile">
+      <a href="https://qr.dingtalk.com/action/joingroup?code=v1,k1,aOc+nVWXFQSEV96SHbGFSmi2M98kjXIExigNNJumwVk=&_dt_no_comment=1&origin=11?">打开用户群</a>
+    </div>
+  </div>
+  <i *ngIf="!tipHide" (click)="hideTip()" class="tip-btn" nz-icon nzType="close"></i>
+</div>
+<div class="qr-code-min" *ngIf="!isMobile" [class.show]="tipHide">
+  <div class="qr-code-drag" cdkDrag cdkDragLockAxis="y" (cdkDragStarted)="disableClick = true" (cdkDragEnded)="dragEnd()">
+    <i nz-icon nzType="qrcode" nzTheme="outline" (click)="hideTip()"></i>
+  </div>
+</div>

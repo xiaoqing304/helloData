@@ -1,0 +1,73 @@
+<form nz-form [formGroup]="validateForm" class="content">
+  <div class="left">
+    <nz-form-item style="margin-bottom: 0">
+      <nz-form-label [nzSm]="2" [nzXs]="24">筛选条件</nz-form-label>
+      <nz-form-control [nzSm]="22" [nzXs]="24">
+        <div style="width: 13%;">
+          <app-preview-filter-select [filterForm]="stepArray" hideActiveStyle>
+            <button class="funnel-add" nz-button nzType="primary"><i nz-icon nzType="plus"></i>选择事件</button>
+          </app-preview-filter-select>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+    <div cdkDropList (cdkDropListDropped)="drop($event, stepArray)" style="padding: 10px">
+      <div class="step-item" *ngFor="let item of stepArray?.controls;let i = index" cdkDrag>
+        <app-preview-filter-select [filterForm]="item.get('child_filters.0')">
+          <div class="field-item">
+            <span class="NO">{{i + 1}}</span>
+            <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+            <span class="ellipsis">{{item.get('child_filters.0.dim').value?.alias}}</span>
+
+            <div class="field-item-btn" (click)="$event.stopPropagation();">
+              <button type="text" nz-button nzSize="small" nzType="link"
+                      nz-popconfirm
+                      nzPopconfirmTitle="删除事件"
+                      (nzOnConfirm)="deleteEvent(item)">
+                <i nz-icon nzIconfont="icon-close"></i>
+              </button>
+            </div>
+          </div>
+
+        </app-preview-filter-select>
+        <div>
+          <app-ultimate-filter [filterForm]="item.get('child_filters.1')" [tableId]="tableId"
+                               [filterMode]="childFilterMode"></app-ultimate-filter>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <nz-form-item class="item ant-form-vertical">
+      <nz-form-label [nzSpan]="null" nzRequired>合并事件名称</nz-form-label>
+      <nz-form-control [nzSpan]="24" nzErrorTip="请重新输入">
+        <input nz-input formControlName="name" placeholder="请输入名称"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item class="item ant-form-vertical">
+      <nz-form-label [nzSpan]="null">业务标签</nz-form-label>
+      <nz-form-control [nzSpan]="24">
+        <!-- <div style="display: flex;">
+          <nz-select formControlName="labelId" nzPlaceHolder="请选择标签" nzMode="multiple">
+            <nz-option *ngFor="let item of labelList" [nzValue]="item.labelId" [nzLabel]="item.labelName"></nz-option>
+          </nz-select>
+          <div class="label-box" (click)="createTag()">
+            <span nz-icon nzType="plus-circle" nzTheme="fill" class="icon" style="margin-top:3px ;"></span>
+          </div>
+        </div> -->
+
+        <nz-tag *ngFor="let item of validateForm.value.labelId" nzMode="closeable" (nzOnClose)="deleteTag(item)">{{item.labelName}}</nz-tag>
+        <app-business-tag-select [isTemporarySave]="true" [events]="[{label: validateForm.value.labelId}]" (changed)="saveTag($event)"></app-business-tag-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item class="item ant-form-vertical desc">
+      <nz-form-label [nzSpan]="null">描述</nz-form-label>
+      <nz-form-control [nzSpan]="24" nzErrorTip="请重新输入">
+        <textarea rows="3" formControlName="description" nz-input placeholder="填写事件的触发事件和应用场景"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+</form>

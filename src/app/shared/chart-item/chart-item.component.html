@@ -1,0 +1,40 @@
+<div class="crowd-chart-title"
+     *ngIf="!disabledTitle && (!tab || tab.is_success !== 'SUCCESS')">{{chartParam?.title}}</div>
+<div class="crowd-chart-content" [style.min-height]="height ? height + 'px' : null">
+  <nz-empty *ngIf="!chartParam || !chartParam.query_params || !tab; else queryRef"
+            nzNotFoundImage="simple" [nzNotFoundContent]="needSearchRef"></nz-empty>
+  <ng-template #needSearchRef>
+    <span style="color: #bcbcbc">请查询</span>
+  </ng-template>
+  <ng-template #queryRef>
+    <ng-container *ngIf="tab.loading;else completeRef">
+      <p *ngIf="tab.wait_message">{{tab.wait_message}}</p>
+      <app-custom-progress *ngIf="!tab.wait_message && tab.subscription" type="circle"
+                           [width]="80" [percent]="tab.task_percent"></app-custom-progress>
+      <app-fox-loading *ngIf="!tab.subscription;else cancelBtn"></app-fox-loading>
+      <ng-template #cancelBtn>
+        <button nz-button nzType="dashed" nzSize="small" class="cancel-btn" (click)="cancelQuery()">取消</button>
+      </ng-template>
+    </ng-container>
+    <ng-template #completeRef>
+      <div class="chart-container" [attr.data-query-id]="tab.queryId" [style.flex-basis]="autoHeight" #chartContainer>
+        <app-explore-chart *ngIf="chartParam && tab.is_success === 'SUCCESS'"
+                           size="small" showDownload
+                           (viewUpdated)="onChartViewUpdated()"
+                           (plotClick)="onPlotClick($event)"
+                           [view]="chartView" [tab]="tab">
+          <div class="crowd-chart-title" *ngIf="!disabledTitle">{{chartParam?.title}}</div>
+        </app-explore-chart>
+        <nz-embed-empty
+          class="absolute-center empty"
+          nzComponentName="select"
+          *ngIf="tab.is_success === 'FAILED'"></nz-embed-empty>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>
+<div class="ell-pointer" *ngIf="ellPointerVisible" (click)="toggleEllipsis()">
+  <div class="pointer-inner">
+    <i class="twinkle" nz-icon [nzType]="heightEllipsis ? 'caret-down' : 'caret-up'" nzTheme="outline"></i>
+  </div>
+</div>

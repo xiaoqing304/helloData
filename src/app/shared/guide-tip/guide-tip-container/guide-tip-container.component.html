@@ -1,0 +1,28 @@
+<div class="guide-container" [ngStyle]="wrapStyles">
+  <div class="blank-content" (click)="clickTarget($event)"></div>
+</div>
+<div class="tip-wrap" *ngIf="hasContent" [ngStyle]="tipPos" #tipWrap>
+  <div class="tip-arrow" [style.left]="arrowLeft" [ngClass]="arrowClass"></div>
+  <div class="tip-content">
+    <ng-container *ngIf="!customContent">
+      <div class="title" *ngIf="title">
+        <i *ngIf="icon" nz-icon [nzType]="icon" [nzTheme]="'twotone'" [nzTwotoneColor]="'#52c41a'"></i>
+        <ng-template [ngTemplateOutlet]="iconTemplate"></ng-template>
+        <span>{{title}}</span>
+      </div>
+      <div class="content" *ngIf="content">{{content}}</div>
+    </ng-container>
+    <ng-template [cdkPortalOutlet]="contentPortal"></ng-template>
+    <div class="content-footer" *ngIf="footerButtons && footerButtons.length">
+      <button nz-button *ngFor="let btn of footerButtons"
+              [disabled]="btn.disable"
+              [nzType]="btn.type"
+              [nzGhost]="btn.ghost"
+              [nzShape]="btn.shape"
+              [nzSize]="btn.size || 'small'"
+              [nzLoading]="btn.loading"
+              (click)="clickFooterBtn(btn, $event)"
+      >{{btn.label}}</button>
+    </div>
+  </div>
+</div>

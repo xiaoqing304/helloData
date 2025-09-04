@@ -1,0 +1,78 @@
+.staff-select-wrap {
+  display: flex;
+  width: 760px;
+  background: #fff;
+  & > div {
+    padding: 12px;
+    flex: 1;
+    &:last-child {
+      border-left: 1px solid #eee;
+    }
+  }
+  app-user-select {
+    display: flex;
+    width: 100%;
+    ::ng-deep nz-select{
+      width: 100%;
+    }
+  }
+  .dep-list {
+    height: 300px;
+    .dep-item {
+      display: flex;
+      height: 32px;
+      color: #666;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      &:hover {
+        opacity: .8;
+      }
+      & > div:first-child {
+        flex: 1;
+      }
+      label {
+        margin-right: 10px
+      }
+    }
+  }
+  .user-list {
+    height: 300px;
+    border-top: 1px solid #eee;
+    margin-top: 10px;
+    .user-item {
+      display: flex;
+      align-items: center;
+      height: 32px;
+      line-height: 32px;
+      color: #666;
+    }
+  }
+  .selected-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    nz-input-group {
+      flex: 1;
+      max-width: 140px;
+    }
+  }
+  .location {
+    margin: 8px 0;
+  }
+  .empty {
+    display: block;
+    margin-top: 60px;
+  }
+}
+
+.staff-name {
+  padding: 0 6px;
+  font-weight: bold;
+  color: #1b74da;
+}
+
+.staff-desc {
+  font-size: 12px;
+  color: #aaa;
+}

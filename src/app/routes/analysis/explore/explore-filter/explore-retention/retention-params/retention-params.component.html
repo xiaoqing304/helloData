@@ -1,0 +1,24 @@
+<div style="display: flex;align-items: center;justify-content: space-between;" *ngIf="form">
+  <nz-form-item [formGroup]="form" style="flex: 1;margin-right: 10px;">
+    <nz-form-control>
+      <nz-input-number [nzDisabled]="group.get('view').value !== 'retention_tendency'"
+                       formControlName="end_action_offset"
+                       [nzFormatter]="formatter"
+                       [nzParser]="parser"
+                       style="width: 100%;"
+                       nzMin="1" nzPrecision="0"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [formGroup]="form" style="margin-right: 10px;">
+    <nz-form-control>
+      <nz-select formControlName="end_action_time_window">
+        <nz-option nzValue="day" nzLabel="日"></nz-option>
+        <nz-option nzValue="hour" nzLabel="小时"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-select ngModel="retention" nzDisabled>
+    <nz-option nzValue="retention" nzLabel="留存率"></nz-option>
+    <nz-option nzValue="flow" nzLabel="流失率"></nz-option>
+  </nz-select>
+</div>

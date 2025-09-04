@@ -1,0 +1,66 @@
+<div class="top-ctr">
+  <nz-input-group [nzSuffix]="suffixIconSearch" style="width: 300px">
+    <input type="text" nz-input placeholder="input search text"
+           ttI18n ttI18nPlaceholder="meta.modal.form.fieldValues.search.placeholder"
+           [(ngModel)]="searchVal" (ngModelChange)="filterData()"/>
+  </nz-input-group>
+  <ng-template #suffixIconSearch>
+    <i nz-icon nzType="search"></i>
+  </ng-template>
+  <a (click)="refresh()" ttI18n="meta.modal.form.fieldValues.button.refresh">刷新候选值</a>
+  <a (click)="newRow()" ttI18n="meta.modal.form.fieldValues.button.new">新增候选值</a>
+</div>
+<nz-table class="value-table" #editRowTable nzBordered nzPageSize="5" [nzData]="filteredData" nzTableLayout="fixed">
+  <thead>
+  <tr>
+    <th nzWidth="40%" ttI18n="meta.modal.form.fieldValues.column.name">候选值</th>
+    <th nzWidth="40%" ttI18n="meta.modal.form.fieldValues.column.description">描述</th>
+    <th ttI18n="manage.table.column.Actions">操作</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of editRowTable.data">
+    <ng-container *ngIf="!editCache[data.value]?.edit; else editTemplate">
+      <td>{{ data.value }}</td>
+      <td (dblclick)="startEdit(data)"><div class="ellipsis" nz-tooltip [nzTooltipTitle]="data.desc">{{ data.desc }}</div></td>
+      <td>
+        <a (click)="startEdit(data)" class="save" ttI18n="manage.table.Actions.Edit">编辑</a>
+        <a nz-popconfirm [nzTitle]="i18nText('manage.table.Actions.Delete.tip') || '确认删除?'" (nzOnConfirm)="deleteValue(data)" ttI18n="manage.table.Actions.Delete">删除</a>
+      </td>
+    </ng-container>
+    <ng-template #editTemplate>
+      <td [class.ant-form-item-has-error]="!editCache[data.value].valid">
+        <input [disabled]="!isNewKey(data.value)" type="text" nz-input [(ngModel)]="editCache[data.value].data.value" (ngModelChange)="validate(data)"/>
+        <p *ngIf="!editCache[data.value].valid" style="color: red;font-size: 12px;margin: 0;">
+          <ng-container *ngIf="editCache[data.value].errors?.required">
+            <span ttI18n="meta.modal.form.fieldValues.required">请输入候选值</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.repeat">
+            <span ttI18n="meta.modal.form.fieldValues.repeat">候选值重复</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.notShort">
+            <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Short']">请输入合法的Short类型数值</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.notInt">
+            <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Integer']">请输入合法的Integer类型数值</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.notLong">
+            <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Long']">请输入合法的Long类型数值</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.notFloat">
+            <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Float']">请输入合法的Float类型数值</span>
+          </ng-container>
+          <ng-container *ngIf="editCache[data.value].errors?.notDouble">
+            <span ttI18n="explore.form.Filter.Error.typeError" [ttI18nVariables]="['Double']">请输入合法的Double类型数值</span>
+          </ng-container>
+        </p>
+      </td>
+      <td><textarea rows="1" nz-input [(ngModel)]="editCache[data.value].data.desc"></textarea></td>
+      <td>
+        <a (click)="saveEdit(data)" class="save" ttI18n="meta.modal.form.fieldValues.save">保存</a>
+        <a nz-popconfirm nzTitle="确认取消?" (nzOnConfirm)="cancelEdit(data)" ttI18n="meta.modal.form.fieldValues.cancel">取消</a>
+      </td>
+    </ng-template>
+  </tr>
+  </tbody>
+</nz-table>

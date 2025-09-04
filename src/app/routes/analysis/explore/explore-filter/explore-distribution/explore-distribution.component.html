@@ -1,0 +1,17 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+
+  <nz-collapse-panel [nzHeader]="groupbyCollapseTpl" [nzActive]="true">
+    <app-groupby [group]="group" filterMode="distribution"></app-groupby>
+    <ng-template #groupbyCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.Distribution.name.Measure">MEASURE</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="distributionCollapseTpl" [nzActive]="true">
+    <app-distribution-setting [group]="group"></app-distribution-setting>
+    <ng-template #distributionCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.Distribution Setting">Distribution Setting</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+    <app-filter [group]="group" [disableFilterCompare]="false"></app-filter>
+    <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+  </nz-collapse-panel>
+</nz-collapse>

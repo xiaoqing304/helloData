@@ -1,0 +1,94 @@
+<div class="crowd-filter-wrap"
+     *ngIf="crowdFilter?.form"
+     [class.only-one]="filterArr.length === 1"
+     [class.root-crowd-filter]="crowdFilter.isRoot"
+     [formGroup]="crowdFilter.form">
+  <div class="operator-wrap" [class.warn-border]="crowdFilter.form.get('operator').value === 'or'" *ngIf="filterArr.length > 1">
+    <div class="line"></div>
+    <app-and-or-switch formControlName="operator"></app-and-or-switch>
+    <div class="line"></div>
+  </div>
+  <div class="crowd-filter-content">
+    <ng-container *ngFor="let item of filterArr.controls;let i = index">
+      <ng-container *ngIf="crowdFilter.isRoot; else filterTemp">
+        <div class="filter-group-item">
+          <div class="filter-index group-index">{{convertLetter(i + 1)}}</div>
+          <app-crowd-filter-group [crowdFilter]="crowdFilter.getInstance(item)"></app-crowd-filter-group>
+          <button class="filter-group-delete"
+                  nz-button
+                  nz-tooltip
+                  nzTooltipTitle="删除筛选组"
+                  nz-popconfirm
+                  nzPopconfirmTitle="确认删除？"
+                  (nzOnConfirm)="crowdFilter.deleteFilter(i)"
+                  nzType="link">
+            <i nz-icon nzType="plus"></i>
+          </button>
+        </div>
+      </ng-container>
+      <ng-template #filterTemp>
+        <div class="filter-item-wrap" *ngIf="item.get('type').value === 'property';else cohortForm">
+          <p class="filter-title" *ngIf="filterArr.at(i - 1)?.get('type').value !== item.get('type').value">
+            <span>用户属性满足</span>
+            <button nz-button nzType="link"
+                    *ngIf="!crowdFilter.isRoot"
+                    (click)="crowdFilter.addFilter('property')">
+              <i nz-icon nzType="plus"></i>添加
+            </button>
+          </p>
+          <div class="filter-item-content">
+            <div class="filter-index" *ngIf="filterArr.length > 1">{{i + 1}}</div>
+            <transform-filter-select
+              class="filter-item-form"
+              [filterGroup]="item.get('filter')"
+              [actorKey]="crowdFilter.actor"
+              [tableId]="crowdFilter.crowdTableInfo"
+              [dimsFetchConfig]="{columns_only: 1}"
+              needTransform
+              direction="horizontal"></transform-filter-select>
+            <button nz-button nzType="link"
+                    (click)="crowdFilter.deleteFilter(i)">
+              <i nz-icon nzType="delete"></i>
+            </button>
+          </div>
+        </div>
+        <ng-template #cohortForm>
+          <div class="filter-item-wrap">
+            <p class="filter-title" *ngIf="filterArr.at(i - 1)?.get('type')?.value !== item.get('type').value">
+              <span>用户行为满足</span>
+              <button nz-button nzType="link"
+                      *ngIf="!crowdFilter.isRoot"
+                      (click)="crowdFilter.addFilter('behavior')">
+                <i nz-icon nzType="plus"></i>添加
+              </button>
+            </p>
+            <div class="filter-item-content">
+              <div class="filter-index" *ngIf="filterArr.length > 1">{{i + 1}}</div>
+              <app-cohort-common-form
+                class="filter-item-form"
+                [cohort]="crowdFilter.getCohort(item)">
+                <app-cohort-time-pick [cohort]="crowdFilter.getCohort(item)"></app-cohort-time-pick>
+              </app-cohort-common-form>
+              <button nz-button nzType="link"
+                      (click)="crowdFilter.deleteFilter(i)">
+                <i nz-icon nzType="delete"></i>
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </ng-template>
+    </ng-container>
+    <div class="add-btn">
+      <button nz-button nzType="link"
+              *ngIf="crowdFilter.isRoot || !hasTypeFilter('property')"
+              (click)="crowdFilter.addFilter('property')">
+        <i nz-icon nzType="plus"></i>属性筛选
+      </button>
+      <button nz-button nzType="link"
+              *ngIf="crowdFilter.isRoot || !hasTypeFilter('behavior')"
+              (click)="crowdFilter.addFilter('behavior')">
+        <i nz-icon nzType="plus"></i>行为筛选
+      </button>
+    </div>
+  </div>
+</div>

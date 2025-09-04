@@ -1,0 +1,93 @@
+<nz-layout style="height: 100%;">
+  <nz-sider
+    *ngIf="currentSideItems.length > 0&&showSider && !isMobile"
+    nzCollapsible
+    [(nzCollapsed)]="isCollapsed"
+    (nzCollapsedChange)="collapsedChange()"
+    [nzTrigger]="triggerTpl"
+    nzWidth="160px"
+    class="layout-left"
+  >
+    <div class="menu-wrap">
+      <ul nz-menu nzMode="inline" [nzInlineCollapsed]="isCollapsed">
+        <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: currentSideItems }"></ng-container>
+        <ng-template #menuTpl let-menus>
+          <ng-container *ngFor="let menu of menus">
+            <ng-container *ngIf="allowVisit(menu)">
+              <li
+                *ngIf="!menu.children"
+                nz-menu-item
+                [nzDisabled]="menu.disabled"
+                [nzSelected]="menu.selected"
+                [nzMatchRouter]="true"
+                nz-tooltip
+                nzTooltipPlacement="right"
+                [nzIcon]="menu.icon"
+                [nzTooltipTitle]="isCollapsed ? menu.name : ''"
+                (click)="menuClick($event, menu)"
+              >
+                <a *ngIf="!isLink(menu);else link" [routerLink]="getPath(menu)">
+                  <i nz-icon [nzType]="menu.icon" *ngIf="menu.icon"></i>
+                  <span>
+                     <nz-badge nzDot [nzShowDot]="menu.showDot" [nzCount]="menu.showNew ? newRef : null">
+                      <span [ttI18n]="'menu.' + menu.name">{{ menu.name }}</span>
+                    </nz-badge>
+                  </span>
+                </a>
+                <ng-template #link>
+                  <a [href]="getPath(menu)" target="_blank">
+                    <i nz-icon [nzType]="menu.icon" *ngIf="menu.icon"></i>
+                    <span [ttI18n]="'menu.' + menu.name">{{ menu.name }}</span>
+                  </a>
+                </ng-template>
+              </li>
+              <li
+                *ngIf="menu.children"
+                nz-submenu nzOpen
+                [nzTitle]="subTitle"
+                [nzIcon]="menu.icon"
+                [nzDisabled]="menu.disabled"
+              >
+                <ng-template #subTitle>
+                  <span [ttI18n]="'menu.' + menu.name">{{ menu.name }}</span>
+                </ng-template>
+                <ul>
+                  <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menu.children }"></ng-container>
+                </ul>
+              </li>
+            </ng-container>
+          </ng-container>
+        </ng-template>
+      </ul>
+    </div>
+  </nz-sider>
+
+  <nz-layout id="base-layout-scroll-content" [@blankWait]="prepareRoute(outlet)">
+    <nz-content>
+      <router-outlet #outlet="outlet"></router-outlet>
+    </nz-content>
+  </nz-layout>
+</nz-layout>
+
+<ng-template #triggerTpl>
+  <i
+    *ngIf="!isCollapsed"
+    class="collapse-icon"
+    nz-icon
+    nzType="left"
+    [class.collapse]="isCollapsed"
+  ></i>
+
+  <i
+    *ngIf="isCollapsed"
+    class="collapse-icon"
+    nz-icon
+    nzType="right"
+    [class.collapse]="isCollapsed"
+  ></i>
+
+</ng-template>
+
+<ng-template #newRef>
+  <span class="badge-new">New</span>
+</ng-template>

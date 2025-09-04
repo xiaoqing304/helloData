@@ -1,0 +1,42 @@
+<div class="card-wrap" *ngIf="current?.str">
+  <div class="main-value">{{current.str}}</div>
+
+  <div class="percent" *ngIf="percent?.str">
+    <span>{{percent.value ? percent.value > 0 ? '+' : '-' : ''}}</span>
+    <span>{{formatNumber(current.value - compare.value)}}</span>
+    <span>({{percent.str}})</span>
+    <i *ngIf="percent.desc"
+       style="font-size: 12px;color: #aaa;margin-left: 10px"
+       nz-icon nzType="question-circle"
+       nz-tooltip [nzTooltipTitle]="descRef"
+       nzOverlayClassName="num-desc-tooltip"></i>
+    <ng-template #descRef>
+      <p style="min-width: 300px">{{percent.desc}}</p>
+    </ng-template>
+  </div>
+
+  <div class="compare-info">
+    <span>
+      {{current.alias}}
+      <i *ngIf="current.date"
+         style="font-size: 12px;color: #aaa;"
+         nz-icon nzType="question-circle"
+         nz-tooltip [nzTooltipTitle]="current.date"
+         nzOverlayClassName="num-desc-tooltip"></i>
+    </span>
+    <span>{{formatNumber(current.value)}}</span>
+  </div>
+
+  <div class="compare-info" *ngIf="percent?.str">
+    <span>
+      {{compare.alias}}
+      <i *ngIf="compare.date"
+         style="font-size: 12px;color: #aaa;"
+         nz-icon nzType="question-circle"
+         nz-tooltip [nzTooltipTitle]="compare.date"
+         nzOverlayClassName="num-desc-tooltip"></i>
+    </span>
+    <span>{{formatNumber(compare.value)}}</span>
+  </div>
+
+</div>

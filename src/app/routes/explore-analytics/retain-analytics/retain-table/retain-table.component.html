@@ -1,0 +1,41 @@
+<nz-table
+  #rowSelectionTable
+  [nzLoading]="loading"
+  [nzShowPagination]="false"
+  [nzData]="tableData"
+  style="width: 100px"
+>
+  <thead>
+  <tr>
+    <th  *ngIf="rowSelectionTable.data.length > 1"></th>
+    <th  *ngFor="let col of columns">{{col.title}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr *ngFor="let data of rowSelectionTable.data">
+    <td *ngIf="rowSelectionTable.data.length > 1">
+      <label nz-checkbox [nzDisabled]="disChecked(data)" [ngModel]="hasChecked(data)" (ngModelChange)="onItemChecked(data, $event)"></label>
+    </td>
+    <td *ngFor="let col of columns"  [ngStyle]="col.key !== 'start' && col.key !== 'name' ? data['background'+col.key] : {}" >
+      <div style="min-width: 70px" *ngIf="col.key === 'name'">{{data.name}}</div>
+      <div *ngIf="col.key === 'start'" style="min-width: 70px">{{data.start}}</div>
+
+      <div  *ngIf="col.key !== 'start' && col.key !== 'name'" nz-tooltip [nzTooltipTitle]="titleTemplate">
+        <div>{{data['end'+col.key] || data[col.key] }}</div>
+        <div>{{data['showValue'+col.key]}}</div>
+      </div>
+     
+      <ng-template #titleTemplate> 
+        <div class="tooltip-info">
+          <div><b>{{col.showTime}}</b></div>
+          <div><b>{{data['start'+col.key] || data.start}}</b>个满足起始行为的用户，</div>
+          <div>有 <b>{{data['end'+col.key] || data[col.key] }}</b>个完成了留存行为，</div>
+          <div>留存率为 <b>{{data['showValue'+col.key]}}</b></div>
+        </div>
+      
+       </ng-template>
+    </td>
+    
+  </tr>
+  </tbody>
+</nz-table>

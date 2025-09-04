@@ -1,0 +1,143 @@
+@import "../../varible.less";
+
+:host {
+  width: 100%;
+  height: 100%;
+  min-width: 1200px;
+  &.is_mobile{
+    nz-layout{
+      
+    }
+    .user-content{
+      .user{
+        padding-right: 5px;
+      }
+      .setting-icon{
+        margin-right:8px
+      }
+      h2{
+        margin: 0 0 0 5px;
+        font-size: 12px;
+      }
+      nz-avatar{
+        width: 24px;
+        height: 24px;
+      }
+      nz-select{
+        width: 120px!important;
+        margin: 0 7px !important;
+        .ant-select-dropdown {
+          top:0;
+          left:20px
+        }
+      }
+
+    }
+  }
+}
+
+nz-layout {
+  width: 100%;
+  height: 100%;
+}
+
+.header-menu {
+  height: 44px;
+  line-height: 44px;
+  background: #fff;
+  span {
+    font-size: 15px;
+    font-weight: bold;
+  }
+}
+
+.trigger {
+  font-size: 18px;
+  line-height: 64px;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.trigger:hover {
+  color: #1b74da;
+}
+
+ul {
+  border-bottom: none;
+}
+
+
+.user-content {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.user {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  line-height: 40px;
+}
+.user h2 {
+  margin: 0 0 0 10px;
+  color: rgba(0, 0, 0, .65);
+  font-size: 14px;
+}
+.user.collapse {
+  justify-content: center;
+  padding-left: 0;
+}
+.user.collapse h2 {
+  display: none;
+}
+.menu-wrap {
+  height: calc(100% - 154px);
+  overflow-y: auto;
+}
+
+.lang i{
+  color: rgba(0, 0, 0, .65);
+  cursor: pointer;
+  font-size: 16px;
+  &:hover {
+    color: #91d5ff;
+  }
+}
+li  {
+  line-height: 42px;
+  border-bottom: 2px solid transparent;
+}
+
+.setting-icon {
+  margin-right: 18px;
+  color: rgba(0, 0, 0, .65);
+}
+.menu-settings {
+  list-style: none;
+  background: #fff;
+  box-shadow: 0 0 6px -2px #666;
+  padding: 10px 16px;
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    >div {
+      &:first-child {
+        font-weight: 500;
+        &:after {
+          content: ':';
+        }
+      }
+      &:last-child {
+        margin-left: 20px;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.disabled{
+  color: #bbb;
+  cursor: not-allowed;
+}

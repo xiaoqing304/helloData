@@ -1,0 +1,34 @@
+<app-device-window
+  [snapshot]="snapshot"
+  [page]="page"
+  [elements]="elements"
+  (selectChange)="onSelect($event)"></app-device-window>
+<div class="right-content">
+  <div class="form-header">
+    <h3 *ngIf="page">当前页面：{{page.eventDesc}}</h3>
+    <button nz-button nzType="primary" (click)="editPage()">定义页面</button>
+    <button class="quit" nz-button nz-popconfirm nzPopconfirmTitle="确认退出吗?" (nzOnConfirm)="stop()">退出圈选
+    </button>
+  </div>
+  <app-auto-track-form *ngIf="eventInfo" [eventInfo]="eventInfo" hideBusinessLabel (statusChange)="formStatus = $event">
+  </app-auto-track-form>
+
+  <div class="select-tip" *ngIf="!eventInfo">
+    <div>
+      <span class="block"></span>
+      <span class="block"></span>
+    </div>
+    <div>
+      <span class="block"></span>
+      <i nz-icon nzType="select" nzTheme="outline"></i>
+    </div>
+    <div class="select-tip-text">
+      在左侧选择你关心的元素或页面进行定义。
+    </div>
+  </div>
+
+  <div class="form-header-footer" *ngIf="eventInfo && formStatus?.dirty">
+    <button nz-button nzType="primary" (click)="save()">保存</button>
+    <button nz-button (click)="eventInfo = null">取消</button>
+  </div>
+</div>

@@ -1,0 +1,71 @@
+<div [formGroup]="distributionGroup">
+  <nz-form-item>
+    <nz-form-label>
+      <span ttI18n="explore.form.Distribution.name.Distribution By">Distribution By</span>
+    </nz-form-label>
+    <nz-form-control>
+      <nz-row>
+        <nz-col nzSpan="12" formGroupName="distribution_by">
+          <nz-select class="borderless-select"
+                     formControlName="func"
+                     [nzSize]="'small'"
+                     [nzDropdownMatchSelectWidth]="false"
+                     [nzShowArrow]="false"
+                     nzBorderless>
+            <nz-option nzValue="count_distinct" nzLabel="Count Unique"></nz-option>
+            <nz-option nzValue="count" nzLabel="Count Events"></nz-option>
+          </nz-select>
+        </nz-col>
+        <nz-col nzSpan="12">
+          <nz-select class="borderless-select" *ngIf="distributionGroup.get('distribution_by.func').value==='count_distinct'"
+                     [nzSize]="'small'"
+                     formControlName="actor_key_value"
+                     [nzShowArrow]="false"
+                     [nzDropdownMatchSelectWidth]="false"
+                     nzBorderless>
+            <nz-option *ngFor="let item of actorFields" [nzValue]="item.alias" [nzLabel]="item.alias"></nz-option>
+          </nz-select>
+        </nz-col>
+      </nz-row>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-row>
+    <nz-col nzSpan="11">
+      <nz-form-item>
+        <nz-form-label nzSpan="12">
+          <span ttI18n="explore.form.Distribution.name.Min">Min</span>
+        </nz-form-label>
+        <nz-form-control nzSpan="12">
+          <nz-input-number formControlName="min" [nzStep]="1" [nzSize]="'small'">
+          </nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12" nzOffset="1">
+      <nz-form-item>
+        <nz-form-label nzSpan="12">
+          <span ttI18n="explore.form.Distribution.name.Max">Max</span>
+        </nz-form-label>
+        <nz-form-control nzSpan="12">
+          <nz-input-number formControlName="max" [nzMin]="distributionGroup.get('min').value" [nzStep]="1" [nzSize]="'small'">
+          </nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+  </nz-row>
+  <nz-row>
+    <nz-col nzSpan="11">
+      <nz-form-item>
+        <nz-form-label nzSpan="12">
+          <span ttI18n="explore.form.Distribution.name.Step">Step</span>
+        </nz-form-label>
+        <nz-form-control nzSpan="12">
+          <nz-input-number formControlName="step" [nzMin]="0" [nzStep]="1" [nzSize]="'small'">
+          </nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </nz-col>
+    <nz-col nzSpan="12" nzOffset="1"></nz-col>
+  </nz-row>
+
+</div>

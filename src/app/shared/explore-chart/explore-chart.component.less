@@ -1,0 +1,143 @@
+@import "src/varible.less";
+.control-wrap {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  .control-item.active {
+    color: @primary-color;
+    border: 1px solid @primary-color;
+    & + .active {
+      border-left-width: 0;
+    }
+  }
+  &.small {
+    height: 28px;
+    margin-bottom: 0;
+    .actions-controls {
+      transform-origin: right top;
+      transform: scale(.8);
+    }
+  }
+}
+
+.extra-title {
+  margin-right: auto;
+}
+
+.actions-controls {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.control-item {
+  padding: 4px 8px;
+  font-size: 14px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ececec;
+  &:hover {
+    color: @primary-color;
+  }
+  & + .control-item {
+    border-left-width: 0;
+  }
+  &.disabled {
+    color: #aaa;
+    background: #ececec;
+    cursor: not-allowed;
+  }
+
+  &.action + .chart {
+    margin-left: 20px;
+    border-left-width: 1px!important;
+  }
+  .brush {
+    position: relative;
+    display: block;
+    width: 14px;
+    height: 13px;
+    border: 1px dashed #aaa;
+    margin: 3px 0;
+    &:after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 9px;
+      border-top: 1px solid #aaa;
+      transform: translateX(4px);
+    }
+    &:before {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      height: 9px;
+      border-left: 1px solid #aaa;
+      transform: translateY(4px);
+    }
+  }
+
+  &.active, &:hover {
+    .brush, .brush:after, .brush:before {
+      border-color: @primary-color;
+    }
+  }
+}
+
+.slice-control {
+  display:flex;
+  width: 220px;
+  margin-right: 20px;
+  align-items: center;
+  justify-content: space-around;
+  i {
+    cursor: pointer;
+    &:hover {
+      color: @primary-color;
+    }
+    &.disabled {
+      cursor: not-allowed;
+      color: @normal-color;
+    }
+  }
+}
+
+.control-history {
+  display: flex;
+  margin-right: 20px;
+}
+
+app-number-card.size-small {
+  padding: 26px 0 6px;
+  ::ng-deep {
+    .card-wrap .main-value {
+      font-size: 30px;
+    }
+  }
+}
+
+label {
+  border-radius: 0;
+  font-size: 12px;
+}
+
+.funnel-rate-btn {
+  ::ng-deep {
+    .ant-radio-button-wrapper {
+      border-radius: 0;
+      border-color: @normal-color;
+    }
+    .ant-radio-button-wrapper-checked:not([class*=' ant-radio-button-wrapper-disabled']) {
+      border-color: @primary-color;
+    }
+  }
+}
+
+app-chart-table.small.samples ::ng-deep nz-table {
+  margin-top: 28px;
+}

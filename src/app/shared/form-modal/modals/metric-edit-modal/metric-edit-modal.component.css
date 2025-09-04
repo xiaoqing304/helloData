@@ -1,0 +1,74 @@
+.metric-form {
+
+}
+
+.metric-form ::ng-deep .ant-form-item {
+  margin-bottom: 10px;
+}
+.time-label {
+  color: rgba(0, 0, 0, 0.85);
+}
+.time-control {
+  opacity: .5;
+  margin-top: 10px;
+}
+
+::ng-deep .ant-radio-wrapper-checked .time-control {
+  opacity: 1;
+}
+
+.custom-zone-item {
+  padding: 20px 20px 0 0;
+  margin-bottom: 20px;
+  background: #f9fcff;
+  border-top: 1px dashed #e8e8e8;
+  border-bottom: 1px dashed #e8e8e8;
+}
+.window-metric {
+  position: relative;
+  box-sizing: border-box;
+  margin: 5px 0 10px 10px;
+  padding: 0 10px;
+  height: 100%;
+}
+.window-metric:after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+  top: 0;
+  left: 0;
+  height: 100%;
+  padding-bottom: 15px;
+  width: 1px;
+  background: #e5e5e5;
+  background-clip: content-box;
+}
+.window-metric p {
+  width: 345px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flex-content {
+  display: flex;
+  /*align-items: center;*/
+}
+.flex-content>div {
+  flex: 1;
+}
+.spin-wrap ::ng-deep .has-error .ant-form-explain{
+  position: absolute;
+  top: 13px;
+  right: 25px;
+  font-size: 12px;
+}
+
+.metric-form.custom-metrics ::ng-deep .filter-txt {
+  background: #fff;
+}
+
+.metric-form.custom-metrics ::ng-deep .filter-logical-wrap:not(.sub-filter):after {
+  display: none;
+}

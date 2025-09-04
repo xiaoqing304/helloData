@@ -1,0 +1,123 @@
+<nz-content class="content-wrap">
+  <!-- <nz-breadcrumb style="margin-bottom: 10px;">
+    <nz-breadcrumb-item>
+      <a>用户人群管理11</a>
+    </nz-breadcrumb-item>
+  </nz-breadcrumb> -->
+  <div *ngIf="isMobile" style="display: flex;"> 
+    <h3>分群列表</h3>
+  </div>
+  <app-common-table [data]="allCrowdList" [columnCfg]="tableCol" tableKey="crowd"
+                    [tdRef]="{ action: actionRef, status: statusRef, create_time: dateCell, update_time: updateRef}"
+                    [extraHeadRef]="headExtra" [isOwnerItem]="isOwnerItem"></app-common-table>
+  <!-- <ng-template #nameRef let-data>
+    <a *ngIf="data.status === 'available' else onlyName" [routerLink]="['/crowd/crowd-analysis']" [queryParams]="{id: data.id}" (click)="clickLink($event)">{{data.name}}</a>
+    <ng-template #onlyName>{{data.name}}</ng-template>
+  </ng-template> -->
+  <ng-template #headExtra>
+    <button nz-button nzType="primary"  (click)="createNew()">
+      <i nz-icon nzType="appstore-add" nzTheme="outline"></i>
+      <span >创建新人群</span>
+    </button>
+  </ng-template>
+  <ng-template #actionRef let-data>
+    <app-icon-buttons [buttons]="data.action"></app-icon-buttons>
+  </ng-template>
+  <ng-template #statusRef let-data>
+    <div class="status-cell" [ngStyle]="crowdStatus[data.status]?.style">
+      分析：{{ crowdStatus[data.status]?.name || data.status }}
+    </div>
+    <div class="status-cell" [ngStyle]="crowdAPIStatus[data.api_status]?.style">
+      API：{{ crowdAPIStatus[data.api_status]?.name || data.status }}
+    </div>
+  </ng-template>
+  <ng-template #dateCell let-value="value">
+    <div *ngIf="value">
+      <span nz-tooltip [nzTooltipTitle]="dateDetail">{{value | date: "yyyy-MM-dd"}}</span>
+      <ng-template #dateDetail>
+        {{value | date: "yyyy-MM-dd HH:mm:ss"}}
+      </ng-template>
+    </div>
+  </ng-template>
+  <ng-template #updateRef let-data>
+    <div class="status-cell">
+      <span nz-tooltip [nzTooltipTitle]="dateDetail">{{data.update_time | date: "yyyy-MM-dd"}}</span>
+      <ng-template #dateDetail>
+        {{data.update_time | date: "yyyy-MM-dd HH:mm:ss"}}
+      </ng-template>
+    </div>
+    <div class="status-cell">{{data.updater}}</div>
+  </ng-template>
+
+</nz-content>
+
+<nz-modal [nzVisible]="apiModalVisible"
+          [nzFooter]="null"
+          (nzOnCancel)="apiModalVisible = false"
+          nzWidth="400"
+          nzMaskClosable
+          [nzTitle]="i18nText('crowd.management.actions.续约时间选择') || '续约时间选择'">
+  <div>
+    <nz-form-label nzRequired>
+      <span >服务在线时间</span>
+    </nz-form-label>
+    <nz-form-control>
+      <span style="margin: 0 8px;" >从</span>
+      <nz-date-picker
+        [(ngModel)]="current_api_duration_start"
+        nzFormat="yyyy-MM-dd HH:mm"
+        [nzShowTime]="{ nzFormat: 'HH:mm' }"
+      ></nz-date-picker>
+      <span style="margin: 0 8px;">到</span>
+      <nz-select
+        [(ngModel)]="current_api_duration_days"
+        style="width: 100px;"
+      >
+        <nz-option [nzValue]="7"
+                   [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 7) || '7天后'"></nz-option>
+        <nz-option [nzValue]="14"
+                   [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 14) || '14天后'"></nz-option>
+        <nz-option [nzValue]="30"
+                   [nzLabel]="i18nText('crowd.management.actions.服务在线时间.day', 30) || '30天后'"></nz-option>
+        <nz-option [nzValue]="90"
+                   [nzLabel]="i18nText('crowd.management.actions.服务在线时间.month', 3) || '3个月后'"></nz-option>
+        <nz-option [nzValue]="99999"
+                   [nzLabel]="i18nText('crowd.management.actions.服务在线时间.forever') || '永久'"></nz-option>
+      </nz-select>
+    </nz-form-control>
+    <div
+      style="display: flex; justify-content: flex-end; padding: 5px;"
+    >
+      <button nz-button nzType="primary" (click)="addApiInstance($event)" >
+        确定
+      </button>
+    </div>
+  </div>
+</nz-modal>
+
+<nz-modal [nzVisible]="createVisible"
+          [nzFooter]="null"
+          (nzOnCancel)="createVisible = false"
+          nzMaskClosable
+          nzTitle="怎样创建人群">
+  <ul class="create-modal">
+    <li (click)="createCrowd()">
+      <div>
+        <i nz-icon nzType="contacts" nzTheme="outline"></i>
+      </div>
+      <div>
+        <div class="create-item-title">通过用户行为和属性创建</div>
+        <div class="create-item-desc">使用用户属性及行为数据，筛选出符合条件的用户群。</div>
+      </div>
+    </li>
+    <li (click)="createVisible = false;createFromFile()">
+      <div>
+        <i nz-icon nzType="file-text" nzTheme="outline"></i>
+      </div>
+      <div>
+        <div class="create-item-title">上传已有的用户 ID 进行创建</div>
+        <div class="create-item-desc">上传包含用户 ID 的文件，将文件中的用户单独创建为一个用户群。</div>
+      </div>
+    </li>
+  </ul>
+</nz-modal>

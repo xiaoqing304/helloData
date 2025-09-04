@@ -1,0 +1,401 @@
+/* You can add global styles to this file, and also import other style files */
+@import "./varible.less";
+@import "../node_modules/ng-zorro-antd/code-editor/style/entry.less";
+@import "./app/shared/tt-chart/chart/interaction/YSlider/component.less";
+@import '@angular/cdk/overlay-prebuilt.css';
+@import "./mobile-global.less";
+
+h1 {
+  font-size: 15px;
+  color: rgba(0,0,0,.75);
+  margin: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manage-page {
+  margin: 14px;
+  padding: 10px;
+  background: #fff;
+}
+
+.custom-select-tag-option {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  word-break: break-all;
+  max-height: 200px;
+}
+.custom-select-tag-option.gray {
+  opacity: .5;
+}
+
+.custom-select-tag-option.single {
+  display: flex;
+  align-items: center;
+  padding-right: 18px;
+}
+
+.custom-select-tag-option.single .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-select-tag-option.single .tag {
+  background: rgba(0, 0, 0, .045);
+  color: rgba(0, 0, 0, .5);
+  height: 18px;
+  line-height: 18px;
+  font-size: 12px;
+  margin-right: 2px;
+}
+
+.custom-select-tag-option.single span {
+  white-space: nowrap;
+}
+
+.custom-select-tag-option span {
+  word-break: break-all;
+  white-space: normal;
+}
+
+virtual-list-select .ant-select-clear {
+  z-index: 2;
+}
+
+virtual-list-select .virtual-select-wrap .ant-select-selection--multiple .ant-select-selection__choice {
+  height: auto;
+  line-height: 16px;
+  padding: 5px 20px 5px 10px;
+}
+
+virtual-list-select .virtual-select-wrap .ant-select-selection-selected-value {
+  height: auto;
+  text-overflow: initial;
+  overflow: initial;
+  word-break: break-all;
+  white-space: initial;
+}
+
+virtual-list-select .virtual-select-wrap .ant-select-selection {
+  height: auto;
+}
+
+virtual-list-select .virtual-select-wrap .ant-select-selection--single .ant-select-selection__rendered {
+  overflow: hidden;
+  line-height: 16px;
+  min-height: 30px;
+}
+
+virtual-list-select .virtual-select-wrap .ant-select-selection--single .ant-select-selection__rendered > .ant-select-selection-selected-value {
+  margin-top: 7px;
+  margin-bottom: 7px;
+}
+
+.ant-input-group.ant-input-group-compact > virtual-list-select .ant-select-selection {
+  border-radius: 0;
+}
+
+.ant-input-group.ant-input-group-compact > virtual-list-select:first-child .ant-select-selection {
+  border-radius: 4px 0 0 4px;
+}
+
+.ant-input-group.ant-input-group-compact > virtual-list-select:last-child .ant-select-selection {
+  border-radius: 0 4px 4px 0;
+}
+
+.virtual-drop .ant-select-dropdown-menu .ant-select-dropdown-menu-item-disabled {
+  display: none;
+}
+
+.hide-input-tip .ant-select-dropdown-menu {
+  display: none;
+}
+
+
+.page-wrap, .page-wrap > nz-tabset {
+  height: 100%;
+}
+
+.page-wrap > .ant-tabs-card .ant-tabs-content {
+  background: #fff;
+  min-height: 100%;
+  margin-top: -16px;
+}
+
+.page-wrap > .ant-tabs-card .ant-tabs-content .ant-tabs-tabpane {
+  background: #fff;
+  padding: 16px;
+}
+
+.page-wrap > .ant-tabs-card .ant-tabs-bar {
+  border-color: #fff;
+}
+
+.page-wrap > .ant-tabs-card .ant-tabs-bar .ant-tabs-tab {
+  border-color: transparent;
+  background: transparent;
+}
+
+.page-wrap > .ant-tabs-card .ant-tabs-bar .ant-tabs-tab-active {
+  border-color: #fff;
+  background: #fff;
+}
+
+.page-wrap .page-control {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.page-wrap .page-control h2 {
+  color: rgba(0, 0, 0, .85);
+}
+
+.page-wrap .page-control .filter-input {
+  display: flex;
+  width: 360px;
+}
+
+.page-wrap .page-control .filter-input > *:not(:first-child) {
+  margin-left: 20px;
+}
+
+.page-wrap .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab {
+  background: transparent;
+  border: none;
+}
+
+.page-wrap .ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab-active {
+  background: #fff;
+}
+
+.ant-tabs.ant-tabs-card .ant-tabs-card-bar .ant-tabs-tab,
+.ant-collapse > .ant-collapse-item > .ant-collapse-header,
+.ant-input-affix-wrapper {
+  transition: all 0s linear !important;
+}
+
+st .ant-table-content {
+  overflow-x: auto;
+}
+
+.ant-tooltip-content .ant-tooltip-arrow:before {
+  background: rgba(255, 255, 255, .85);
+}
+.ant-tooltip-content .ant-tooltip-inner {
+  background: rgba(255, 255, 255, .95);
+  color: rgba(0, 0, 0, .65);
+  white-space: break-spaces;
+  word-break: break-all;
+}
+
+.select-field-desc {
+  margin-left: 5px;
+  color: #bbb;
+  font-size: 12px;
+}
+
+.select-group-tag {
+  display: inline-block;
+  margin-right: -4px;
+  padding: 0 4px;
+  min-width: 56px;
+  height: 25px;
+  line-height: 26px;
+  transform: scale(0.8);
+  transform-origin: left center;
+  text-align: center;
+  border-radius: 2px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.color-pointer {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  opacity: .7;
+  border-radius: 50%;
+  transform: translateY(-2px);
+  margin-right: 6px;
+}
+
+.select-field-name {
+  font-weight: 500;
+}
+
+.tt-mask {
+  background: rgba(230, 230, 220, .1);
+  opacity: 1!important;
+}
+
+
+app-root .ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+  border-radius: 2px;
+}
+
+.g2-tooltip-list {
+  width: 100%;
+  tr {
+    width: 100%;
+  }
+  td, th {
+    line-height: 20px;
+    float: none!important;
+    padding: 0 6px;
+    text-align: right;
+    &:first-child, &:nth-child(2) {
+      text-align: left;
+    }
+  }
+}
+.g2-tooltip-list-item {
+  &.active {
+    font-weight: bolder;
+  }
+  &.not-active {
+    opacity: .5;
+  }
+}
+
+.tt-legend-btn-wrap {
+  position: absolute;
+  display: flex;
+  right: 10px;
+  bottom: 0;
+  line-height: 18px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, .75);
+  .tt-legend-btn-item {
+    cursor: pointer;
+    &:hover {
+      color: @primary-color;
+    }
+    & + .tt-legend-btn-item {
+      margin-left: 10px;
+    }
+  }
+}
+
+.crowd-form-modal-wrap {
+  .ant-modal-body {
+    padding: 0;
+  }
+  .filter-form-wrap .content-wrap {
+    margin: 0;
+  }
+}
+
+.absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.NO {
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 12px;
+  background: #eaf0f8;
+  color: #888;
+  border-radius: 50%;
+  text-align: center;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.help-tip {
+  display: flex;
+  justify-content: center;;
+  padding: 20vh 0;
+  font-size: 16px;
+  color: rgba(0, 0, 0, .65);
+  ol {
+    text-align: left;
+    list-style: none;
+    counter-reset: num;
+    li {
+      margin: 12px;
+    }
+    li:not(:last-child):before {
+      content: counter(num);
+      counter-increment: num;
+      display: inline-block;
+      margin-left: -20px;
+      margin-right: 10px;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      border-radius: 50%;
+      text-align: center;
+      background: @primary-color;
+      color: #fff;
+    }
+  }
+  a {
+    padding-left: 20px;
+    font-size: 13px;
+  }
+}
+
+.ant-btn-danger.cancel-request {
+  display: none;
+  opacity: 0;
+  margin: 30px auto;
+  width: 120px;
+  border-style: dashed;
+  pointer-events: none;
+  &.delay-show {
+    display: block;
+    opacity: 1;
+    transition: opacity .8s 1s;
+    pointer-events: auto;
+  }
+}
+
+.hide-noti {
+  display: none;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex_c1 {
+  display: flex;
+  & > * {
+    flex: 1;
+  }
+}
+
+.children_gap_10 > *:not(:last-child) {
+  margin-right: 10px;
+}
+
+
+.form-border {
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+  padding: 0 10px;
+  &:hover {
+    border-color: @primary-color;
+  }
+  &:focus {
+    border-color: @primary-color;
+    box-shadow: 0 0 0 2px rgba(27, 116, 218, 0.2)
+  }
+}
+.ng-touched.ng-invalid.form-border {
+  border-color: @error-color;
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(245, 34, 45, 0.2)
+  }
+}

@@ -1,0 +1,87 @@
+<app-drag-list *ngIf="charts.length;else empty" #dragListEl [dataList]="charts" class="chart-list"
+               (onDropped)="drop($event)"
+               [disabled]="!allowEdit"
+               wrapClass="clearfix" contentClass="clearfix" [contentStyle]="dragStyle" [info]="info" [notInSplit]="notInSplit">
+  <ng-template let-chart let-ind="index">
+    <div class="chart-item app-animation-rotate-inout">
+      <div class="chart-head">
+        <div class="chart-info ellipsis">
+          <!-- <a class="chart-title"
+             target="_blank"
+             [attr.title]="chart.title"
+             [attr.href]="jumpUrl(chart)">
+            {{chart.title}}
+          </a> -->
+          <div class="sub-info" style="padding-top: 25px;">
+            <span ttI18n="dashboard.chart.updatedTime">updated</span>:
+            {{ chartComp?.dataTs && timeDiff(chartComp.dataTs)}}
+          </div>
+        </div>
+        <div class="control-list">
+          <div class="control-item" (click)="refresh(chartComp, chart)">
+            <i nz-icon nzType="sync"></i>
+          </div>
+          <ng-container *ngIf="notInSplit">
+            <div *ngIf="isTantan" class="control-item" [class.has-alarm]="hasAlarmRecords(chart)" (click)="showAlarmModal(chart)">
+              <ng-container *ngIf="hasAlarmRecords(chart) else notAlarm">
+                <i nz-icon nzType="bell" nzTheme="fill" style="color: red;" nz-dropdown [nzDropdownMenu]="alarmMenu"></i>
+                <nz-dropdown-menu #alarmMenu="nzDropdownMenu">
+                  <ul nz-menu class="alarm-drop-menu">
+                    <li style="font-weight: bold" ttI18n="dashboard.chart.alarmInfo">报警信息</li>
+                    <li *ngFor="let record of alarmRecords(chart)">
+                      <span ttI18n="alarm.rules.table.column.name">报警名称</span>：
+                      <a (click)="showRecords(record.alarm.id)">{{record.alarm.name}}</a>
+                      <span ttI18n="alarm.records.table.column.alarmTime">时间</span>：{{record.time}}
+                      <span ttI18n="alarm.records.info.diff">波动值</span>：{{record.diff_value}}
+                    </li>
+                    <li><a target="_blank" [attr.href]="'/analysis/alarm/list?key=' + chart.title" style="font-size: 12px">查看已有报警</a></li>
+                  </ul>
+                </nz-dropdown-menu>
+              </ng-container>
+              <ng-template #notAlarm>
+                <i nz-icon nzType="bell" nzTheme="outline" nz-tooltip
+                   [nzTooltipTitle]="tRef"></i>
+                <ng-template #tRef>
+                  <span [ttI18n]="'dashboard.chart.setAlarm'">设置报警规则</span><br>
+                  <a target="_blank" [attr.href]="'/analysis/alarm/list?key=' + chart.title" style="font-size: 12px">查看已有报警</a>
+                </ng-template>
+              </ng-template>
+            </div>
+            <div class="control-item"
+                 *ngIf="hasSplitDims(chart)"
+                 [routerLink]="['/analysis/dashboard/' + chart.dashboard_id + '/' + chart.chart_id]">
+              <i nz-icon nzType="login" nzTheme="outline"></i>
+            </div>
+            <div class="control-item more">
+              <span nz-icon nzType="question-circle" nzTheme="outline" nz-tooltip [nzTooltipTitle]="formatTooltipContent(chart)" ></span>
+            </div>
+            <div class="control-item more" nz-dropdown nzTrigger="hover" [nzDropdownMenu]="menu">
+              <i nz-icon nzType="more"></i>
+            </div>
+            <nz-dropdown-menu #menu="nzDropdownMenu">
+              <ul nz-menu>
+                <li nz-menu-item (click)="edit(chart)"><i nz-icon nzType="edit"></i>编辑</li>
+                <li nz-menu-item nz-popconfirm
+                    *ngIf="allowEdit"
+                    [nzPopconfirmTitle]="i18nText('manage.table.Actions.Delete.tip') || 'Sure to delete this chart ?'"
+                    (nzOnConfirm)="deleteChart(chart, ind)">
+                  <i nz-icon nzType="delete"></i>删除
+                </li>
+              </ul>
+            </nz-dropdown-menu>
+          </ng-container>
+        </div>
+      </div>
+      <app-chart-item
+        #chartComp
+        disabledTitle
+        [height]="getView(chart) === 'number' ? 147 : 349"
+        [chartParam]="chart"
+        (viewUpdated)="loadNext();dragListEl.updatePosition()"></app-chart-item>
+    </div>
+  </ng-template>
+</app-drag-list>
+
+<ng-template #empty>
+  <nz-embed-empty class="empty" nzComponentName="select"></nz-embed-empty>
+</ng-template>

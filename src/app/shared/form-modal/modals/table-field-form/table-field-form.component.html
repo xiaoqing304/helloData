@@ -1,0 +1,249 @@
+<form *ngIf="!fieldId;else editTemplate" nz-form [formGroup]="formGroup" (ngSubmit)="submitForm(false)">
+  <div>
+    <p ttI18n="meta.modal.form.derived.tipMessage">衍生字段使用标准sql 来编写，下面是几个常用的case：</p>
+    <p ttI18n="meta.modal.form.derived.tipMessage.1">
+      1.对字段的取值进行新的分组和定义，以age_group为例，如果我们想要对age进行分组，大于23的人命名为23_plus，在19岁到22岁范围之间的人命名为19-22，在16岁到18岁范围之间的人命名为16-18，其它年龄的人命名为other，我们可以使用如下的sql：</p>
+    <pre class="code-zone">
+          <code>
+(case when actor_user_age >= 23 then '23_plus'
+      when actor_user_age >= 19 and actor_user_age <= 22 then '19-22'
+      when actor_user_age >= 16 and actor_user_age <= 18 then '16-18'
+      else 'other' end)
+          </code>
+        </pre>
+    <p><span ttI18n="meta.modal.form.derived.tipMessage.2">2.对actor_user_id 进行直接取模，例如actor_user_id 模 2019 ，即为</span>
+      <code>actor_user_id % 2019</code></p>
+    <p>
+      <span ttI18n="meta.modal.form.derived.tipMessage.3.a">3.数学运算，比如对popularity进行四舍五入，即为</span>
+      <code>round(actor_user_popularity)</code>，
+      <span ttI18n="meta.modal.form.derived.tipMessage.3.b">其它相关函数请参考hive sql。</span>
+      <a href="https://alidocs.dingtalk.com/i/nodes/jb9Y4gmKWr7wodldCAvB6OG5VGXn6lpz?utm_scene=team_space" target="_blank">
+        <span ttI18n="meta.modal.form.derived.tipMessage.3.c">详见</span>
+      </a>
+    </p>
+  </div>
+  <nz-form-item>
+    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+      <span ttI18n="meta.table.column.Familiar Name">Familiar Name</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24"
+                     [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Familiar Name') || 'Please input Familiar Name!'">
+      <input nz-input formControlName="alias"/>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+      <span ttI18n="meta.modal.form.Data Type">Data Type</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24"
+                     [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Data Type') || 'Please select Data Type!'">
+      <nz-select formControlName="data_type">
+        <nz-option *ngFor="let i of dataTypes" [nzLabel]="i" [nzValue]="i"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <ng-container *ngIf="formGroup.get('field_type').value === 'derived_column'">
+    <nz-form-item>
+      <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+        <span ttI18n="meta.modal.form.Expression">Expression</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="14" [nzXs]="24"
+                       [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Expression') || 'Please input Expression!'">
+        <textarea rows="4" nz-input formControlName="expression"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control nzOffset="6">
+        <button nz-button type="button" nzSize="small" style="margin-right: 10px;" (click)="runExp('expression')"><span
+          ttI18n="meta.modal.form.RunTest"></span></button>
+        <button *ngIf="tableId == 10" nz-button type="button" nzSize="small" (click)="createCkExp()"><span
+          ttI18n="meta.modal.form.CreateCKExpression"></span></button>
+      </nz-form-control>
+    </nz-form-item>
+    <ng-container [ngTemplateOutlet]="expContext" [ngTemplateOutletContext]="{$implicit: expHistory}"></ng-container>
+    <ng-container *ngIf="tableId == 10">
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.modal.form.CKExpression">ClickHouse Expression</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <textarea rows="4" nz-input formControlName="ck_expression"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control nzOffset="6">
+          <button nz-button type="button" nzSize="small" (click)="runExp('ck_expression')"><span
+            ttI18n="meta.modal.form.RunTest"></span></button>
+        </nz-form-control>
+      </nz-form-item>
+      <ng-container [ngTemplateOutlet]="expContext" [ngTemplateOutletContext]="{$implicit: ckExpHistory}"></ng-container>
+    </ng-container>
+  </ng-container>
+  <div style="display: flex; justify-content: center;align-items: center">
+    <button nz-button class="login-form-button" [nzType]="'primary'" [nzLoading]="submitLoading">
+      <span ttI18n="meta.modal.form.Submit">提交</span>
+    </button>
+  </div>
+</form>
+<ng-template #editTemplate>
+  <nz-spin [nzSpinning]="columnDetailLoading">
+    <form class="modal-form" nz-form [formGroup]="formGroup" (ngSubmit)="submitForm(true)">
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+          <span ttI18n="meta.table.column.Source Name">Source Name</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24"
+                         [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Source Name') || 'Please input Source Name!'">
+          <input nz-input formControlName="source_name"/>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+          <span ttI18n="meta.table.column.Familiar Name">Familiar Name</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24"
+                         [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Familiar Name') || 'Please input Familiar Name!'">
+          <input nz-input formControlName="alias"/>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+          <span ttI18n="meta.modal.form.Data Type">Data Type</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24"
+                         [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Data Type') || 'Please select Data Type!'">
+          <nz-select formControlName="data_type">
+            <nz-option *ngFor="let i of dataTypes" [nzLabel]="i" [nzValue]="i"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <ng-container *ngIf="formGroup.get('field_type').value === 'derived_column'">
+        <nz-form-item>
+          <nz-form-label [nzSm]="6" [nzXs]="24" nzRequired>
+            <span ttI18n="meta.modal.form.Expression">Expression</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="14" [nzXs]="24"
+                           [nzErrorTip]="i18nText('meta.modal.form.errorTip.required', 'Expression') || 'Please input Expression!'">
+            <textarea rows="4" nz-input formControlName="expression"></textarea>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-control nzOffset="6">
+            <button nz-button type="button" nzSize="small" style="margin-right: 10px;" (click)="runExp('expression')">
+              <span ttI18n="meta.modal.form.RunTest"></span></button>
+            <button *ngIf="tableId == 10" nz-button type="button" nzSize="small" (click)="createCkExp()"><span
+              ttI18n="meta.modal.form.CreateCKExpression"></span></button>
+          </nz-form-control>
+        </nz-form-item>
+        <ng-container [ngTemplateOutlet]="expContext"
+                      [ngTemplateOutletContext]="{$implicit: expHistory}"></ng-container>
+        <ng-container *ngIf="tableId == 10">
+          <nz-form-item>
+            <nz-form-label [nzSm]="6" [nzXs]="24">
+              <span ttI18n="meta.modal.form.CKExpression">ClickHouse Expression</span>
+            </nz-form-label>
+            <nz-form-control [nzSm]="14" [nzXs]="24">
+              <textarea rows="4" nz-input formControlName="ck_expression"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-control nzOffset="6">
+              <button nz-button type="button" nzSize="small" (click)="runExp('ck_expression')"><span
+                ttI18n="meta.modal.form.RunTest"></span></button>
+            </nz-form-control>
+          </nz-form-item>
+          <ng-container [ngTemplateOutlet]="expContext"
+                        [ngTemplateOutletContext]="{$implicit: ckExpHistory}"></ng-container>
+        </ng-container>
+      </ng-container>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Shard Key">Shard Key</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <label nz-checkbox formControlName="actor_key"></label>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Time Key">Time Key</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <label nz-checkbox formControlName="time_key"></label>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Aggregable">Aggregable</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <label nz-checkbox formControlName="aggregable"></label>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Groupable">Groupable</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <label nz-checkbox formControlName="groupable"></label>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Samples View Default">Samples View Default</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <label nz-checkbox formControlName="samples_default"></label>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSm]="6" [nzXs]="24">
+          <span ttI18n="meta.table.column.Description">Description</span>
+        </nz-form-label>
+        <nz-form-control [nzSm]="14" [nzXs]="24">
+          <textarea rows="4" nz-input formControlName="description"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <app-fields-values
+        [columnId]="formGroup.get('id').value"
+        [tableId]="tableId"
+        [dataType]="formGroup.get('data_type').value"></app-fields-values>
+      <div style="display: flex; justify-content: center;align-items: center">
+        <button nz-button class="login-form-button" [nzType]="'primary'" [nzLoading]="submitLoading">
+          <span ttI18n="meta.modal.form.Submit">提交</span>
+        </button>
+      </div>
+    </form>
+  </nz-spin>
+</ng-template>
+
+<ng-template #expContext let-data>
+  <nz-form-item *ngIf="data.active">
+    <nz-form-label [nzSm]="6" [nzXs]="24">
+      <span>执行结果</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24">
+      <app-text-run-result [res]="data.active.res"></app-text-run-result>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="data.list.length">
+    <nz-form-label [nzSm]="6" [nzXs]="24">
+      <span>执行记录</span>
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24">
+      <div class="demo-infinite-container" [style.height]="40 * data.list.length  + 'px'">
+        <cdk-virtual-scroll-viewport itemSize="40">
+          <nz-list nzBordered nzSize="small">
+            <nz-list-item *cdkVirtualFor="let item of data.list;let i = index" [class.active]="data.active === item" (click)="setActive(data, item)">
+              <div class="ellipsis" style="width: 340px">
+                <span *ngIf="item.loading" nz-icon [nzType]="'loading'"></span>
+                <span *ngIf="!item.loading" nz-icon nzType="check-circle" nzTheme="outline"></span>
+                [{{data.list.length - i}}] {{item.exp}}
+              </div>
+            </nz-list-item>
+          </nz-list>
+        </cdk-virtual-scroll-viewport>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+</ng-template>

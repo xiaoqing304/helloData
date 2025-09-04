@@ -1,0 +1,52 @@
+<div class="tooltip-pointer" [ngStyle]="toolTipPosition"
+     nz-tooltip [nzVisible]="toolTipVisible" [nzTitle]="toolTipTitle"></div>
+<div class="heat-table"
+     (mouseover)="mouserEnterHandler($event)"
+     (mouseout)="mouserLeaveHandler($event)"
+     [style.backgroundImage]="bgImg"
+     [style.width]="tableInfo.headers.length * columnWidth + 'px'">
+  <div class="table-header table-row" [style.width]="tableInfo.headers.length * columnWidth + 'px'">
+    <div *ngIf="allowCheck" class="table-th fixed" [style.width]="columnWidth + 'px'"></div>
+    <div *ngFor="let item of tableInfo.headers;let i = index" class="table-th" [class.fixed]="!i" [style.width]="columnWidth + 'px'">
+      <span>{{item.alias}}</span>
+      <ng-container *ngIf="item.name == 0">
+        <i nz-icon nzType="question-circle" nz-tooltip [nzTooltipTitle]="unit === '日' ? dT : hT"
+           style="line-height: 28px"></i>
+        <ng-template #dT>
+          <span style="font-size: 12px;">初始行为触发的当日即为第 0 日，第0日留存用户数是指当天既进行了初始行为又进行了后续行为的人数（不区分前后顺序，后续行为可能发生在初始行为之前）</span>
+        </ng-template>
+        <ng-template #hT>
+          <span style="font-size: 12px;">初始行为触发的当小时即为第 0 小时，第0小时留存用户数是指当小时既进行了初始行为又进行了后续行为的人数（不区分前后顺序，后续行为可能发生在初始行为之前）</span>
+        </ng-template>
+      </ng-container>
+    </div>
+  </div>
+  <div class="table-row"
+       *ngFor="let data of tableInfo.data;let y = index;"
+       [class.firstGroupRow]="groupFirstRow.has(data)"
+       [class.isCollapsed]="!groupFirstRow.has(data) && isCollapsed(data)"
+       [style.width]="tableInfo.headers.length * columnWidth + 'px'">
+    <div *ngIf="allowCheck && y < tableInfo.data.length - 1" class="table-td checked-td fixed" [style.width]="columnWidth + 'px'">
+      <button nz-button nzType="link" *ngIf="groupFirstRow.has(data)" (click)="collapseChange(data)">
+        <span nz-icon [nzType]="isCollapsed(data) ? 'caret-right' : 'caret-down'" nzTheme="outline"></span>
+      </button>
+      <label nz-checkbox [ngModel]="isChecked(data)" *ngIf="!isDisCheckRow(data)" (ngModelChange)="checkedChange(data, $event)"></label>
+    </div>
+    <div *ngFor="let item of data;let x = index"
+         class="table-td"
+         [class.fixed]="!x"
+         [class.last-row]="y === tableInfo.data.length - 1"
+         [class.value-cell]="item.value > 0"
+         (click)="clickTd(x, y)"
+         [attr.data-title]="item.tooltip"
+         [ngStyle]="item.styles">
+      <span>
+        <button nz-button nzType="link" *ngIf="!allowCheck && !x && groupFirstRow.has(data)" (click)="collapseChange(data)" nzSize="small" style="margin-left: -20px">
+          <span nz-icon [nzType]="isCollapsed(data) ? 'caret-right' : 'caret-down'" nzTheme="outline"></span>
+        </button>
+        {{ item.text }}
+      </span>
+      <span *ngIf="item.subText">{{item.subText}}</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<form nz-form [formGroup]="form">
+  <ng-template #headRef>
+    <div class="form-row" (click)="$event.stopPropagation();">
+      <nz-form-item class="form-item">
+        <nz-form-label>基础人群</nz-form-label>
+        <nz-form-control>
+          <app-crowd-select formControlName="crowdId" [needDefault]="setDefaultId" (ngModelChange)="vsComp.creatOptions()"></app-crowd-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="form-item">
+        <nz-form-label>对比人群</nz-form-label>
+        <nz-form-control>
+          <app-crowd-select formControlName="vsId" [filterFn]="vsFilterFn" #vsComp></app-crowd-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="form-item">
+        <nz-form-control>
+          <nz-radio-group formControlName="trend" nzButtonStyle="solid">
+            <label nz-radio-button [nzValue]="false">当日</label>
+            <label nz-radio-button [nzValue]="true">趋势</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="form-item" *ngIf="!form.get('trend').value;else trendFormRef">
+        <nz-form-control>
+          <nz-date-picker formControlName="date" (ngModelChange)="dateChange($event)"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+      <ng-template #trendFormRef>
+        <nz-form-item class="form-item">
+          <nz-form-control>
+            <nz-range-picker formControlName="dateRange"  (ngModelChange)="dateRangeChange($event)"></nz-range-picker>
+          </nz-form-control>
+        </nz-form-item>
+      </ng-template>
+
+      <nz-form-item class="form-item" style="width: 82px;">
+        <button *ngIf="!showGroup" nz-button nzType="primary" [nzLoading]="loading" (click)="submit()"><i nz-icon nzType="search"></i> 查询</button>
+      </nz-form-item>
+      <nz-form-item class="form-item" style="align-self: flex-end">
+        <button nz-button nzType="link" nzSize="small" style="font-size:12px" (click)="showGroup = !showGroup">
+          <i nz-icon nzType="setting"></i>
+          {{showGroup ? '隐藏' : ''}}高级设置
+        </button>
+      </nz-form-item>
+    </div>
+<!--    <button class="arrow-icon-btn" nz-button *ngIf="!showGroup">-->
+<!--      <i nz-icon nzType="setting" nzTheme="outline"></i>-->
+<!--      <i nz-icon [nzType]="'caret-down'" style="margin-top: -6px"></i>-->
+<!--    </button>-->
+  </ng-template>
+  <nz-collapse class="collapse" [nzBordered]="false">
+    <nz-collapse-panel [nzHeader]="headRef" [(nzActive)]="showGroup" [nzShowArrow]="false">
+      <div class="form-row">
+        <nz-form-item class="form-item">
+          <nz-form-label>时间粒度</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="granularity" style="width: 200px;"
+                       [nzPlaceHolder]="i18nText('crowd.analysis.trend.timeGranularity.tip') || '请选择时间粒度'">
+              <nz-option nzValue="day" [nzLabel]="i18nText('crowd.analysis.trend.timeGranularity.day') || '按天'"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="form-item" style="flex: 1">
+          <nz-form-label>分析维度</nz-form-label>
+          <nz-form-control>
+            <app-dims-cascader
+              multiple
+              formControlName="groupBy"
+              [placeholder]="'请选择分析维度'"
+              (ngModelChange)="groupByChange($event)"
+              [useTableFields]="tableFields"></app-dims-cascader>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="form-row" style="justify-content: center">
+        <button nz-button nzType="primary" [nzLoading]="loading" (click)="submit()" style="width: 300px">
+          <i nz-icon nzType="search"></i> 查询
+        </button>
+      </div>
+      <button class="arrow-icon-btn" nz-button (click)="showGroup = false" *ngIf="showGroup">
+        <i nz-icon [nzType]="'caret-up'"></i>
+      </button>
+    </nz-collapse-panel>
+  </nz-collapse>
+</form>

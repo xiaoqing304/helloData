@@ -1,0 +1,51 @@
+<div *ngIf="formGroup" class="measure-item-wrap" [formGroup]="formGroup">
+  <nz-form-item [class.has-dim]="showDimSelect">
+    <nz-form-control>
+      <tt-single-select
+        formControlName="func"
+        [options]="options"
+        [optionTemplate]="optRef"
+        [contentTemplate]="contentRef"
+        [columnStyles]="{width: '400px'}"
+        [compareWith]="compareWith"
+        [matchProperties]="['groupTag', 'alias', 'description']"
+        (ngModelChange)="onMeasureFuncChange()"
+        width="100%">
+      </tt-single-select>
+      <ng-template #optRef let-data>
+        <ng-container *ngIf="data?.type !== 'func';else aliasRef">
+          <app-dim-label [data]="data" needDesc needGroupTag [tableInfo]="tableInfo"></app-dim-label>
+        </ng-container>
+        <ng-template #aliasRef>
+          <span style="font-size: 12px" [ttI18n]="'operator.' + data.alias">{{data?.alias}}</span>
+        </ng-template>
+      </ng-template>
+      <ng-template #contentRef let-data>
+        <ng-container *ngIf="data && data[0]">
+          <ng-container *ngIf="data[0]?.type !== 'func';else aliasRef">
+            <app-dim-label [data]="data[0]" needGroupTag [tableInfo]="tableInfo"></app-dim-label>
+          </ng-container>
+          <ng-template #aliasRef>
+            <span style="font-size: 12px" [ttI18n]="'operator.' + data[0]?.alias">{{data[0]?.alias}}</span>
+          </ng-template>
+        </ng-container>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="showPercentInput" [formGroup]="formGroup">
+    <nz-form-control>
+      <nz-input-number class="input-num" formControlName="percent_num" [nzMin]="0" [nzMax]="100" [nzStep]="1"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="showDimSelect">
+    <nz-form-control style="width: 100%">
+      <app-dims-cascader
+        formControlName="dim"
+        [disabled]="disableDim"
+        [tableId]="tableId"
+        [dimsFilterFunctions]="[filterFn, inputFilter]"
+        onlyShowPoint>
+      </app-dims-cascader>
+    </nz-form-control>
+  </nz-form-item>
+</div>

@@ -1,0 +1,98 @@
+<app-common-container
+  pageName="新建漏斗分析"
+  [dashboardChart]="dashboardChart"
+  (onClickQuery)="query()"
+  (onClickSave)="pin($event.saveAs)"
+  [showSave]="curTab.chartOriginData"
+  [leftTemplate]="leftForm"
+  [topTemplate]="isMobile && isHorizontal && topControlRef"
+  [chartResult]="chartResult">
+
+  <ng-container *ngIf="!isHorizontal" [ngTemplateOutlet]="topControlRef"></ng-container>
+  <div class="chart-container">
+    <div *ngIf="(state === LoadState.Initial || state === LoadState.Canceled) && (!isMobile || isHorizontal)" class="help-tip">
+      <ol>
+        <li>选择漏斗步骤，可以在每一步添加独立的筛选条件</li>
+        <li>通过「维度对比」和 「人群对比」来进行比较</li>
+        <li>通过「全局过滤条件」来缩小分析范围</li>
+        <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+      </ol>
+    </div>
+
+    <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+      <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                         (stateChange)="chartStateChange($event)"
+                         disableViewSwitch disableAutoSize showDownload #chartComponent>
+      </app-explore-chart>
+      <app-funnel-table [dataSource]="chartComponent.sourceData" [formData]="curTab.formData"
+                        (stateChange)="checkedChange($event)"></app-funnel-table>
+    </nz-spin>
+
+    <ng-container *ngIf="state === LoadState.Running">
+      <!-- 排队提示信息 -->
+      <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+      <!-- 进度条 -->
+      <app-custom-progress
+        *ngIf="!curTab.wait_message"
+        [percent]="curTab.task_percent"
+        (change)="curTab.task_percent = $event"
+        style="height: 30px;"
+        strokeWidth="12"></app-custom-progress>
+
+      <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+    </ng-container>
+
+    <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+    <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+            (click)="cancelQuery()">
+      <span>取消</span>
+    </button>
+    <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+  </div>
+</app-common-container>
+
+<ng-template #leftForm>
+  <ng-container *ngIf="isHorizontal" [ngTemplateOutlet]="topControlRef" [ngTemplateOutletContext]="{inDraw: true}"></ng-container>
+  <div class="left-form">
+    <app-funnel-form></app-funnel-form>
+  </div>
+
+</ng-template>
+
+<ng-template #topControlRef let-inDraw="inDraw">
+  <div class="top-control" [formGroup]="form" [ngClass]="{'is-mobile': isMobile, 'in-draw': inDraw, 'is-horizontal': isMobile && isHorizontal && !inDraw}">
+
+    <nz-form-item *ngIf="!inDraw">
+      <nz-form-label *ngIf="isMobile">视图类型</nz-form-label>
+      <nz-form-control>
+        <nz-radio-group formControlName="view" nzButtonStyle="solid">
+          <label nz-button (click)="viewChange()" nz-radio-button [nzValue]="ViewStyle.funnel">漏斗</label>
+          <label nz-button (click)="viewChange()" nz-radio-button [nzValue]="ViewStyle.funnel_trend">趋势</label>
+        </nz-radio-group>
+      </nz-form-control>
+    </nz-form-item>
+
+
+    <ng-container *ngIf="!isHorizontal || inDraw">
+      <nz-form-item>
+        <nz-form-label>时间</nz-form-label>
+        <nz-form-control>
+          <app-time-override-picker formControlName="time"></app-time-override-picker>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>转化周期</nz-form-label>
+        <nz-form-control [style.width]="isMobile ? '120px' : null">
+          <app-time-window-select formControlName="funnelTime"></app-time-window-select>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+
+    <nz-badge *ngIf="!inDraw && state === LoadState.Success" nzDot [nzShowDot]="hitCache"  class="refresh-btn" nz-tooltip [nzTooltipTitle]="timeStamp">
+      <button type="button" nz-button nzType="link" (click)="refresh()">
+        <i nz-icon nzType="sync"></i>
+      </button>
+    </nz-badge>
+  </div>
+</ng-template>

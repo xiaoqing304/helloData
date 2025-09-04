@@ -1,0 +1,69 @@
+<div class="filter-logical-wrap" [ngClass]="direction" [class.sub-filter]="depth > 0" [formGroup]="filterForm">
+  <div class="logical-operator" [class.or]="filterForm.get('operator').value === 'or'" *ngIf="childFilters?.length > 1">
+    <div class="line"></div>
+    <app-and-or-switch formControlName="operator" class="logical-operator-btn" [disabled]="disabledSwitch"></app-and-or-switch>
+    <button class="line-add-btn"
+            nz-tooltip nzTooltipPlacement="left" [nzTooltipTitle]="i18nText('explore.form.Filter.button.AddFilter')"
+            type="button" nz-button nzType="link" (click)="addFilter()">
+      <i nz-icon nzType="plus-circle"></i>
+    </button>
+  </div>
+  <div class="filter-children">
+    <div class="filter-item" *ngFor="let item of (childFilters?.controls || []);let i = index">
+      <app-ultimate-filter
+        *ngIf="item.get('type').value === FilterType.Logical; else transformFilter"
+        [filterForm]="item"
+        [direction]="direction"
+        [actorKey]="actorKey"
+        [tableId]="tableId"
+        [filterMode]="filterMode"
+        [filterEvents]="filterEvents"
+        [depth]="depth + 1"
+        [needTransform]="needTransform"
+        [maxDepth]="maxDepth"
+        style="width: 100%"
+        hideOuterBtn
+      ></app-ultimate-filter>
+      <ng-template #transformFilter>
+        <transform-filter-select
+          [filterGroup]="item"
+          [actorKey]="actorKey"
+          [tableId]="tableId"
+          [filterEvents]="filterEvents"
+          [filterMode]="filterMode"
+          [needTransform]="needTransform"
+          [direction]="direction"
+          style="flex: 1"
+          #filterSelect>
+          <ng-container [ngTemplateOutlet]="btn" *ngIf="!filterSelect.canSelect && !expandSlider"></ng-container>
+        </transform-filter-select>
+        <div class="filter-item-btn-wrap" *ngIf="filterSelect.canSelect || expandSlider">
+          <ng-container [ngTemplateOutlet]="btn"></ng-container>
+        </div>
+        <ng-template #btn>
+          <button *ngIf="depth < maxDepth - 1 && childFilters.length > 1"
+                  nz-button nzSize="small" nzType="link" type="button"
+                  (click)="addSubFilterForm(i)"
+                  [nzTooltipTitle]="'增加层级'"
+                  nz-tooltip  class="filter-item-btn">
+            <i nz-icon nzType="subnode" nzTheme="outline"></i>
+          </button>
+          <button nz-button nzSize="small" nzType="link" type="button"
+                  (click)="removeFilterForm(i)"
+                  nz-tooltip nzTooltipPlacement="right"
+                  [nzTooltipTitle]="i18nText('modal.form.deleteCondition') || '删除此条件'"
+                  class="filter-item-btn">
+            <i nz-icon nzType="minus-circle-o" nzTheme="outline"></i>
+          </button>
+        </ng-template>
+      </ng-template>
+    </div>
+  </div>
+</div>
+<div *ngIf="!hideOuterBtn">
+  <button type="button" nz-button nzType="default" class="btn" (click)="addOuterFilter()">
+    <i nz-icon nzType="plus-circle"></i>
+    <span *ngIf="childFilters?.length <= 1 || getMaxDepth(filterForm) === maxDepth; else addRef" ttI18n="explore.form.Filter.button.AddFilter">Add Filter</span>
+    <ng-template #addRef><span>增加层级</span></ng-template>
+  </button>
+</div>

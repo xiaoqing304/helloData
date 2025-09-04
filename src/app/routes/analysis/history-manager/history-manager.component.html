@@ -1,0 +1,237 @@
+<div class="manage-page">
+  <h1 ttI18n="menu.History">查询历史</h1>
+  <app-common-table [data]="allList" [columnCfg]="tableCol"
+                    [tdRef]="{action: actionRef, status: statusRef, shortDetail: detailRef}"
+                    [extraHeadRef]="headRef"
+                    [loading]="loading"
+                    [ownerKey]="false"
+                    tableKey="history"
+                    size="large"></app-common-table>
+  <ng-template #actionRef let-data>
+    <button nz-button nzType="link" nzSize="small" (click)="showDetail(data)">详情</button>
+    <a target="_blank" [routerLink]="['/q/' + data.shortUrl]">查询</a>
+    <button *ngIf="isSuperman && data.status?.includes('运行')" nz-button nzType="link" nzSize="small"
+            (click)="abort(data)">中断
+    </button>
+  </ng-template>
+
+  <ng-template #statusRef let-value="value">
+    <nz-tag [nzColor]="getStatusColor(value)">{{value}}</nz-tag>
+  </ng-template>
+  <ng-template #detailRef let-data>
+    <span *ngIf="isSuperman && data.shortDetail?.length > 1" style="color: #40a9ff">[分拆]</span>{{data.shortDetail[0]}}
+  </ng-template>
+  <ng-template #headRef>
+    <nz-range-picker class="head-control" [nzShowTime]="true" [(ngModel)]="dateRange"></nz-range-picker>
+    <button class="head-control" nz-button nzType="primary" (click)="fetchHistoryList()">查询</button>
+    <ng-container *ngIf="isSuperman">
+      <span class="head-control" style="font-size: 12px">
+        排除管理
+        <nz-switch nzSize="small" [(ngModel)]="notManager" (ngModelChange)="fetchHistoryList()"></nz-switch>
+      </span>
+      <span class="head-control" style="font-size: 12px">
+        仅看分拆
+        <nz-switch nzSize="small" [(ngModel)]="splitQuery" (ngModelChange)="fetchHistoryList()"></nz-switch>
+      </span>
+    </ng-container>
+  </ng-template>
+</div>
+
+<nz-modal [(nzVisible)]="modalVisible"
+          nzTitle="详情" nzWidth="1000"
+          (nzOnOk)="modalVisible = false"
+          (nzOnCancel)="modalVisible = false">
+  <div class="info-wrap" *ngIf="curRecord">
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">查询类型</span>
+          <span class="record-item-info">{{curRecord.queryType}}</span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">短链</span>
+          <span class="record-item-info">
+           <a [routerLink]="['/q/' + curRecord.shortUrl]">{{curRecord.shortUrl}}</a>
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">查询用户</span>
+          <span class="record-item-info">{{curRecord.username}}</span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">查询状态</span>
+          <span class="record-item-info">
+           {{curRecord.status}}
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">开始时间</span>
+          <span class="record-item-info">{{curRecord.startTime | date: 'yyyy-MM-dd HH:mm:ss'}}</span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">总耗时</span>
+          <span class="record-item-info">
+           {{durationStr(curRecord.totalTime)}}
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">排队耗时</span>
+          <span class="record-item-info">
+            {{durationStr(curRecord.preQuery)}}
+         </span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">查询耗时</span>
+          <span class="record-item-info">
+           {{durationStr(curRecord.queryDuration)}}
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">QueryID</span>
+          <span class="record-item-info">
+            {{curRecord.queryId}}
+         </span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">来源</span>
+          <span class="record-item-info">
+           {{curRecord.querySource}}
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">数据源</span>
+          <span class="record-item-info">
+            {{curRecord.tableId}}
+         </span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <div class="record-item">
+          <span class="record-item-title">抽样查询</span>
+          <span class="record-item-info">
+           {{curRecord.sample ? '是' : '否'}}
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="6">
+        <div class="record-item">
+          <span class="record-item-title">StatementId</span>
+          <span class="record-item-info">
+            <div style="color: #1b74da;cursor: pointer" *ngFor="let item of curRecord.statementId"
+                    (click)="showStatementDetail(item)">
+              {{item}}
+            </div>
+         </span>
+        </div>
+      </nz-col>
+      <nz-col nzSpan="18">
+        <div class="record-item">
+          <span class="record-item-title" style="width: 40px">详情</span>
+          <span class="record-item-info">
+            <div *ngFor="let item of curRecord.shortDetail">{{item}}</div>
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+    <nz-row>
+      <nz-col nzSpan="24">
+        <div class="record-item">
+          <span class="record-item-title">错误信息</span>
+          <span class="record-item-info">
+           <div class="error-info">
+            {{curRecord.errorMessage}}
+           </div>
+         </span>
+        </div>
+      </nz-col>
+    </nz-row>
+  </div>
+</nz-modal>
+
+
+<ng-template #statementDetailRef>
+  <nz-spin [nzSpinning]="detailLoading">
+    <ng-container *ngIf="detail">
+      <nz-row *ngIf="detail.start || detail.end">
+        <nz-col nzSpan="12">
+          <div class="record-item">
+            <span class="record-item-title">开始时间</span>
+            <span class="record-item-info">
+             {{detail.start | date: 'yyyy-MM-dd HH:mm:ss'}}
+         </span>
+          </div>
+        </nz-col>
+        <nz-col nzSpan="12">
+          <div class="record-item">
+            <span class="record-item-title">结束时间</span>
+            <span class="record-item-info">
+            {{detail.end | date: 'yyyy-MM-dd HH:mm:ss'}}
+         </span>
+          </div>
+        </nz-col>
+      </nz-row>
+      <nz-row>
+        <nz-col nzSpan="4">
+          Code
+        </nz-col>
+        <nz-col nzSpan="20">
+          <div class="editor-wrap" [class.full-screen]="codeFull">
+            <button class="full-btn" nz-button nzSize="small" nzType="text" (click)="codeFull = !codeFull;updateEditorLayout(codeEditor)">
+              <i nz-icon [nzType]="codeFull ? 'fullscreen-exit' : 'fullscreen'"></i>
+            </button>
+            <nz-code-editor class="editor" [ngModel]="detail.code" #codeEditor
+                            (nzEditorInitialized)="editorInit($event)" [nzEditorOption]="{ language: 'scala' }">
+            </nz-code-editor>
+          </div>
+        </nz-col>
+      </nz-row>
+      <nz-row>
+        <nz-col nzSpan="4">
+          Result
+        </nz-col>
+        <nz-col nzSpan="20">
+          <div class="editor-wrap" [class.full-screen]="resultFull">
+            <button class="full-btn" nzSize="small" nz-button nzType="text" (click)="resultFull = !resultFull;updateEditorLayout(resultEditor)">
+              <i nz-icon [nzType]="resultFull ? 'fullscreen-exit' : 'fullscreen'"></i>
+            </button>
+            <nz-code-editor class="editor" [ngModel]="detail.result" #resultEditor
+                            (nzEditorInitialized)="editorInit($event)" [nzEditorOption]="{ language: 'json' }">
+            </nz-code-editor>
+          </div>
+        </nz-col>
+      </nz-row>
+    </ng-container>
+  </nz-spin>
+</ng-template>

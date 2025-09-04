@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+:host> nz-select {
+  display: block;
+}
+.scroll-viewport {
+  height: 300px;
+  max-width: 100vw;
+}
+.empty {
+  font-size: 12px;
+  width: 80%;
+  margin: 10px auto;
+}
+
+:host .virtual-select-wrap ::ng-deep .ant-select-selection--multiple .ant-select-selection__choice {
+  line-height: 14px;
+}
+
+:host ::ng-deep .ant-select-selection--multiple .ant-select-search--inline .ant-select-search__field {
+  width: 2px;
+}
+::ng-deep .virtual-drop li.ant-select-dropdown-menu-item.ng-star-inserted {
+  background: #f8f9fa;
+}
+::ng-deep .virtual-drop .ant-select-item.ant-select-item-option.ant-select-item-option-active.ng-star-inserted .ant-select-item-option-content:before {
+  content: '[当前输入]';
+  font-size: 12px;
+  color: #ccc;
+}
+
+::ng-deep .virtual-drop .ant-select-item-empty {
+  display: none;
+}

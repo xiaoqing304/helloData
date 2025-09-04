@@ -1,0 +1,99 @@
+:host {
+  display: flex;
+  height: 100%;
+  & > * {
+    flex: 1;
+  }
+}
+.start-track-tip {
+  display: flex;
+  margin: 10px;
+  background: #fff;
+  max-height: 800px;
+
+  .step-item {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+
+    &:not(:last-child) {
+      border-right: 1px solid #ececec;
+    }
+
+    .step-item-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 10px;
+    }
+    ::ng-deep .ant-steps-horizontal:not(.ant-steps-label-vertical) .ant-steps-item-description {
+      max-width: none;
+    }
+  }
+}
+
+.validateForm {
+  width: 100%;
+  height: 300px;
+  margin: 10px;
+  display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+  .input{
+    width: 300px;
+    border-radius: 5px 0 0 5px;
+  }
+  .btn{
+    border-radius: 0 5px 5px 0;
+  }
+
+}
+
+.countdown-tip {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 999;
+  background: #fff;
+  padding: 20px;
+  box-sizing: border-box;
+  width: 600px;
+  height: 300px;
+  box-shadow: 0 0 8px 0 #ccc;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: bold;
+
+  .countdown {
+    font-size: 32px;
+    color: #e85d20;
+  }
+
+}
+
+.option-item{
+  padding: 5px;
+  line-height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  &:hover{
+      
+      cursor: pointer;
+      background: #f5f7fa;
+  }
+}
+
+.icon{
+  padding-left: 10px;
+  cursor: pointer;
+  color: #ccc;
+}

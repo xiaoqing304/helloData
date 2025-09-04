@@ -1,0 +1,51 @@
+<app-auto-track-form #trackForm (statusChange)="formStatus($event)" [eventInfo]="pointMore">
+  <nz-form-item>
+    <nz-form-label [nzSm]="6" [nzXs]="24">
+      业务
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24">
+      <!-- <tag></tag> -->
+      <nz-tag *ngFor="let item of pointMore.label" nzMode="closeable" (nzOnClose)="deleteTag(item)">{{item.labelName}}</nz-tag>
+      <app-business-tag-select [events]="[pointMore]" (changed)="saveTag()"></app-business-tag-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item *ngFor="let item of list" >
+    <nz-form-label [nzSm]="6" [nzXs]="24">
+      {{item.title}}
+    </nz-form-label>
+    <nz-form-control [nzSm]="14" [nzXs]="24">
+      <app-image *ngIf="item.type === 'img'; else infoRef" [src]="pointMore[item.key]" style="width: 300px"></app-image>
+      <ng-template #infoRef>
+        <span>{{item.format ? item.format(pointMore[item.key]) : pointMore[item.key]}}</span>
+      </ng-template>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSm]="6" [nzXs]="24">
+      统计趋势
+    </nz-form-label>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-control [nzSm]="24" [nzXs]="24">
+      <app-event-trend [event]="pointMore.eventName"></app-event-trend>
+    </nz-form-control>
+  </nz-form-item>
+</app-auto-track-form>
+
+
+
+<nz-modal [(nzVisible)]="visible" nzTitle="截图展示" (nzOnCancel)="visible = false" (nzOnOk)="visible = false" nzWidth="1000">
+  <app-image [src]="pointMore.imgUrl" alt="圈选图片"  style="width: 1000px"></app-image>
+</nz-modal>
+
+<div class="footer-div" *ngIf="showSave">
+ <button nz-button nzType="link" (click)="initForm()">
+  取消
+ </button>
+ <button nz-button nzType="primary" [nzLoading]="savaLoading" (click)="savaForm()">
+  保存
+</button>
+</div>
+

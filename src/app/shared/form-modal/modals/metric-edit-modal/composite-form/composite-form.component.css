@@ -1,0 +1,36 @@
+.composite-wrap {
+  position: relative;
+  width: 100%;
+  height: 32px;
+}
+.trigger {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  /*background: red;*/
+}
+.scroll-viewport {
+  height: 300px;
+  max-width: 100vw;
+}
+.item {
+  position: relative;
+  height: 32px;
+  padding: 0 10px;
+  line-height: 32px;
+}
+
+.item:hover, .item.focus-item {
+  background: #e6f7ff;
+}
+
+.item .enter-ico {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ccc;
+}

@@ -1,0 +1,26 @@
+.alarm-info {
+  .info-item {
+    line-height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 500;
+    >span:first-child {
+      margin-right: 10px;
+      &:after {
+        content: '：';
+      }
+    }
+  }
+}
+.search-params {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 16px;
+  >* {
+    margin-right: 12px;
+  }
+  .search-input {
+    width: 300px;
+  }
+}

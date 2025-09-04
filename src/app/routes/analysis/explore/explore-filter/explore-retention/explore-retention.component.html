@@ -1,0 +1,27 @@
+<nz-collapse [nzBordered]="false" style="line-height: 10px;">
+
+  <nz-collapse-panel [nzHeader]="r" [nzActive]="true">
+    <app-retention-params [group]="group"></app-retention-params>
+    <ng-template #r><span style="color:#1b74da;" ttI18n="explore.form.block.retention">Retention</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="titleStart" [nzActive]="true">
+    <app-retention-filter-group [group]="group" name="retentionStartFilter"></app-retention-filter-group>
+    <ng-template #titleStart><span style="color:#1b74da;" ttI18n="explore.form.block.retentionStartFilter">Initial Behavior Filter</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="titleEnd" [nzActive]="true">
+    <app-retention-filter-group [group]="group" name="retentionEndFilter"></app-retention-filter-group>
+    <ng-template #titleEnd><span style="color:#1b74da;" ttI18n="explore.form.block.retentionEndFilter">Subsequent Behavior Filter</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel *ngIf="group.get('view').value === 'retention_tendency'" [nzHeader]="groupbyCollapseTpl" [nzActive]="true">
+    <app-groupby [group]="group"></app-groupby>
+    <ng-template #groupbyCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.GROUP BY">GROUP BY</span></ng-template>
+  </nz-collapse-panel>
+
+  <nz-collapse-panel [nzHeader]="filterCollapseTpl" [nzActive]="true">
+    <app-filter [group]="group"></app-filter>
+    <ng-template #filterCollapseTpl><span style="color:#1b74da;" ttI18n="explore.form.block.FILTER">FILTER</span></ng-template>
+  </nz-collapse-panel>
+</nz-collapse>

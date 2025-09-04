@@ -1,0 +1,40 @@
+<div class="cohort-measure" *ngIf="conditionForm" [formGroup]="conditionForm">
+  <nz-form-item>
+    <nz-form-control>
+      <nz-select formControlName="func"
+                 [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'"
+                 [nzDropdownMatchSelectWidth]="false" [nzCustomTemplate]="selectedFunc">
+        <nz-option *ngFor="let x of measureFunc" [nzLabel]="x.label" [nzValue]="x.value" nzCustomContent>
+          <span [ttI18n]="'operator.' + x.label">{{x.label}}</span>
+        </nz-option>
+        <ng-template #selectedFunc let-selected>
+          <span [ttI18n]="'operator.' + selected.nzLabel">{{selected.nzLabel}}</span>
+        </ng-template>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <ng-container *ngIf="conditionForm.get('func').value !== Func.Activity">
+    <nz-form-item *ngIf="conditionForm.get('func').value !== Func.Count">
+      <nz-form-control>
+        <app-dims-cascader
+          formControlName="dim"
+          [placeholder]="i18nText('explore.form.Filter.placeholder.dimension') || '字段'"
+          [dimsFilterFunctions]="dimFilters"
+          [tableId]="tableId"></app-dims-cascader>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item class="operator-form-item">
+      <nz-form-control>
+        <nz-select formControlName="operator" [nzPlaceHolder]="i18nText('common.placeholder.select') || '请选择'">
+          <nz-option *ngFor="let x of operatorOpts" [nzLabel]="x.label" [nzValue]="x.value"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item class="num-values-input">
+      <nz-form-control>
+        <app-multi-number-input formControlName="values" [multi]="isMultiVal"></app-multi-number-input>
+      </nz-form-control>
+    </nz-form-item>
+  </ng-container>
+</div>
+

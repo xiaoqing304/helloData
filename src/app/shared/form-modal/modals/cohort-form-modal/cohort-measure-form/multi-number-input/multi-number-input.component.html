@@ -1,0 +1,27 @@
+<div class="multi-number-wrap"
+     [style.width]="width">
+  <div class="value-content-inner">
+    <div class="value-text">
+      <ng-container *ngIf="multi">
+        <span class="value-item-label" *ngFor="let item of values;let i = index">
+          <ng-container *ngIf="!contentTemplate; else contentEl">
+            {{item}}
+          </ng-container>
+          <ng-template
+            #contentEl
+            [ngTemplateOutlet]="contentTemplate"
+            [ngTemplateOutletContext]="{$implicit: item, index: i}"></ng-template>
+          <i nz-icon nzType="close" (click)="removeVal($event, i)"></i>
+        </span>
+      </ng-container>
+      <nz-input-number #inputEl class="num-input"
+                       (keydown.enter)="onEnter($event)"
+                       [nzPlaceHolder]="placeHolder"
+                       (nzBlur)="onBlur()"
+                       [(ngModel)]="value" (ngModelChange)="inputChange()"></nz-input-number>
+    </div>
+  </div>
+  <i *ngIf="showClear && values?.length" class="tt-clear"
+     nz-icon nzType="close-circle"
+     nzTheme="fill" (click)="clearValue($event)"></i>
+</div>

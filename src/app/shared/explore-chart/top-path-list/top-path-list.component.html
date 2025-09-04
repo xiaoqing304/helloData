@@ -1,0 +1,26 @@
+<nz-radio-group [(ngModel)]="selected" (click)="$event.stopPropagation()" style="width:100%">
+  <nz-table style="width:100%;"
+            [nzData]="links"
+            nzSize="small"
+            [nzScroll]="{y: height}"
+            [nzShowPagination]="false">
+    <thead>
+    <tr>
+      <th nzWidth="50px"></th>
+      <th nzWidth="60px">TOP</th>
+      <th>路径</th>
+      <th nzWidth="150px">次数</th>
+      <th nzWidth="150px">人数</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let data of links;let i = index" (click)="selected = data;selectChange()">
+      <td><label nz-radio [nzValue]="data" (click)="$event.stopPropagation();selectChange()"></label></td>
+      <td style="text-align: center">{{i + 1}}</td>
+      <td>{{pathStr(data)}}</td>
+      <td>{{format(data[0]?.value)}}</td>
+      <td>{{format(data[0]?.values[1])}}</td>
+    </tr>
+    </tbody>
+  </nz-table>
+</nz-radio-group>

@@ -1,0 +1,14 @@
+<div #trigger="cdkOverlayOrigin" class="color-point"
+     cdk-overlay-origin
+     [style.background]="value || '#1890ff'"
+     (click)="show()">
+  <div class="placeholder" *ngIf="!value">AUTO</div>
+</div>
+<ng-template cdk-portal #overlayGlobalTemplate="cdkPortal">
+  <div class="color-overlay">
+    <span [cpToggle]="true"
+          [cpDialogDisplay]="'inline'"
+          [cpPresetColors]="presetColors"
+          [(colorPicker)]="value"></span>
+  </div>
+</ng-template>

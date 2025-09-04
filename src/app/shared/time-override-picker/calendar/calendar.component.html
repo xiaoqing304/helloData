@@ -1,0 +1,52 @@
+<ng-container [ngSwitch]="visibleType">
+  <div class="date-list" *ngSwitchCase="'day'">
+    <div class="weekday-header">
+      <div class="day-item" *ngFor="let item of weekdayHeader">
+        <span>{{item}}</span>
+      </div>
+    </div>
+    <div class="day-content">
+      <div class="day-item"
+           *ngFor="let item of dayList"
+           [class.in-hover-range]="inHoverRange(item)"
+           [class.in-range]="inActiveRange(item)"
+           [class.active]="isActive(item)"
+           [class.is-today]="isToday(item)"
+           [class.hover]="equalDate(item, hoverPointer)"
+           [class.not-cur-month]="item.getMonth() !== this.currentMonth?.getMonth()"
+           (mouseenter)="mouseEnter(item)"
+           (mouseleave)="mouseLeave(item)"
+           (click)="pickDate(item)">
+        <div class="day-item-inner">
+          {{item | date: "d"}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="date-list" *ngSwitchCase="'month'">
+    <div class="month-content">
+      <div class="month-item"
+           *ngFor="let item of monthList"
+           [class.active]="isActive(item, 'month')"
+           [class.in-range]="inActiveRange(item)"
+           (click)="pickMonth(item)">
+        <div class="month-item-inner">
+          {{item | date: "MMMM"}}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="date-list" *ngSwitchCase="'year'">
+    <div class="month-content">
+      <div class="month-item"
+           *ngFor="let item of yearList"
+           [class.active]="isActive(item, 'year')"
+           [class.in-range]="inActiveRange(item)"
+           (click)="pickYear(item)">
+        <div class="month-item-inner">
+          {{item | date: "yyyy"}}
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

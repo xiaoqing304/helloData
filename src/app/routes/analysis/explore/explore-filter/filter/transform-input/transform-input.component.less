@@ -1,0 +1,28 @@
+@import 'src/varible.less';
+
+:host {
+  display: inline-block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.transform-text-wrap {
+  font-weight: bold;
+  width: 100%;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  &:before {
+    content: '';
+    display: inline-block;
+    margin: 0 4px;
+    width: 10px;
+    height: 10px;
+    background: @primary-color;
+  }
+  &:hover {
+    background: #e5f7ff;
+  }
+}

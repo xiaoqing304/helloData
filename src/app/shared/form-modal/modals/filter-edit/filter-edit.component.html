@@ -1,0 +1,47 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form [formGroup]="formGroup">
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+        <span ttI18n="modal.form.Name">Name</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <input nz-input formControlName="name" placeholder="不超过20个字"
+               ttI18n ttI18nPlaceholder="filter.modal.form.name.placeholder"
+               [maxLength]="20"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+        <span ttI18n="modal.form.Dataset">Dataset</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <nz-select formControlName="table" [compareWith]="tableCompareWidth" [nzDropdownMatchSelectWidth]="false">
+          <nz-option *ngFor="let op of dataset$ | async" [nzLabel]="op.alias" [nzValue]="op"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24" nzFor="filters" nzRequired>
+        <span ttI18n="modal.form.Filter">Filters</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24" style="min-height: 40px;">
+        <app-ultimate-filter
+          [filterForm]="formGroup.get('filter')"
+          [tableId]="formGroup.get('table')?.value?.id"
+          [filterMode]="filterMode"
+          [maxDepth]="3"
+          #logicalFilter
+        ></app-ultimate-filter>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24">
+        <span ttI18n="modal.form.Description">Description</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <textarea formControlName="description" rows="2" nz-input></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+</nz-spin>

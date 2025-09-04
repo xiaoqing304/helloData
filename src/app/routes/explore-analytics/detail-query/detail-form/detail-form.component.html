@@ -1,0 +1,107 @@
+<div [formGroup]="form">
+    <nz-form-item>
+        <nz-form-label nzSpan="24" nzRequired>选择显示字段</nz-form-label>
+        <nz-form-control [nzErrorTip]="errorT">
+            <app-dims-cascader
+              multiple onlyShowPoint
+              [placeholder]="'分组字段'"
+              formControlName="samples"
+              [maxCount]="100"
+              [dimsFilterFunctions]="filterFns"
+              [tableId]="table"></app-dims-cascader>
+            <ng-template #errorT let-control>
+              <ng-container *ngIf="control.hasError('typeError')">
+                <span ttI18n="explore.form.GroupBy.typeError">错误的类型, 请重新选择</span>
+              </ng-container>
+            </ng-template>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-divider></nz-divider>
+  
+    <nz-form-item>
+      <nz-form-label nzSpan="24" >查询结果限制</nz-form-label>
+        <div class="limit-item">
+            <nz-form-label [nzSpan]="8">
+                <span ttI18n="explore.form.LIMIT.User Limit" >User Limit</span>
+                <i nz-icon nzType="question-circle"
+                [nzTooltipTitle]="'单个用户明细查询的事件条数上限'"
+                nz-tooltip nzTooltipPlacement="right" style="margin-left: 2px;"></i>
+            </nz-form-label >
+            <nz-form-control [nzSpan]="16">
+                <nz-input-number   [nzMin]="1" [nzMax]="100000" formControlName="user_limit" style="width: 100%;"></nz-input-number>
+            </nz-form-control>
+        </div>
+
+        <div  class="limit-item">
+            <nz-form-label [nzSpan]="8">
+                <span ttI18n="explore.form.LIMIT.Result Limit" >Result Limit</span>
+                <i nz-icon nzType="question-circle"
+                [nzTooltipTitle]="'明细查询的总条数上限，最多不超过10万'"
+                nz-tooltip nzTooltipPlacement="right" style="margin-left: 2px;"></i>
+            </nz-form-label>
+            <nz-form-control [nzSpan]="16">
+                <nz-input-number   [nzMin]="1" [nzMax]="100000" formControlName="global_limit" style="width: 100%;"></nz-input-number>
+            </nz-form-control>
+        </div>
+
+        <div  class="limit-item">
+            <nz-form-label [nzSpan]="8">
+                <span >排序字段</span>
+            </nz-form-label>
+            <nz-form-control [nzSpan]="16">
+                <app-dims-cascader
+                    style="width: 100%"
+                    formControlName="sort_by"
+                    onlyShowPoint
+                    [dimsFilterFunctions]="filterFns"
+                    [tableId]="table"></app-dims-cascader>
+            </nz-form-control>
+        </div>
+        <div  class="limit-item">
+            <nz-form-label [nzSpan]="8">
+                <span >排序方式</span>
+            </nz-form-label>
+            <nz-form-control [nzSpan]="16">
+                <nz-select  formControlName="sort_direction" style="width: 100%">
+                    <nz-option nzLabel="升序" nzValue="asc"></nz-option>
+                    <nz-option nzLabel="降序" nzValue="desc"></nz-option>
+                </nz-select>
+            </nz-form-control>
+        </div>
+        <ng-template #limit><span style="color:#1b74da;" ttI18n="explore.form.block.LIMIT">LIMIT</span></ng-template>
+    </nz-form-item>
+    <nz-divider></nz-divider>
+  
+    <nz-form-item>
+      <nz-form-label nzSpan="24">目标用户</nz-form-label>
+      <nz-form-control nzSpan="24" cdkDropList (cdkDropListDropped)="drop($event, crowds)">
+        <app-event-picker [formArray]="crowds" type="crowd" [maxCount]="1"
+                          placeholder="搜索人群名称"
+                          [columnStyles]="[{width: '0', height: '380px'}, {width: '430px', height: '380px'}]" multiple>
+          <div class="field-item" *ngIf="crowds.controls[0];let item else add">
+            <span class="NO">{{1}}</span>
+            <span class="drag NO" cdkDragHandle nz-icon nzType="drag"></span>
+            <span class="ellipsis">{{item.value?.field?.alias}}</span>
+            <div class="field-item-btn">
+              <button type="text" nz-button nzSize="small" nzType="link" (click)="crowds.removeAt(0)">
+                <i nz-icon nzIconfont="icon-close"></i>
+              </button>
+            </div>
+          </div>
+          <ng-template #add>
+            <div class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择人群</div>
+          </ng-template>
+        </app-event-picker>
+      </nz-form-control>
+    </nz-form-item>
+  
+    <nz-form-item>
+      <nz-form-label nzSpan="24">全局过滤条件</nz-form-label>
+      <nz-form-control nzSpan="24">
+        <div [appPopFilterForm]="globalFilter" [filterEvents]="eventFieldsNames" [filterMode]="FilterMode.Samples" class="add-btn field-item"><i nz-icon nzType="plus-circle"></i>选择过滤条件</div>
+        <app-filter-tag *ngIf="hasFilterChild(globalFilter)" [filterEvents]="eventFieldsNames" [filter]="globalFilter"></app-filter-tag>
+  
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  

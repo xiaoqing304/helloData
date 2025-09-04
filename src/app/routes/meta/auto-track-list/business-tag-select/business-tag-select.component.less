@@ -1,0 +1,41 @@
+:host {
+  nz-tag {
+    cursor: pointer;
+
+    &.disabled {
+      background: #eee;
+      color: #bbb;
+      cursor: not-allowed;
+      pointer-events: none;
+      border: 1px solid #bbb;
+      opacity: .5;
+    }
+  }
+}
+
+.label-content {
+  width: 300px;
+  min-height: 100px;
+  max-height: 400px;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 6px;
+
+  & > * {
+    margin: 4px 6px;
+  }
+}
+
+.label-btns {
+  display: flex;
+  justify-content: space-between;
+
+  & > * {
+    margin-left: 10px;
+  }
+  .icon {
+    margin: 5px;
+    color: rgb(247, 119, 7);
+  }
+}

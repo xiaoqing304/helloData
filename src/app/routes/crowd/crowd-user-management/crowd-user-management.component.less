@@ -1,0 +1,115 @@
+@import "src/varible";
+
+:host {
+  display: block;
+  margin: 8px;
+  flex: 1;
+  &.is_mobile{
+    ::ng-deep .filter-head {
+      .filter-item{
+        padding-bottom: 5px;
+      }
+    }
+  }
+}
+
+
+.content-wrap {
+  background: #fff;
+  padding: 10px;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-input {
+  display: flex;
+  justify-content: flex-end;
+}
+
+
+nz-breadcrumb-item {
+  font-size: 16px;
+  line-height: 30px;
+}
+
+nz-breadcrumb-item a {
+  color: #1b74da;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.btns i {
+  cursor: pointer;
+}
+
+.create-modal {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    border: 1px solid @normal-color;
+    padding: 10px;
+    cursor: pointer;
+    transition: all linear .3s;
+    border-radius: 2px;
+
+    &:first-child {
+      margin-bottom: 10px;
+    }
+
+    &:hover {
+      border-color: @primary-color;
+      box-shadow: 0 0 6px -2px @primary-color;
+
+      & > div:first-child {
+        border-color: @primary-color;
+      }
+
+      i {
+        color: @primary-color;
+      }
+    }
+
+    & > div {
+      flex: 1;
+
+      &:first-child {
+        flex: 0 0 60px;
+        text-align: center;
+        font-size: 24px;
+        color: #aaa;
+        border-right: 1px solid @normal-color;
+        margin-right: 20px;
+        padding-right: 10px;
+        transition: all linear .3s;
+      }
+    }
+
+    .create-item-title {
+      font-weight: bold;
+      color: #464646;
+    }
+
+    .create-item-desc {
+      font-size: 12px;
+      color: #888;
+    }
+  }
+}
+.status-cell {
+  font-size: 12px;
+}
+
+.option{
+  display: flex;
+
+}
+
+.download{
+  cursor: pointer;
+}

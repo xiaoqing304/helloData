@@ -1,0 +1,5 @@
+<nz-code-editor class="editor" [ngModel]="value"
+                #resultEditor
+                [nzEditorOption]="{ theme: 'vs', language: 'sql' }"
+                (nzEditorInitialized)="editorInitialized($event)">
+</nz-code-editor>

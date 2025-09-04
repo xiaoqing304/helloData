@@ -1,0 +1,10 @@
+version: v1
+
+service_name: frontend.thor.dm      # 服务名
+service_type: static              # 服务部署类型 daemon cron static,默认daemon
+user: hdp-data
+
+build:                            # 可选配置，只对在仓库根目录下的pm目录下的服务描述文件有效
+  prod:                         # 测试环境镜像配置
+    build_image:                    # 运行基础镜像配置
+      url: hub.p1staff.com/devbox/thor.node.builder:latest # 运行基础镜像地址

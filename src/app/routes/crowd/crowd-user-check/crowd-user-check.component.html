@@ -1,0 +1,53 @@
+<div class="content-wrap">
+  <div *ngIf="isMobile" style="display: flex;"> 
+    <h3>细查列表</h3>
+  </div>
+    <div class="search">
+        <div>
+            <span>人群ID:</span>
+            <nz-select nzShowSearch nzPlaceHolder="请选择" [(ngModel)]="crowd_id" class="input" (ngModelChange)="clickFn(1,10,'change')">
+                <nz-option [nzLabel]="item.label" [nzValue]="item.id" *ngFor="let item of idList"></nz-option>
+            </nz-select>
+        </div>
+        <button nz-button nzType="primary" class="button" (click)="downLoad()" [disabled]="!idList.length" [style.margin-left]="isMobile ? '85%' : ''">
+            <span nz-icon nzType="download" ></span>
+            下载
+        </button>
+    </div>
+    <nz-table
+     #basicTable
+     [nzData]="userIdList"
+     [nzShowPagination]='false'
+     nzSize="small"
+     [nzLoading]="loading"
+     >
+        <thead>
+          <tr>
+            <th *ngFor="let item of columns">{{item}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of userIdList">
+            <td *ngFor="let key of columnsValues">
+              <a nz-button nzType="link"  *ngIf="key === 'user_id'" (click)="gotoEventFlow(data[key])">{{data[key]}}</a>
+              <span *ngIf="key !== 'user_id'">{{data[key]}}</span>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    <ng-template #headExtra>
+
+    </ng-template>
+    <div class="pagenation">
+        <nz-pagination
+        *ngIf="userIdList?.length"
+        [(nzPageSize)]="page_size"
+        [nzPageIndex]="page_num"
+        (nzPageIndexChange)="pageIndexChange($event)"
+        (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageSizeOptions]="[10, 20, 30,40,50]"
+        [nzTotal]="total"
+        nzShowSizeChanger
+        ></nz-pagination>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+<div class="header">
+  <h1 ttI18n="menu.Dashboard">看板</h1>
+  <button nz-button class="no-border" (click)="changeListMode()">
+    <i nz-icon [nzType]="cardVisible ? 'table' : 'appstore'" nzTheme="outline"></i>
+  </button>
+</div>
+<div class="content" *ngIf="!cardVisible; else cardRef">
+  <app-common-table
+    [data]="list"
+    [columnCfg]="tableCol"
+    [tdRef]="{action: actionRef, name: nameRef, default_dashboard: defaultRef}"
+    [loading]="loading"
+    ownerKey="creator"
+    size="large">
+  </app-common-table>
+
+  <ng-template #actionRef let-data>
+    <app-icon-buttons [buttons]="data.action || []" [handlerParam]="data"></app-icon-buttons>
+  </ng-template>
+  <ng-template #defaultRef let-data>
+    <nz-switch [ngModel]="isDefaultDashboard(data.dashboard_id)"
+               (ngModelChange)="setDefaultDashboard(data)"
+               [nzLoading]="setDefaultLoading" nzSize="small"></nz-switch>
+  </ng-template>
+  <ng-template #nameRef let-data>
+    <a [routerLink]="['/analysis/dashboard/' + data.dashboard_id]">{{data.name}}</a>
+    <app-official-tag *ngIf="data.official"></app-official-tag>
+  </ng-template>
+</div>
+<ng-template #cardRef>
+  <app-dashboard-card-list class="card-list" [dashboardList]="list" [actions]="actions"></app-dashboard-card-list>
+</ng-template>

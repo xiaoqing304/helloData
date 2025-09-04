@@ -1,0 +1,74 @@
+<nz-spin [nzSpinning]="loading" nzDelay="400" class="alarm-form">
+  <form nz-form *ngIf="cohort && cohort.form" [formGroup]="cohort.form">
+    <nz-row>
+      <nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSm]="8" [nzXs]="24" nzRequired>
+            <span ttI18n="modal.form.Name">Name</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="16" [nzXs]="24" [nzErrorTip]="nameErr">
+            <input nz-input formControlName="name" placeholder="不超过20个字"
+                   ttI18n ttI18nPlaceholder="filter.modal.form.name.placeholder"
+                   [maxLength]="20"/>
+            <ng-template #nameErr>
+              <span *ngIf="cohort.form.get('name').hasError('repeat')">名称重复</span>
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+      </nz-col>
+      <nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+            <span ttI18n="modal.form.Dataset">Dataset</span>
+          </nz-form-label>
+          <nz-form-control [nzSm]="16" [nzXs]="24">
+            <nz-select formControlName="dataset" [compareWith]="tableCompareWidth" [nzDropdownMatchSelectWidth]="false">
+              <nz-option *ngFor="let op of dataset$ | async" [nzLabel]="op.alias" [nzValue]="op"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </nz-col>
+    </nz-row>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+        <span ttI18n="cohort.table.column.Actor">For Each</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <app-dims-cascader
+          formControlName="actor"
+          [placeholder]="i18nText('explore.form.Filter.placeholder.dimension') || '字段'"
+          [dimsFilterFunctions]="actorFilters"
+          [tableId]="cohort.form.get('dataset').value?.id"></app-dims-cascader>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24" nzRequired>
+        <span ttI18n="cohort.modal.form.Measure">Measure</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <app-cohort-common-form [cohort]="cohort"></app-cohort-common-form>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item *ngIf="cohort.form.get('condition.func')?.value !== Func.Activity">
+      <nz-form-label [nzSm]="4" [nzXs]="24">
+        <span ttI18n="modal.form.Between">Between</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <app-cohort-time-pick [cohort]="cohort"></app-cohort-time-pick>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label [nzSm]="4" [nzXs]="24">
+        <span ttI18n="modal.form.Description">Description</span>
+      </nz-form-label>
+      <nz-form-control [nzSm]="18" [nzXs]="24">
+        <textarea formControlName="description" rows="2" nz-input></textarea>
+      </nz-form-control>
+    </nz-form-item>
+
+  </form>
+</nz-spin>

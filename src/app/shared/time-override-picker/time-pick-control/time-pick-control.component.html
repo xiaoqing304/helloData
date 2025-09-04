@@ -1,0 +1,17 @@
+<div class="time-pick-control">
+  <div class="column" #hourCol>
+    <div *ngFor="let item of hours"
+         (click)="hourChange(item)"
+         [class.active]="value?.getHours() == item">{{item}}</div>
+  </div>
+  <div class="column" #minCol>
+    <div *ngFor="let item of mins"
+         (click)="minChange(item)"
+         [class.active]="value?.getMinutes() == item">{{item}}</div>
+  </div>
+  <div class="column" #secCol>
+    <div *ngFor="let item of sec"
+         (click)="secChange(item)"
+         [class.active]="value?.getSeconds() == item">{{item}}</div>
+  </div>
+</div>

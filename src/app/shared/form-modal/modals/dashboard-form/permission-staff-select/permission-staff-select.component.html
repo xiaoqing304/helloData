@@ -1,0 +1,56 @@
+<div class="add-head">
+  <button nz-button nzType="primary" (click)="showAddModel()">添加成员</button>
+  <nz-input-group [nzSuffix]="suffixIconSearch" *ngIf="value.length" style="width:300px">
+    <input type="text" nz-input  [(ngModel)]="filterString" (ngModelChange)="filter()"/>
+    <ng-template #suffixIconSearch>
+      <span nz-icon nzType="search" style="color: #888"></span>
+    </ng-template>
+  </nz-input-group>
+</div>
+<cdk-virtual-scroll-viewport itemSize="40" class="list" [style.height]="filterList.length * 40 + 'px'">
+  <div class="item" *cdkVirtualFor="let item of filterList || []">
+    <div class="staff-info">
+      <div class="ellipsis">
+        <span style="font-weight: bold;color: #1b74da">{{item.user_info?.name || staffInfoService.getStaff(item.username).name}}</span>
+        <span class="staff-info-text" [title]="item.user_info?.email || staffInfoService.getStaff(item.username).email"> {{item.user_info?.email || staffInfoService.getStaff(item.username).email}}</span>
+      </div>
+      <div class="staff-info-text ellipsis" [title]="item.user_info ? staffInfoService.getDepartment(item.user_info.department_id) : staffInfoService.getStaffDepartment(item.username)">
+        {{item.user_info ? staffInfoService.getDepartment(item.user_info.department_id) : staffInfoService.getStaffDepartment(item.username)}}
+      </div>
+    </div>
+    <div style="flex-shrink: 0">
+      <nz-select nzSize="small" [(ngModel)]="item.priv_type" nzPlaceHolder="权限类型" style="width: 100px;margin: 0 10px">
+        <nz-option *ngFor="let item of permissions" [nzValue]="DashboardPermission[item.key]" [nzLabel]="item.name"></nz-option>
+      </nz-select>
+
+      <nz-date-picker nzSize="small"
+        nzShowTime
+        nzPlaceHolder="过期时间"
+        [(ngModel)]="item.expire_time"
+      ></nz-date-picker>
+
+      <button nz-button nzType="link" (click)="remove(item)">
+        <span nz-icon nzType="close" nzTheme="outline"></span>
+      </button>
+    </div>
+  </div>
+  <nz-embed-empty *ngIf="!filterList?.length" class="empty" nzComponentName="select"></nz-embed-empty>
+</cdk-virtual-scroll-viewport>
+
+<nz-modal nzTitle="添加用户" nzWidth="800" [(nzVisible)]="visible" (nzOnCancel)="visible = false" (nzOnOk)="add()">
+  <div>
+    <strong>权限类型: </strong>
+    <nz-radio-group  [(ngModel)]="defaultPermission" (ngModelChange)="itemChange()">
+      <label *ngFor="let item of permissions" nz-radio [nzValue]="DashboardPermission[item.key]">{{item.name}}</label>
+    </nz-radio-group>
+  </div>
+  <div style="padding: 10px 0;border-bottom: 1px solid #eee; margin-bottom: 10px">
+    <strong>过期时间: </strong>
+    <nz-date-picker
+      nzShowTime
+      nzPlaceHolder="过期时间"
+      [(ngModel)]="defaultTime" (ngModelChange)="itemChange()"
+    ></nz-date-picker>
+  </div>
+  <app-staff-select [(ngModel)]="addUsers"></app-staff-select>
+</nz-modal>

@@ -1,0 +1,6 @@
+<tt-select [(ngModel)]="value"
+           [options]="options"
+           [isSingle]="!isMulti"
+           [disabled]="disabled"
+           disabledCustomInput
+           (ngModelChange)="selectChange()"></tt-select>

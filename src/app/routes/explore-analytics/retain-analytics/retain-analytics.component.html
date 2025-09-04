@@ -1,0 +1,132 @@
+
+<app-common-container
+  pageName="新建留存分析"
+  [dashboardChart]="dashboardChart"
+  (onClickQuery)="query()"
+  (onClickSave)="pin($event.saveAs)"
+  [showSave]="curTab.chartOriginData"
+  [leftTemplate]="leftForm"
+  [chartResult]="chartResult">
+  <ng-container *ngIf="!isHorizontal" [ngTemplateOutlet]="topControlRef"></ng-container>
+  <div class="chart-container">
+    <div *ngIf="(state === LoadState.Initial || state === LoadState.Canceled) && (!isMobile || isHorizontal)" class="help-tip">
+      <ol>
+        <li>选择初始行为，留存行为</li>
+        <li>通过「维度对比」和 「人群对比」以及「行为对比」来进行比较</li>
+        <li><a [routerLink]="['/analysis/help']">查看更多帮助</a></li>
+      </ol>
+    </div>
+
+    <nz-spin *ngIf="state === LoadState.Success" [nzSpinning]="curTab.loading">
+
+      <app-explore-chart *ngIf="curTab.formData?.view === ViewStyle.retention_matrix && trend"
+                         [view]="ViewStyle.time" [tab]="trend"
+                         disableViewSwitch disableAutoSize showDownload>
+      </app-explore-chart>
+
+      <app-explore-chart [view]="curTab.formData?.view" [tab]="curTab"
+                         (stateChange)="chartStateChange($event)" allowCheckRetention
+                         disableViewSwitch disableAutoSize showDownload>
+        <div *ngIf="curTab.formData?.view === ViewStyle.retention_tendency" [formGroup]="form.get('custom')">
+          <label nz-checkbox formControlName="showTimeCompare">时间对比</label>
+          <app-time-compare-select *ngIf="form.get('custom.showTimeCompare').value" formControlName="timeCompare" style="width: 200px"></app-time-compare-select>
+        </div>
+      </app-explore-chart>
+      <app-explore-chart  *ngIf="curTab.formData?.view === ViewStyle.retention_tendency"
+                          [view]="ViewStyle.table" [tab]="tableData"
+                         disableViewSwitch disableAutoSize showDownload>
+      </app-explore-chart>
+
+    </nz-spin>
+
+    <ng-container *ngIf="state === LoadState.Running">
+
+      <p style="color: #1b74da; text-align:center;min-height: 22px;">{{curTab.wait_message || ''}}</p>
+      <app-custom-progress
+        *ngIf="!curTab.wait_message"
+        [percent]="curTab.task_percent"
+        (change)="curTab.task_percent = $event"
+        style="height: 30px;"
+        strokeWidth="12"></app-custom-progress>
+
+      <nz-skeleton [nzLoading]="true" [nzActive]="true"></nz-skeleton>
+    </ng-container>
+
+    <app-prevent-offscreen [open]="state === LoadState.Running"></app-prevent-offscreen>
+    <button [class.delay-show]="state === LoadState.Running" class="cancel-request" nz-button nzType="danger"
+            (click)="cancelQuery()">
+      <span>取消</span>
+    </button>
+    <nz-empty *ngIf="state === LoadState.Failed" style="margin-top: 20%;"></nz-empty>
+
+  </div>
+</app-common-container>
+
+<!-- 左侧查询表单 -->
+<ng-template #leftForm>
+  <ng-container *ngIf="isHorizontal" [ngTemplateOutlet]="topControlRef" [ngTemplateOutletContext]="{inDraw: true}"></ng-container>
+  <div class="left-form">
+    <app-retain-form></app-retain-form>
+  </div>
+
+</ng-template>
+
+
+<ng-template #topControlRef let-inDraw="inDraw">
+  <div class="top-control" [formGroup]="form" [class.in-draw]="inDraw" [class.is-horizontal]="isMobile && isHorizontal && !inDraw">
+    <nz-form-item>
+      <nz-form-label *ngIf="isMobile">视图类型</nz-form-label>
+      <nz-form-control>
+        <nz-radio-group formControlName="view" nzButtonStyle="solid">
+          <label nz-button (click)="viewChange()" nz-radio-button [nzValue]="ViewStyle.retention_matrix">用户留存</label>
+          <label nz-button (click)="viewChange()" nz-radio-button [nzValue]="ViewStyle.retention_tendency">留存率变化</label>
+        </nz-radio-group>
+      </nz-form-control>
+    </nz-form-item>
+    <ng-container *ngIf="form.get('view').value === 'retention_tendency'">
+      <div>
+        <nz-input-number formControlName="end_action_offset"
+                         [nzFormatter]="formatter"
+                         [nzParser]="parser"
+                         nzMin="1" nzPrecision="0"></nz-input-number>
+
+        <nz-select formControlName="end_action_time_window">
+          <nz-option nzValue="day" nzLabel="日"></nz-option>
+          <nz-option nzValue="hour" nzDisabled nzLabel="小时"></nz-option>
+        </nz-select>
+
+        <label style="margin-left: 10px" nz-checkbox [formControl]="form.get('custom.cumulative')">按小时累计</label>
+      </div>
+    </ng-container>
+    <!-- <app-retention-params [group]="form"></app-retention-params> -->
+    <nz-form-item  [style.margin-top]="isMobile? '8px': ''">
+      <nz-form-label >时间</nz-form-label>
+      <nz-form-control>
+        <app-time-override-picker formControlName="time"></app-time-override-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-radio-group [(ngModel)]="form.get('retainValue').value"  *ngIf="(form.get('view').value !== 'retention_tendency')" nzButtonStyle="solid" formControlName="retainValue">
+      <label nz-radio-button nzValue="day">日留存</label>
+      <label nz-radio-button nzValue="week" nzDisabled>周留存</label>
+    </nz-radio-group>
+
+    <!-- <nz-form-item *ngIf="curTab.formData?.view === 'retention_tendency'">
+      <nz-form-label>转化周期</nz-form-label>
+      <nz-form-control>
+        <app-time-window-select formControlName="retainTime"></app-time-window-select>
+      </nz-form-control>
+    </nz-form-item> -->
+
+
+    <!-- <app-retain-table [dataSource]="chartComponent.sourceData" [formData]="curTab.formData" (stateChange)="checkedChange($event)"></app-retain-table> -->
+
+
+
+
+    <nz-badge *ngIf="state === LoadState.Success" nzDot [nzShowDot]="hitCache" nz-tooltip [nzTooltipTitle]="timeStamp">
+      <button type="button" class="refresh-btn" nz-button nzType="link" (click)="refresh()">
+        <i nz-icon nzType="sync"></i>
+      </button>
+    </nz-badge>
+  </div>
+</ng-template>

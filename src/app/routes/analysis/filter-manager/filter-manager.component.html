@@ -1,0 +1,70 @@
+<div class="page-wrap">
+  <nz-tabset nzType="card" [(nzSelectedIndex)]="searchParams.status" (nzSelectChange)="filterData()">
+    <nz-tab [nzTitle]="i18nText('filter.title.My Filters') || 'My Filters'"></nz-tab>
+    <nz-tab [nzTitle]="i18nText('filter.title.All Filters') || 'All Filters'"></nz-tab>
+  </nz-tabset>
+  <div class="content">
+    <div class="page-control">
+      <h2 ttI18n="menu.CustomFilter">Filters</h2>
+      <div class="filter-input">
+        <button nz-button nzType="primary" (click)="edit()" ttI18n="filter.button.new">
+          New Filter
+        </button>
+        <div>
+          <input type="text" nz-input
+                 [(ngModel)]="searchParams.keywords"
+                 (ngModelChange)="filterData()" placeholder="search by name"
+                 ttI18n ttI18nPlaceholder="funnel.search.placeholder"/>
+        </div>
+      </div>
+    </div>
+    <nz-table #basicTable [nzData]="filteredFilter" [nzLoading]="loading" nzShowPagination nzShowSizeChanger nzLoadingDelay="300">
+      <thead>
+      <tr>
+        <th ttI18n="manage.table.column.CreatedTime">创建时间</th>
+        <th ttI18n="manage.table.column.Name">名称</th>
+        <th ttI18n="manage.table.column.Dataset">数据源</th>
+        <th ttI18n="manage.table.column.Creator">创建人</th>
+        <th ttI18n="manage.table.column.Recent editor">最近编辑人</th>
+        <th ttI18n="manage.table.column.Last Modified(By)">最近编辑时间</th>
+        <th style="min-width: 80px" ttI18n="manage.table.column.Actions">操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let data of basicTable.data">
+        <td>{{data.create_time}}</td>
+        <td>{{data.name}}</td>
+        <td>{{data.table}}</td>
+        <td>{{data.creator}}</td>
+        <td>{{data.updater}}</td>
+        <td>{{data.update_time}}</td>
+        <td>
+          <div class="tb-action">
+            <i nz-icon nzType="edit" nzTheme="outline" nz-tooltip
+               [nzTooltipTitle]="i18nText('manage.table.Actions.Edit') || 'Edit'"
+               (click)="edit(data)"></i>
+            <nz-divider nzType="vertical"></nz-divider>
+            <i nz-icon nzType="copy" nzTheme="outline" nz-tooltip
+               [nzTooltipTitle]="i18nText('manage.table.Actions.Copy') || 'Copy'"
+               (click)="edit(data, true)"></i>
+            <nz-divider nzType="vertical"></nz-divider>
+            <i nz-icon nzType="bulb" nzTheme="outline" nz-tooltip
+               [nzTooltipTitle]="i18nText('manage.table.Actions.Explore') || 'Explore'"
+               (click)="explore(data)"></i>
+            <nz-divider nzType="vertical"></nz-divider>
+            <i nz-icon nzType="share-alt" nzTheme="outline" nz-tooltip
+               [nzTooltipTitle]="i18nText('manage.table.Actions.Share') || 'Share'"
+               (click)="share(data)"></i>
+            <ng-container *ngIf="isSuperman() || data.creator === username">
+              <nz-divider nzType="vertical"></nz-divider>
+              <i nz-icon nzType="delete" nzTheme="outline" title="Delete" nz-popconfirm
+                 [nzPopconfirmTitle]="i18nText('manage.table.Actions.Delete.tip') || 'Sure to delete?'"
+                 (nzOnConfirm)="delete(data)"></i>
+            </ng-container>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </nz-table>
+  </div>
+</div>

@@ -1,0 +1,155 @@
+<div class="filter-head">
+  <ng-container [ngTemplateOutlet]="extraHeadBeforeRef"></ng-container>
+  <ng-container *ngFor="let item of filterColumn">
+    <nz-select class="filter-item" *ngIf="item.filter !== 'fuzzy';else inputRef"
+               [nzPlaceHolder]="i18nText(i18nKey(item.key, 'select')) || '筛选' + item.name"
+               [ngModel]="filterValues[item.key]"
+               [nzMode]="item.filterMultiple ? 'multiple' : 'default'"
+               (ngModelChange)="valueChange($event, item)"
+               [style.width]="item.filterWidth"
+               nzDropdownClassName="dropContainer"
+               [nzDropdownMatchSelectWidth]="false"
+               nzShowArrow nzAllowClear>
+      <ng-container *ngIf="item.observableList;else defaultList">
+        <nz-option *ngFor="let op of item.observableList | async" [nzLabel]="op.text" [nzValue]="op.value"></nz-option>
+      </ng-container>
+      <ng-template #defaultList>
+        <nz-option *ngFor="let op of item.listOfFilter" [nzLabel]="op.text" [nzValue]="op.value"></nz-option>
+      </ng-template>
+    </nz-select>
+    <ng-template #inputRef>
+      <input class="filter-item" nz-input
+             [style.width]="item.filterWidth"
+             [ngModel]="filterValues[item.key]"
+             [placeholder]="i18nText(i18nKey(item.key, 'select')) || '筛选' + item.name"
+             (ngModelChange)="valueChange($event, item)">
+    </ng-template>
+  </ng-container>
+  <nz-radio-group *ngIf="ownerKey" class="owner-filter" [(ngModel)]="owner" (ngModelChange)="ownerChange()" nzButtonStyle="solid">
+    <label nz-radio-button nzValue="My">
+      <span ttI18n="filter.table.My">我的</span>
+    </label>
+    <label nz-radio-button nzValue="All">
+      <span ttI18n="filter.table.All">全部</span>
+    </label>
+  </nz-radio-group>
+  <div class="head-right">
+    <ng-container  [ngTemplateOutlet]="extraHeadAfterRef">
+    </ng-container>
+  </div>
+  
+
+  <ng-container [ngTemplateOutlet]="extraHeadRef"></ng-container>
+</div>
+<ng-template #totalRef let-total>
+  共{{total}}条
+</ng-template>
+<nz-table class="common-table" [ngClass]="size"
+          #filterTable [nzData]="filteredData"
+          nzTableLayout="fixed"
+          [nzBordered]="bordered"
+          [nzShowPagination]='isPageNation'
+          [nzShowTotal]="totalRef"
+          [(nzPageIndex)]="page"
+          [(nzPageSize)]="pageSize"
+          [nzScroll]="{x: xScroll}"
+          (nzPageSizeChange)="saveInfo()"
+          (nzCurrentPageDataChange)="onCurrentPageDataChange($event)"
+          [nzLoading]="loading"
+          nzShowSizeChanger>
+  <thead>
+    <tr>
+      <th *ngIf="allowCheck" class="cell-fix-left-first" nzWidth="60" style="width: 60px" nzLeft [nzChecked]="allChecked" [nzIndeterminate]="indeterminate" (nzCheckedChange)="onAllChecked($event)"></th>
+      <ng-container *ngFor="let column of columnList;let colI=index">
+        <th
+          *ngIf="column.visible"
+          [nzLeft]="column.fixed && colI !== columnList.length - 1"
+          [class.cell-fix-left-first]="column.fixed && colI !== columnList.length - 1"
+          [nzRight]="column.fixed && colI === columnList.length - 1"
+          [class.cell-fix-right-first]="column.fixed && colI === columnList.length - 1"
+          [nzSortFn]="column.sortFn"
+          [nzSortDirections]="column.sortDirections"
+          [nzFilterMultiple]="column.useTableFilter ? column.filterMultiple : undefined"
+          [nzFilters]="column.useTableFilter ? column.observableList ? (column.observableList | async) || [] : column.listOfFilter : undefined"
+          [nzFilterFn]="column.useTableFilter ? column.filterFn : undefined"
+          [nzWidth]="column.width"
+        >
+          <ng-container *ngIf="thRef && thRef[column.key];else defaultTh"
+                        [ngTemplateOutlet]="thRef[column.key]"
+                        [ngTemplateOutletContext]="{$implicit: column, index: colI}">
+          </ng-container>
+          <ng-template #defaultTh>
+            <span [ttI18n]="i18nKey(column.key)">{{ column.name }}</span>
+          </ng-template>
+          <span style="float: right" *ngIf="defaultVisibleKeys && colI === columnList.length - 1">
+            <i nz-icon nzType="plus-circle" nzTheme="twotone"
+               nz-popover nzPopoverTitle="修改展示的列"
+               nzPopoverPlacement="leftTop"
+               [nzPopoverContent]="contentTemplate" nzPopoverTrigger="click"></i>
+            <ng-template #contentTemplate>
+              <div *ngFor="let item of columnList">
+                <label nz-checkbox [(ngModel)]="item.visible" [nzDisabled]="item.disabledChangeVisible" (ngModelChange)="updateColumnVisible()">{{ item.name || item.key }}</label>
+              </div>
+            </ng-template>
+          </span>
+        </th>
+      </ng-container>
+    </tr>
+    <tr *ngIf="allowCheck">
+      <th style="padding: 4px 10px;overflow: hidden" [colSpan]="hColSpan" *ngIf="!isDiff">
+        <div class="sticky-wrap">
+          <div class="checked-head-info">
+            <div style="padding: 0 10px" >
+              已选中{{checkedSet.size}}项
+              <i *ngIf="checkedSet.size" style="padding-left: 10px;cursor: pointer" nz-tooltip nzTooltipTitle="清空选项" nz-icon nzType="close" nzTheme="outline" (click)="onAllChecked(false)"></i>
+            </div>
+            <nz-divider *ngIf="extraCheckInfoRef" nzType="vertical"></nz-divider>
+            <ng-container [ngTemplateOutlet]="extraCheckInfoRef"></ng-container>
+          </div>
+        </div>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+  <tr (click)="clickTr($event, col, data)" *ngFor="let data of filterTable.data;let rowI=index">
+    <td
+      nzLeft
+      class="cell-fix-left-first"
+      *ngIf="allowCheck"
+      [nzChecked]="checkedSet.has(data)"
+      (nzCheckedChange)="onItemChecked(data, $event)"
+    ></td>
+    <ng-container *ngFor="let col of columnList; let colI = index">
+      <ng-container *ngIf="col.visible">
+        <td
+          [nzLeft]="col.fixed && colI !== columnList.length - 1"
+          [class.cell-fix-left-first]="col.fixed && colI !== columnList.length - 1"
+          [nzRight]="col.fixed && colI === columnList.length - 1"
+          [class.cell-fix-right-first]="col.fixed && colI === columnList.length - 1"
+          *ngIf="!col.ellipsis; else elliRef">
+          <ng-container [ngTemplateOutlet]="tdContent"></ng-container>
+        </td>
+        <ng-template #elliRef>
+          <td [nzLeft]="col.fixed && colI !== columnList.length - 1"
+              [class.cell-fix-left-first]="col.fixed && colI !== columnList.length - 1"
+              [nzRight]="col.fixed && colI === columnList.length - 1"
+              [class.cell-fix-right-first]="col.fixed && colI === columnList.length - 1"
+              nz-tooltip [nzTooltipTitle]="col.format ? col.format(data[col.key], data) : data[col.key]"
+              (click)="clickTd($event, col, data)" nzEllipsis>
+            <ng-container [ngTemplateOutlet]="tdContent"></ng-container>
+          </td>
+        </ng-template>
+        <ng-template #tdContent>
+          <ng-container *ngIf="tdRef && tdRef[col.key];else defaultTd"
+                        [ngTemplateOutlet]="tdRef[col.key]"
+                        [ngTemplateOutletContext]="{$implicit: data, value: data[col.key], column: col, index: rowI}">
+          </ng-container>
+          <ng-template #defaultTd>
+            {{col.format ? col.format(data[col.key], data) : data[col.key]}}
+          </ng-template>
+        </ng-template>
+      </ng-container>
+    </ng-container>
+  </tr>
+  </tbody>
+</nz-table>

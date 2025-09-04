@@ -1,0 +1,5 @@
+<nz-range-picker class="head-control" [nzShowTime]="true" [(ngModel)]="dateRange"></nz-range-picker>
+<button nz-button nzType="primary" (click)="getData()">查询</button>
+<nz-spin [nzSpinning]="loading">
+  <app-schedule-chart [data]="data" [range]="dateRange" style="height:600px"></app-schedule-chart>
+</nz-spin>
